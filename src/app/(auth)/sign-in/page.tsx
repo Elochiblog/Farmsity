@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { AuthShell } from "@/components/layout/auth-shell";
-import { PhoneForm } from "@/features/auth/components/phone-form";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import AuthShell from '@/app/(auth)/components/AuthShell';
+import PhoneForm from '@/app/(auth)/components/PhoneForm';
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: 'Sign in' };
 
 export default function SignInPage() {
   return (
@@ -15,7 +15,7 @@ export default function SignInPage() {
       <p className="b2-r mt-2 mb-6 text-ts">Enter the number you registered with.</p>
       <PhoneForm next="/buyer" submitLabel="Send code" />
       <p className="b2-r mt-6 text-center text-ts">
-        New to Farmsity?{" "}
+        New to Farmsity?{' '}
         <Link href="/get-started" className="font-bold text-primary hover:underline">
           Get started
         </Link>

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from 'next/server';
 
 /**
  * Route protection (Next.js 16 "proxy", formerly middleware).
@@ -6,20 +6,20 @@ import { NextResponse, type NextRequest } from "next/server";
  *   /buyer/*  → role "buyer"
  *   /farmer/* → role "farmer"
  *   /admin/*  → role "admin"
- * Vendor-only buyer routes are additionally guarded in app/(portals)/buyer/(vendor)/layout.tsx.
+ * Vendor-only buyer routes are additionally guarded in app/(protected)/buyer/(vendor)/layout.tsx.
  */
-const PORTAL_ROLE: Record<string, string> = { buyer: "buyer", farmer: "farmer", admin: "admin" };
+const PORTAL_ROLE: Record<string, string> = { buyer: 'buyer', farmer: 'farmer', admin: 'admin' };
 
 export function proxy(request: NextRequest) {
-  if (process.env.AUTH_ENFORCED !== "true") return NextResponse.next();
+  if (process.env.AUTH_ENFORCED !== 'true') return NextResponse.next();
 
-  const session = request.cookies.get("fs-session")?.value;
-  const role = request.cookies.get("fs-role")?.value;
-  const portal = request.nextUrl.pathname.split("/")[1];
+  const session = request.cookies.get('fs-session')?.value;
+  const role = request.cookies.get('fs-role')?.value;
+  const portal = request.nextUrl.pathname.split('/')[1];
 
   if (!session) {
-    const url = new URL("/sign-in", request.url);
-    url.searchParams.set("next", request.nextUrl.pathname);
+    const url = new URL('/sign-in', request.url);
+    url.searchParams.set('next', request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
   if (role && PORTAL_ROLE[portal] && role !== PORTAL_ROLE[portal]) {
@@ -29,5 +29,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/buyer/:path*", "/farmer/:path*", "/admin/:path*"],
+  matcher: ['/buyer/:path*', '/farmer/:path*', '/admin/:path*'],
 };

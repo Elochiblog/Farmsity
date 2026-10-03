@@ -1,0 +1,26 @@
+'use client';
+
+import { useId } from 'react';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
+
+/** Farmer produce on/off toggle — "Available / Unavailable". */
+export default function AppAvailabilityToggle({
+  checked,
+  onCheckedChange,
+  className,
+}: {
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+  className?: string;
+}) {
+  const id = useId();
+  return (
+    <div className={cn('inline-flex items-center gap-2', className)}>
+      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
+      <label htmlFor={id} className={cn('b2-b', checked ? 'text-primary' : 'text-ts')}>
+        {checked ? 'Available' : 'Unavailable'}
+      </label>
+    </div>
+  );
+}

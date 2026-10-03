@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { Leaf, Sprout } from "lucide-react";
-import { AuthShell } from "@/components/layout/auth-shell";
-import { ChoiceCard } from "@/components/shared";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Leaf, Sprout } from 'lucide-react';
+import AuthShell from '@/app/(auth)/components/AuthShell';
+import AppChoiceCard from '@/components/AppChoiceCard';
 
-export const metadata: Metadata = { title: "Get started" };
+export const metadata: Metadata = { title: 'Get started' };
 
 export default function GetStartedPage() {
   return (
@@ -12,22 +12,22 @@ export default function GetStartedPage() {
       title="Nigeria's food chain, reimagined."
       description="Starting in Lagos, on a mission to transform how food moves from farm to table across Nigeria."
       points={[
-        "Order fresh produce — for households and caterers",
-        "Join as a farmer — sell faster, earn fairly",
-        "Full traceability from farm to doorstep",
-        "No middlemen, no waste, no compromise",
+        'Order fresh produce — for households and caterers',
+        'Join as a farmer — sell faster, earn fairly',
+        'Full traceability from farm to doorstep',
+        'No middlemen, no waste, no compromise',
       ]}
     >
       <h2 className="h4-b">How will you use Farmsity?</h2>
       <p className="b2-r mt-2 text-ts">Choose your path to get started.</p>
       <div className="mt-6 space-y-3">
-        <ChoiceCard
+        <AppChoiceCard
           href="/sign-up/buyer"
           icon={Leaf}
           title="Order Fresh Produce"
           description="For households and food businesses — one sign-up, choose your account type inside"
         />
-        <ChoiceCard
+        <AppChoiceCard
           href="/sign-up/farmer"
           icon={Sprout}
           title="Join as a Farmer"
@@ -35,7 +35,7 @@ export default function GetStartedPage() {
         />
       </div>
       <p className="b2-r mt-6 text-center text-ts">
-        Already have an account?{" "}
+        Already have an account?{' '}
         <Link href="/sign-in" className="font-bold text-primary hover:underline">
           Sign in
         </Link>

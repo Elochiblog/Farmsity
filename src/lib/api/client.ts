@@ -1,6 +1,6 @@
 /**
  * Typed fetch wrapper for the Farmsity API.
- * Each domain gets its own file under features/<domain>/api.ts that calls `api()`.
+ * Each domain gets its own file in this folder (e.g. orders.api.ts) that calls `api()`.
  */
 export class ApiError extends Error {
   constructor(
@@ -9,11 +9,11 @@ export class ApiError extends Error {
     public details?: unknown,
   ) {
     super(message);
-    this.name = "ApiError";
+    this.name = 'ApiError';
   }
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "/api";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') ?? '/api';
 
 export async function api<T>(
   path: string,
@@ -22,10 +22,10 @@ export async function api<T>(
   const { json, headers, ...rest } = init;
   const res = await fetch(`${BASE_URL}${path}`, {
     ...rest,
-    credentials: "include", // httpOnly session cookie — never store tokens in localStorage
+    credentials: 'include', // httpOnly session cookie — never store tokens in localStorage
     headers: {
-      Accept: "application/json",
-      ...(json !== undefined && { "Content-Type": "application/json" }),
+      Accept: 'application/json',
+      ...(json !== undefined && { 'Content-Type': 'application/json' }),
       ...headers,
     },
     body: json !== undefined ? JSON.stringify(json) : rest.body,

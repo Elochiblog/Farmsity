@@ -1,7 +1,7 @@
-import "server-only";
-import { cookies } from "next/headers";
-import { ACCOUNT_TYPE_COOKIE, ROLE_COOKIE } from "@/lib/constants";
-import type { AccountType, Role, SessionUser } from "@/types";
+import 'server-only';
+import { cookies } from 'next/headers';
+import { ACCOUNT_TYPE_COOKIE, ROLE_COOKIE } from '@/lib/constants';
+import type { AccountType, Role, SessionUser } from '@/types/auth.types';
 
 /**
  * TEMPORARY mock session.
@@ -11,42 +11,42 @@ import type { AccountType, Role, SessionUser } from "@/types";
  */
 export async function getSession(): Promise<SessionUser> {
   const jar = await cookies();
-  const role = (jar.get(ROLE_COOKIE)?.value as Role | undefined) ?? "buyer";
+  const role = (jar.get(ROLE_COOKIE)?.value as Role | undefined) ?? 'buyer';
   const accountType =
-    (jar.get(ACCOUNT_TYPE_COOKIE)?.value as AccountType | undefined) ?? "household";
+    (jar.get(ACCOUNT_TYPE_COOKIE)?.value as AccountType | undefined) ?? 'household';
 
-  if (role === "farmer") {
+  if (role === 'farmer') {
     return {
-      id: "f_1",
-      name: "Mama Toyin Adeyemi",
-      phone: "+2348010000001",
+      id: 'f_1',
+      name: 'Mama Toyin Adeyemi',
+      phone: '+2348010000001',
       role,
-      location: "Abeokuta, Ogun State",
+      location: 'Abeokuta, Ogun State',
     };
   }
-  if (role === "admin") {
-    return { id: "a_1", name: "Farmsity Ops", phone: "+2348010000002", role };
+  if (role === 'admin') {
+    return { id: 'a_1', name: 'Farmsity Ops', phone: '+2348010000002', role };
   }
-  return accountType === "vendor"
+  return accountType === 'vendor'
     ? {
-        id: "v_1",
-        name: "Caroline Eze",
-        businessName: "Mama Caro Catering",
-        phone: "+2348010000003",
+        id: 'v_1',
+        name: 'Caroline Eze',
+        businessName: 'Mama Caro Catering',
+        phone: '+2348010000003',
         role,
         accountType,
-        location: "Ikeja, Lagos",
+        location: 'Ikeja, Lagos',
       }
     : {
-        id: "c_1",
-        name: "Adaeze Okonkwo",
-        phone: "+2348010000004",
+        id: 'c_1',
+        name: 'Adaeze Okonkwo',
+        phone: '+2348010000004',
         role,
         accountType,
-        location: "Lekki Phase 1",
+        location: 'Lekki Phase 1',
       };
 }
 
 export function isVendor(user: SessionUser) {
-  return user.role === "buyer" && user.accountType === "vendor";
+  return user.role === 'buyer' && user.accountType === 'vendor';
 }

@@ -1,17 +1,10 @@
 {
   "semi": true,
-  "singleQuote": false,
+  "singleQuote": true,
   "trailingComma": "all",
   "printWidth": 100,
   "plugins": ["prettier-plugin-tailwindcss"],
   "tailwindStylesheet": "./src/app/globals.css",
   "tailwindFunctions": ["cn", "cva"],
-  "overrides": [
-    {
-      "files": "*.css",
-      "options": {
-        "singleQuote": true
-      }
-    }
-  ]
+  "tabWidth": 2
 }
