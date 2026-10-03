@@ -30,7 +30,7 @@ pnpm format         # Prettier (sorts Tailwind classes)
 src/
 ├─ app/
 │  ├─ (public)/                 # public website — no login
-│  │  ├─ components/            #   Navbar, Footer, HeroSection, WhyFarmsitySection, …
+│  │  ├─ components/            #   HeroSection, WhyFarmsitySection, FreshProduceSection, FarmersSection
 │  │  ├─ data/                  #   landing.data.ts (copy, slides, stats)
 │  │  ├─ page.tsx               #   /  (composes the section components)
 │  │  └─ about/ how-it-works/ farmers/ farmers/[slug]/ privacy/ terms/
@@ -50,6 +50,8 @@ src/
 ├─ assets/images/               # images imported in code: brand/ landing/ farmers/ produce/ icons/
 ├─ components/                  # reusable components (flat)
 │  ├─ AppButton.tsx AppCard.tsx AppPill.tsx AppInput.tsx AppModal.tsx AppLogo.tsx …
+│  ├─ AppHeader.tsx AppFooter.tsx  # public website header + footer
+│  ├─ AppToast.tsx ToastProvider.tsx  # global toasts (useToast)
 │  ├─ SectionWrapper.tsx        # frame for every landing/public page section
 │  ├─ AuthWrapper.tsx           # frame for every sign-in / sign-up screen
 │  └─ ui/                       # shadcn primitives (managed by the shadcn CLI — don't import in pages)
@@ -57,6 +59,7 @@ src/
 │  ├─ api/client.ts             # fetch wrapper; add <domain>.api.ts files here
 │  ├─ auth/                     # session.ts (mock for now), actions.ts
 │  ├─ basket/useBasket.ts       # basket store hook
+│  ├─ toast/toast.store.ts      # global toast store + `toast` API (works outside React)
 │  ├─ config/                   # site.config.ts (brand name, order prefix), nav.config.ts (all menus)
 │  ├─ data/mock.data.ts         # sample data from the Figma, until the API exists
 │  ├─ utils/                    # cn, formatNaira, formatDate, greeting…
@@ -96,6 +99,31 @@ If a route component starts being used somewhere else, promote it to `src/compon
   ```
 - **Auth screens:** wrap them in `AuthWrapper` with `title` (green panel) and `formTitle` (form card), and put the form inside.
 - **Dashboard pages:** these are already framed by `DashboardShell` in each portal's `layout.tsx`. Start the page with `AppPageHeader`.
+
+## Toasts
+
+`ToastProvider` is mounted once in `app/provider.tsx`, so toasts work on every page.
+
+```tsx
+import { useToast } from '@/components/ToastProvider';
+
+const { showSuccess, showError, showWarning, showInfo, showToast, hideToast } = useToast();
+showSuccess('Added to basket', 'Roma Tomatoes from Mama Toyin');
+showToast({
+  type: 'error',
+  title: 'Payment failed',
+  message: 'Try another card',
+  duration: null,
+  action: { label: 'Retry', onClick: retry },
+});
+```
+
+Outside React components, such as the API client or a React Query `onError`, use `import { toast } from '@/lib/toast/toast.store'` and call `toast.error('Title', 'Message')`.
+
+- **Position:** top-centre on phones, top-right from `sm`.
+- **Stacking:** at most 3 at once.
+- **Timing:** auto-close after 4s (errors after 6s). Hovering pauses the timer.
+- **Screen readers:** errors and warnings are announced straight away.
 
 ## Conventions
 

@@ -4,7 +4,6 @@ import {
   Flag,
   LayoutGrid,
   Leaf,
-  Palette,
   Package,
   Receipt,
   RefreshCw,
@@ -68,7 +67,6 @@ export const adminNav: NavItem[] = [
   { title: 'Payouts', href: '/admin/payouts', icon: Wallet },
   { title: 'Users', href: '/admin/users', icon: User },
   { title: 'Settings', href: '/admin/settings', icon: Settings },
-  { title: 'Design System', href: '/admin/design-system', icon: Palette, devOnly: true },
 ];
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {

@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { ArrowRight, Award, ShieldCheck, Truck } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import { cn } from '@/lib/utils';
 import { heroSlides, heroStats, trustPoints } from '../data/landing.data';
+import heroPhoto from '@/assets/images/farmers/Nigeria-Market.webp';
 
 const INTERVAL_MS = 4500;
 const TRUST_ICONS = [ShieldCheck, Award, Truck];
@@ -89,8 +91,16 @@ export default function HeroSection() {
           </dl>
         </div>
 
-        {/* Replace with a real farmer photo from src/assets/images/farmers (no stock imagery) */}
         <div className="relative hidden aspect-[4/5] overflow-hidden rounded-app-radius bg-primary-dark lg:block">
+          <Image
+            src={heroPhoto}
+            alt="A young trader at his grain stall in a Nigerian market"
+            fill
+            preload
+            placeholder="blur"
+            sizes="(min-width: 1024px) 50vw, 0px"
+            className="object-cover"
+          />
           <div className="absolute inset-x-5 bottom-5 rounded-card bg-white/95 p-4">
             <p className="b2-b">Mama Toyin Adeyemi</p>
             <p className="f1-r text-ts">Abeokuta, Ogun State · Tomatoes & peppers</p>

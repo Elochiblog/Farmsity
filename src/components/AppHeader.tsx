@@ -8,7 +8,8 @@ import AppLogo from '@/components/AppLogo';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { publicNav } from '@/lib/config/nav.config';
 
-export default function Navbar() {
+/** Public website header: logo, links, Sign In / Get Started. Collapses to a slide-out menu on phones. */
+export default function AppHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur">

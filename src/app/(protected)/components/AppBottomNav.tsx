@@ -5,7 +5,11 @@ import { usePathname } from 'next/navigation';
 import { isNavActive, type NavItem } from '@/lib/config/nav.config';
 import { cn } from '@/lib/utils';
 
-/** Mobile bottom tab bar — shows nav items flagged `mobileTab` (max 5). Hidden from `lg`. */
+/**
+ * Dashboard-only, PHONE-only tab bar fixed to the bottom of the screen (like a mobile app's tabs).
+ * Shows the nav items flagged `mobileTab` (max 5). Hidden from `lg`, where AppSidebar takes over.
+ * Not the public site header — that is AppHeader.
+ */
 export default function AppBottomNav({ nav }: { nav: NavItem[] }) {
   const pathname = usePathname();
   const tabs = nav.filter((n) => n.mobileTab).slice(0, 5);

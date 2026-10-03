@@ -30,7 +30,8 @@ const columns = [
   },
 ] as const;
 
-export default function Footer() {
+/** Public website footer: brand blurb, link columns, legal row. */
+export default function AppFooter() {
   return (
     <footer className="bg-soil text-white">
       <div className="container-site grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
