@@ -21,7 +21,7 @@ export function AccountTypeSwitch({ value }: { value: AccountType }) {
     <div
       role="radiogroup"
       aria-label="Account view"
-      className={cn("inline-flex rounded-btn bg-neutral-100 p-1", pending && "opacity-60")}
+      className={cn("inline-flex rounded-btn-radius bg-muted p-1", pending && "opacity-60")}
     >
       {OPTIONS.map((o) => (
         <button
@@ -30,10 +30,8 @@ export function AccountTypeSwitch({ value }: { value: AccountType }) {
           aria-checked={value === o.value}
           onClick={() => start(() => setDemoAccountType(o.value))}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 transition-colors f1-s",
-            value === o.value
-              ? "bg-white text-foreground shadow-card"
-              : "text-text-secondary hover:text-foreground",
+            "f1-b inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 transition-colors",
+            value === o.value ? "bg-white text-text shadow-xs" : "text-ts hover:text-text",
           )}
         >
           <o.icon className="size-3.5" aria-hidden />

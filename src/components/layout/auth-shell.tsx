@@ -24,13 +24,13 @@ export function AuthShell({
       <aside className="bg-primary px-5 py-8 text-white sm:px-10 lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
         <Logo tone="white" />
         <div className="mt-6 space-y-4 lg:mt-12">
-          <h1 className="h4-b lg:h2-b">{title}</h1>
-          {description && <p className="max-w-md text-white/75 b1-r">{description}</p>}
+          <h1 className="h2-b">{title}</h1>
+          {description && <p className="b1-r max-w-md text-white/75">{description}</p>}
           {points && (
             <ul className="hidden space-y-3 pt-4 lg:block">
               {points.map((p) => (
-                <li key={p} className="flex items-start gap-3 text-white/85 b2-r">
-                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-leaf-light" aria-hidden />
+                <li key={p} className="b2-r flex items-start gap-3 text-white/85">
+                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-white" aria-hidden />
                   {p}
                 </li>
               ))}
@@ -44,7 +44,7 @@ export function AuthShell({
           className,
         )}
       >
-        <div className="w-full max-w-md rounded-panel bg-white p-6 shadow-raised sm:p-8">
+        <div className="w-full max-w-md rounded-app-radius bg-white p-6 shadow-lg sm:p-8">
           {children}
         </div>
       </main>

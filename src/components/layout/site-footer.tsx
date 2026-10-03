@@ -36,7 +36,7 @@ export function SiteFooter() {
       <div className="container-site grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
         <div className="space-y-3">
           <Logo tone="white" />
-          <p className="max-w-xs text-white/60 b2-r">
+          <p className="b2-r max-w-xs text-white/60">
             Farm to doorstep across Nigeria. Starting in {siteConfig.launchCity} — connecting
             verified smallholder farmers directly to households and food businesses.
           </p>
@@ -49,7 +49,7 @@ export function SiteFooter() {
                 <li key={label}>
                   <Link
                     href={href}
-                    className="text-white/60 transition-colors b2-r hover:text-white"
+                    className="b2-r text-white/60 transition-colors hover:text-white"
                   >
                     {label}
                   </Link>
@@ -60,7 +60,7 @@ export function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="container-site flex flex-col gap-2 py-5 text-white/50 f1-r sm:flex-row sm:justify-between">
+        <div className="container-site f1-r flex flex-col gap-2 py-5 text-white/50 sm:flex-row sm:justify-between">
           <p>
             © {new Date().getFullYear()} {siteConfig.name} Agritech · Lagos, Nigeria · Expanding
             nationwide

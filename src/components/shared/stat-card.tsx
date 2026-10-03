@@ -25,14 +25,14 @@ export function StatCard({
     <div
       className={cn(
         "flex min-w-0 flex-col gap-3 rounded-card border p-4 sm:p-5",
-        hl ? "border-primary bg-primary text-white" : "bg-card shadow-card",
+        hl ? "border-primary bg-primary text-white" : "bg-surface shadow-xs",
         className,
       )}
     >
       {Icon && <Icon aria-hidden className={cn("size-5", hl ? "text-white/80" : "text-primary")} />}
-      <p className={cn("b2-m", hl ? "text-white/80" : "text-text-secondary")}>{label}</p>
-      <p className="truncate num h3-b">{value}</p>
-      {hint && <p className={cn("f1-m", hl ? "text-white/70" : "text-text-muted")}>{hint}</p>}
+      <p className={cn("b2-m", hl ? "text-white/80" : "text-ts")}>{label}</p>
+      <p className="num h3-b truncate">{value}</p>
+      {hint && <p className={cn("f1-m", hl ? "text-white/70" : "text-ts")}>{hint}</p>}
     </div>
   );
 }

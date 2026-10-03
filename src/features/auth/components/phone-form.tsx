@@ -35,7 +35,7 @@ export function PhoneForm({
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor="phone">Phone number</FieldLabel>
         <div className="flex gap-2">
-          <span className="inline-flex h-11 items-center rounded-input border bg-neutral-50 px-3 text-text-secondary b2-s">
+          <span className="b2-b inline-flex h-11 items-center rounded-input-radius border bg-muted px-3 text-ts">
             +234
           </span>
           <Input

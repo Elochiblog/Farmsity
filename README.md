@@ -72,7 +72,7 @@ src/
 
 - **Pages stay thin.** `app/**/page.tsx` fetches data and composes components. Business logic, forms and API calls go in `features/<domain>`.
 - **Three component tiers:** `ui/` (primitives, no business meaning) → `shared/` (Farmsity patterns, used by 2+ features) → `features/*/components` (used by one domain).
-- **Never hard-code hex values.** Use tokens such as `bg-primary`, `text-text-secondary`, `bg-gold-light` and `rounded-card`. Use the type scale (`h3-b`, `b2-r`, `eyebrow`, `num`) instead of ad-hoc font sizes.
+- **Never hard-code hex values.** Use tokens such as `bg-primary`, `text-ts`, `bg-gold-light` and `rounded-card`. Use the type scale (`h3-b`, `b2-r`, `eyebrow`, `num`) instead of ad-hoc font sizes.
 - **Money is integer kobo** everywhere. Format only at render time with `formatNaira()`.
 - **Mobile-first.** Write base classes for phones, then add `sm:` / `md:` / `lg:` overrides. Portals switch to a sidebar at `lg`, and below that they use a top bar, a drawer and a bottom tab bar.
 - **Server → client props must be serialisable.** Pass flags rather than components or functions. This is why `PortalShell` resolves its nav from `config/nav.ts` itself.
@@ -80,21 +80,33 @@ src/
 
 ## Design tokens
 
-All tokens live in `src/app/globals.css`:
+All tokens live in `src/app/globals.css`. The file is laid out as `:root` tokens → `@theme` → `body` → `@layer components` (type scale and helpers).
 
-- **Brand:** primary `#1A6B3A` (+ 50/light/200/dark/darker), leaf `#2E8B57`, cream `#F0EDD8`, gold `#C17F24`, soil `#1A1A1A`, forest `#1C2A1E` (farmer sidebar)
-- **Neutrals:** warm greys used for secondary/meta text and borders
-- **Status:** success, warning, error, info
-- **shadcn semantic tokens:** mapped onto the brand palette
-- **Radii:** btn 10, input 10, card 16, panel 24
-- **Shadows**
-- **Fluid type scale:** `h1`–`h6`, `b1`, `b2`, `f1`, `f2` in b/s/m/r weights. These are defined as Tailwind `@utility` classes, so `md:h1-b` works.
+| Token (class)                                         | Value                                | Use                                                          |
+| ----------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------ |
+| `primary` / `primary-light` / `primary-dark`          | #1A6B3A / 10% / #14532D              | Farmsity Green: buttons, active states, tinted panels, hover |
+| `secondary` / `secondary-light`                       | #2E8B57 / 10%                        | Leaf Green accents                                           |
+| `cream` / `cream-stroke`                              | #F0EDD8 / #E2DDBE                    | warm sections, auth panel                                    |
+| `gold` / `gold-light` / `gold-dark`                   | #C17F24 / 10% / #8F5C14              | accent only (badges, planner CTA)                            |
+| `soil` · `forest`                                     | #1A1A1A · #1C2A1E                    | dark sidebars, footer, AI banner                             |
+| `text` · `ts` · `disabled`                            | #1A1A1A · #5B5D57 · #A3A39B          | primary, secondary (grey), disabled text                     |
+| `background` · `surface` · `muted` · `overlay`        | #FCFCFA · #FFF · #F5F5F2 · 25% black | page, cards, dashboard bg, modal backdrop                    |
+| `stroke` · `stroke-strong`                            | #EBEAE5 · #D9D8D1                    | borders                                                      |
+| `success` · `warning` · `error` · `info` (+ `-light`) |                                      | order status badges                                          |
 
-There is no purple. Don't add new hues without founder approval.
+- **Naming:** `-light` means the base colour at 10% opacity (`1a`), as in the template. `-dark` is the hover shade, or text placed on a `-light` background.
+- **Type scale:** `h1`–`h6`, `b1`, `b2`, `f1`, `f2`, each in b/m/r weights (`h3-b`, `b2-r`, `f1-m` …).
+  - Headings scale fluidly with `clamp()`.
+  - These are `@layer components` classes, so responsive variants (`md:h1-b`) don't apply to them. That's fine, because the clamp already resizes them.
+- **Helpers:** `eyebrow`, `num` (tabular figures), `container-site` and `scrollbar-none`.
+- **Radius:** `rounded-app-radius` (25px), `rounded-btn-radius` (12px), `rounded-input-radius` (12px), `rounded-card` (20px).
+- **Font:** `font-primary` / `font-secondary`. Both are Plus Jakarta Sans and are already applied on `body`.
+
+Don't use shadcn's default token names (`bg-card`, `text-muted-foreground`, `border-input`, `ring-ring` …). They aren't defined here, so map them to the tokens above when you add a new shadcn component. There is no purple.
 
 ## Adding shadcn components
 
-`ui.shadcn.com` was not reachable from the build environment, so the primitives were taken from the official shadcn GitHub source (new-york-v4) and their import paths fixed. On your machine, `pnpm dlx shadcn@latest add <component>` works normally with the included `components.json`. After adding one, re-apply the brand radius (`rounded-btn` / `rounded-input` / `rounded-card`) if needed.
+`ui.shadcn.com` was not reachable from the build environment, so the primitives were taken from the official shadcn GitHub source (new-york-v4) and their import paths fixed. On your machine, `pnpm dlx shadcn@latest add <component>` works normally with the included `components.json`. After adding one, swap shadcn token classes for Farmsity ones: `bg-card`/`bg-popover` → `bg-surface`, `text-foreground` → `text-text`, `text-muted-foreground` → `text-ts`, `border-input`/`border-border` → `border-stroke`, `ring-ring` → `ring-primary`, `bg-accent` → `bg-primary-light`, `bg-destructive` → `bg-error`. Also use the brand radius classes and remove `dark:` classes.
 
 ## What's mocked
 

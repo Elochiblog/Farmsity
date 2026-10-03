@@ -27,7 +27,7 @@ export function OtpForm({ next }: { next: string }) {
       <Button type="submit" size="lg" fullWidth disabled={code.length < 6}>
         Verify
       </Button>
-      <p className="text-center text-text-secondary b2-r">
+      <p className="b2-r text-center text-ts">
         Didn&apos;t get it?{" "}
         <button type="button" className="font-semibold text-primary hover:underline">
           Resend code

@@ -12,9 +12,9 @@ export function Price({
   className?: string;
 }) {
   return (
-    <span className={cn("num text-primary b1-b", className)}>
+    <span className={cn("num b1-b text-primary", className)}>
       {formatNaira(kobo)}
-      {unit && <span className="text-text-muted f1-m"> / {unit}</span>}
+      {unit && <span className="f1-m text-ts"> / {unit}</span>}
     </span>
   );
 }

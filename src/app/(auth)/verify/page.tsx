@@ -10,7 +10,7 @@ export default async function VerifyPage({ searchParams }: PageProps<"/verify">)
   return (
     <AuthShell title="Check your phone." description="We sent a 6-digit code by SMS.">
       <h2 className="h4-b">Enter verification code</h2>
-      <p className="mt-2 mb-6 text-text-secondary b2-r">The code expires in 10 minutes.</p>
+      <p className="b2-r mt-2 mb-6 text-ts">The code expires in 10 minutes.</p>
       <OtpForm next={safeNext} />
     </AuthShell>
   );

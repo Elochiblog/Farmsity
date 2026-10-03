@@ -18,7 +18,7 @@ export function AvailabilityToggle({
   return (
     <div className={cn("inline-flex items-center gap-2", className)}>
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
-      <label htmlFor={id} className={cn("b2-s", checked ? "text-primary" : "text-text-muted")}>
+      <label htmlFor={id} className={cn("b2-b", checked ? "text-primary" : "text-ts")}>
         {checked ? "Available" : "Unavailable"}
       </label>
     </div>

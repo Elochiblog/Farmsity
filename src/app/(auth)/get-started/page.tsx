@@ -19,7 +19,7 @@ export default function GetStartedPage() {
       ]}
     >
       <h2 className="h4-b">How will you use Farmsity?</h2>
-      <p className="mt-2 text-text-secondary b2-r">Choose your path to get started.</p>
+      <p className="b2-r mt-2 text-ts">Choose your path to get started.</p>
       <div className="mt-6 space-y-3">
         <ChoiceCard
           href="/sign-up/buyer"
@@ -34,7 +34,7 @@ export default function GetStartedPage() {
           description="Sell your harvest directly to buyers across Nigeria. Get paid fairly and on time."
         />
       </div>
-      <p className="mt-6 text-center text-text-secondary b2-r">
+      <p className="b2-r mt-6 text-center text-ts">
         Already have an account?{" "}
         <Link href="/sign-in" className="font-bold text-primary hover:underline">
           Sign in

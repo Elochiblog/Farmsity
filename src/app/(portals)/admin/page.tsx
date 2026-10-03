@@ -14,7 +14,7 @@ import { farmers } from "@/mocks/data";
 const pipeline = [
   { label: "Pending Harvest", value: 14, className: "text-gold" },
   { label: "In Transit", value: 8, className: "text-primary" },
-  { label: "Delivered Today", value: 23, className: "text-leaf" },
+  { label: "Delivered Today", value: 23, className: "text-secondary" },
   { label: "Issues", value: 2, className: "text-error" },
 ];
 
@@ -66,10 +66,10 @@ export default function AdminDashboardPage() {
             {pipeline.map((p) => (
               <div
                 key={p.label}
-                className="rounded-card border bg-card p-5 text-center shadow-card"
+                className="rounded-card border bg-surface p-5 text-center shadow-xs"
               >
                 <p className={`num h2-b ${p.className}`}>{p.value}</p>
-                <p className="text-text-secondary b2-m">{p.label}</p>
+                <p className="b2-m text-ts">{p.label}</p>
               </div>
             ))}
           </div>

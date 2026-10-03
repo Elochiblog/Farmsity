@@ -8,7 +8,7 @@ const tile = cva("inline-flex shrink-0 items-center justify-center rounded-xl", 
       green: "bg-primary-light text-primary",
       solid: "bg-primary text-white",
       gold: "bg-gold-light text-gold-dark",
-      neutral: "bg-neutral-100 text-neutral-600",
+      neutral: "bg-muted text-ts",
       inverse: "bg-white/15 text-white",
     },
     size: {

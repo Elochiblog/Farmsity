@@ -12,9 +12,9 @@ export default function SignInPage() {
       description="Sign in with your phone number. We'll text you a one-time code."
     >
       <h2 className="h4-b">Sign in</h2>
-      <p className="mt-2 mb-6 text-text-secondary b2-r">Enter the number you registered with.</p>
+      <p className="b2-r mt-2 mb-6 text-ts">Enter the number you registered with.</p>
       <PhoneForm next="/buyer" submitLabel="Send code" />
-      <p className="mt-6 text-center text-text-secondary b2-r">
+      <p className="b2-r mt-6 text-center text-ts">
         New to Farmsity?{" "}
         <Link href="/get-started" className="font-bold text-primary hover:underline">
           Get started

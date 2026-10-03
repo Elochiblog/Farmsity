@@ -21,7 +21,7 @@ export function FarmerCard({
   return (
     <article
       className={cn(
-        "relative flex items-center gap-3 rounded-card border bg-card p-4 shadow-card sm:gap-4",
+        "relative flex items-center gap-3 rounded-card border bg-surface p-4 shadow-xs sm:gap-4",
         className,
       )}
     >
@@ -33,7 +33,7 @@ export function FarmerCard({
       </Avatar>
       <div className="min-w-0 flex-1 space-y-1">
         {!compact && <VerifiedBadge />}
-        <h3 className="truncate b1-b">
+        <h3 className="b1-b truncate">
           {href ? (
             <Link href={href} className="after:absolute after:inset-0">
               {farmer.name}
@@ -42,14 +42,14 @@ export function FarmerCard({
             farmer.name
           )}
         </h3>
-        <p className="truncate text-text-secondary f1-r">
+        <p className="f1-r truncate text-ts">
           {farmer.location}
           {!compact && ` · ${farmer.yearsFarming} yrs`}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <Rating value={farmer.rating} count={farmer.ordersCount} showStars={!compact} />
           {!compact && farmer.specialties[0] && (
-            <span className="rounded-full bg-gold-light px-2 py-0.5 tracking-wide text-gold-dark uppercase f2-b">
+            <span className="f2-b rounded-full bg-gold-light px-2 py-0.5 tracking-wide text-gold-dark uppercase">
               {farmer.specialties.join(" & ")}
             </span>
           )}

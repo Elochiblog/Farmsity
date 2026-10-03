@@ -27,7 +27,7 @@ export function SectionHeader({
       <div className={cn("space-y-1.5", align === "center" && "max-w-2xl")}>
         {eyebrow && <p className="eyebrow text-primary">{eyebrow}</p>}
         {title && <h2 className="h4-b">{title}</h2>}
-        {description && <p className="text-text-secondary b1-r">{description}</p>}
+        {description && <p className="b1-r text-ts">{description}</p>}
       </div>
       {action}
     </div>

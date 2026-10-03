@@ -15,8 +15,8 @@ export default function FarmerSignUpPage() {
         "Order alerts on WhatsApp",
       ]}
     >
-      <p className="eyebrow text-text-muted">Step 1 of 3</p>
-      <h2 className="mt-1 mb-6 h4-b">Your phone number</h2>
+      <p className="eyebrow text-ts">Step 1 of 3</p>
+      <h2 className="h4-b mt-1 mb-6">Your phone number</h2>
       {/* Next steps (Phase 2): name, farm location (state/LGA), produce categories, farm details */}
       <PhoneForm next="/farmer" />
     </AuthShell>

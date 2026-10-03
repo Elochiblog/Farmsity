@@ -32,22 +32,22 @@ export function OrderStatusStepper({
                 aria-hidden
                 className={cn(
                   "absolute -top-5 left-[15px] h-5 w-0.5 sm:top-[15px] sm:left-[calc(-50%+16px)] sm:h-0.5 sm:w-[calc(100%-32px)]",
-                  done || active ? "bg-primary" : "bg-neutral-200",
+                  done || active ? "bg-primary" : "bg-stroke",
                 )}
               />
             )}
             <span
               aria-current={active ? "step" : undefined}
               className={cn(
-                "relative flex size-8 shrink-0 items-center justify-center rounded-full border-2 f1-b",
+                "f1-b relative flex size-8 shrink-0 items-center justify-center rounded-full border-2",
                 done && "border-primary bg-primary text-white",
                 active && "border-primary bg-white text-primary",
-                !done && !active && "border-neutral-200 bg-white text-text-muted",
+                !done && !active && "border-stroke bg-white text-ts",
               )}
             >
               {done ? <Check className="size-4" aria-hidden /> : i + 1}
             </span>
-            <span className={cn("b2-s", !done && !active && "text-text-muted")}>{label}</span>
+            <span className={cn("b2-b", !done && !active && "text-ts")}>{label}</span>
           </li>
         );
       })}

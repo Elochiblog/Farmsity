@@ -31,16 +31,16 @@ export function ProduceCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-card border bg-card shadow-card",
+        "group relative flex flex-col overflow-hidden rounded-card border bg-surface shadow-xs",
         className,
       )}
     >
-      <div className="relative aspect-[4/3] bg-primary-50">
+      <div className="relative aspect-[4/3] bg-primary-light">
         {product.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- swap to next/image once the image CDN is configured
           <img src={product.imageUrl} alt={title} className="size-full object-cover" />
         ) : (
-          <div className="flex size-full items-center justify-center text-primary-200">
+          <div className="flex size-full items-center justify-center text-primary/30">
             <Leaf className="size-10" aria-hidden />
           </div>
         )}
@@ -48,7 +48,7 @@ export function ProduceCard({
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
         <StockIndicator status={product.stock} />
-        <h3 className="leading-snug b1-s">
+        <h3 className="b1-b leading-snug">
           {href ? (
             <Link href={href} className="after:absolute after:inset-0 focus-visible:underline">
               {title}
@@ -58,7 +58,7 @@ export function ProduceCard({
           )}
         </h3>
         {farmer && (
-          <p className="text-text-secondary f1-r">
+          <p className="f1-r text-ts">
             {farmer.name}
             {variant === "marketing" && ` · ${farmer.location.split(",")[0]}`}
           </p>

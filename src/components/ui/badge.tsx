@@ -9,22 +9,22 @@ import { Slot } from "radix-ui"
  * info=CONFIRMED, error=ISSUE. "verified" is the Farmsity Verified chip.
  */
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 py-0.5 text-[11px] leading-5 font-semibold whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-ring/40 [&>svg]:pointer-events-none [&>svg]:size-3",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 py-0.5 text-[11px] leading-5 font-semibold whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-primary/40 [&>svg]:pointer-events-none [&>svg]:size-3",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground",
-        secondary: "bg-secondary text-secondary-foreground",
-        outline: "border-border bg-white text-foreground",
+        default: "bg-primary text-white",
+        secondary: "bg-primary-light text-primary",
+        outline: "border-stroke bg-white text-text",
         success: "bg-success-light text-success",
-        warning: "bg-warning-light text-warning-dark",
-        info: "bg-info-light text-info-dark",
-        error: "bg-error-light text-error-dark",
-        neutral: "bg-neutral-100 text-neutral-600",
+        warning: "bg-warning-light text-gold-dark",
+        info: "bg-info-light text-info",
+        error: "bg-error-light text-error",
+        neutral: "bg-muted text-ts",
         gold: "bg-gold-light text-gold-dark",
-        verified: "border-primary-200 bg-primary-light text-primary",
-        destructive: "bg-destructive text-white",
-        ghost: "[a&]:hover:bg-accent",
+        verified: "border-primary/20 bg-primary-light text-primary",
+        destructive: "bg-error text-white",
+        ghost: "[a&]:hover:bg-primary-light",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },
       caps: {

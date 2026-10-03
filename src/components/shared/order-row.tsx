@@ -7,7 +7,7 @@ import type { OrderSummary } from "@/types";
 /** One order in an order-history list (buyer home, orders page). */
 export function OrderRow({ order, href }: { order: OrderSummary; href?: string }) {
   return (
-    <li className="relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-neutral-50 sm:gap-4 sm:px-5">
+    <li className="relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted sm:gap-4 sm:px-5">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
         <Package className="size-5" aria-hidden />
       </span>
@@ -21,7 +21,7 @@ export function OrderRow({ order, href }: { order: OrderSummary; href?: string }
             `#${order.id}`
           )}
         </p>
-        <p className="text-text-secondary f1-r">
+        <p className="f1-r text-ts">
           {order.itemsCount} items · {formatDate(order.placedAt)}
         </p>
       </div>
@@ -35,6 +35,8 @@ export function OrderRow({ order, href }: { order: OrderSummary; href?: string }
 
 export function OrderList({ children }: { children: React.ReactNode }) {
   return (
-    <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">{children}</ul>
+    <ul className="divide-y overflow-hidden rounded-card border bg-surface shadow-xs">
+      {children}
+    </ul>
   );
 }

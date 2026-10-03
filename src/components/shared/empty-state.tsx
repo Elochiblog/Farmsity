@@ -19,13 +19,13 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center gap-3 rounded-card border border-dashed bg-card px-6 py-12 text-center",
+        "flex flex-col items-center gap-3 rounded-card border border-dashed bg-surface px-6 py-12 text-center",
         className,
       )}
     >
       <IconTile icon={icon} size="lg" />
       <h2 className="h6-b">{title}</h2>
-      {description && <p className="max-w-md text-text-secondary b2-r">{description}</p>}
+      {description && <p className="b2-r max-w-md text-ts">{description}</p>}
       {action}
     </div>
   );

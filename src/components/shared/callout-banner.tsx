@@ -8,10 +8,10 @@ const banner = cva(
   {
     variants: {
       tone: {
-        tint: "border-primary-200 bg-primary-50", // "Order on the way", standing order active
+        tint: "border-primary/20 bg-surface bg-linear-to-r from-primary-light to-primary-light", // tint over white. "Order on the way", standing order active
         dark: "border-soil bg-soil text-white", // AI Planner promo
         alert: "border-error/30 bg-error-light/40", // Active quality flags
-        warm: "border-cream-dark bg-cream-light",
+        warm: "border-cream-stroke bg-cream/60",
       },
     },
     defaultVariants: { tone: "tint" },
@@ -42,9 +42,7 @@ export function CalloutBanner({
         {eyebrow}
         <h2 className={cn(tone === "dark" ? "h5-b" : "b1-b")}>{title}</h2>
         {description && (
-          <p className={cn("b2-r", tone === "dark" ? "text-white/70" : "text-text-secondary")}>
-            {description}
-          </p>
+          <p className={cn("b2-r", tone === "dark" ? "text-white/70" : "text-ts")}>{description}</p>
         )}
       </div>
       {action && <div className="shrink-0">{action}</div>}

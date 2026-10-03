@@ -32,7 +32,7 @@ export function HeroRotator() {
       <div
         role="tablist"
         aria-label="Choose your audience"
-        className="-mx-1 scrollbar-none flex gap-2 overflow-x-auto px-1"
+        className="-mx-1 flex scrollbar-none gap-2 overflow-x-auto px-1"
       >
         {heroSlides.map((s, i) => (
           <button
@@ -41,7 +41,7 @@ export function HeroRotator() {
             aria-selected={i === index}
             onClick={() => setIndex(i)}
             className={cn(
-              "shrink-0 rounded-full px-3.5 py-1.5 transition-colors f1-s",
+              "f1-b shrink-0 rounded-full px-3.5 py-1.5 transition-colors",
               i === index ? "bg-white text-primary" : "bg-white/10 text-white/80 hover:bg-white/20",
             )}
           >
@@ -52,11 +52,11 @@ export function HeroRotator() {
 
       <div
         key={index}
-        className="min-h-[13rem] animate-fade-up space-y-4 sm:min-h-[12rem]"
+        className="min-h-[13rem] animate-in space-y-4 duration-500 fade-in slide-in-from-bottom-2 sm:min-h-[12rem]"
         aria-live="polite"
       >
         <h1 className="h1-b text-white">{slide.title}</h1>
-        <p className="max-w-xl text-white/80 b1-r">{slide.body}</p>
+        <p className="b1-r max-w-xl text-white/80">{slide.body}</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">

@@ -13,18 +13,18 @@ import { Slot } from "radix-ui"
  *  ghost / link / destructive → utility
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn text-sm font-semibold whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-btn-radius text-sm font-semibold whitespace-nowrap transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50 aria-invalid:ring-error/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-dark",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-primary-200/60",
+        default: "bg-primary text-white hover:bg-primary-dark",
+        secondary: "bg-primary-light text-primary hover:bg-primary/15",
         outline:
-          "border border-neutral-300 bg-white text-primary hover:border-primary-200 hover:bg-primary-50",
+          "border border-stroke-strong bg-white text-primary hover:border-primary/20 hover:bg-primary-light",
         gold: "bg-gold text-white hover:bg-gold-dark",
         inverse: "border border-white/40 bg-white/10 text-white hover:bg-white/20",
-        destructive: "bg-destructive text-white hover:bg-error-dark focus-visible:ring-destructive/20",
-        ghost: "text-foreground hover:bg-muted",
+        destructive: "bg-error text-white hover:bg-error/90 focus-visible:ring-error/20",
+        ghost: "text-text hover:bg-muted",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
       },
       size: {

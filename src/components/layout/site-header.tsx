@@ -19,7 +19,7 @@ export function SiteHeader() {
             <Link
               key={l.href}
               href={l.href}
-              className="text-text-secondary transition-colors b2-m hover:text-primary"
+              className="b2-m text-ts transition-colors hover:text-primary"
             >
               {l.title}
             </Link>
@@ -53,7 +53,7 @@ export function SiteHeader() {
                   key={l.href}
                   href={l.href}
                   onClick={() => setOpen(false)}
-                  className="rounded-btn px-3 py-3 b1-m hover:bg-muted"
+                  className="b1-m rounded-btn-radius px-3 py-3 hover:bg-muted"
                 >
                   {l.title}
                 </Link>

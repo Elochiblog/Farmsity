@@ -20,10 +20,10 @@ export default async function BuyerSignUpPage({ searchParams }: PageProps<"/sign
         "First 3 orders free on any business plan",
       ]}
     >
-      <p className="eyebrow text-text-muted">Step 1 of 3</p>
-      <h2 className="mt-1 h4-b">Create your account</h2>
+      <p className="eyebrow text-ts">Step 1 of 3</p>
+      <h2 className="h4-b mt-1">Create your account</h2>
       <fieldset className="mt-6 space-y-3">
-        <legend className="mb-3 b2-s">Account type</legend>
+        <legend className="b2-b mb-3">Account type</legend>
         <ChoiceCard
           href="?type=household"
           icon={Home}

@@ -28,16 +28,23 @@ import { formatNaira } from "@/lib/format";
 const swatches = [
   ["primary", "#1A6B3A"],
   ["primary-dark", "#14532D"],
-  ["primary-light", "#E8F1EA"],
-  ["leaf", "#2E8B57"],
+  ["primary-light", "10% primary"],
+  ["secondary", "#2E8B57"],
+  ["secondary-light", "10% secondary"],
   ["cream", "#F0EDD8"],
   ["gold", "#C17F24"],
-  ["gold-light", "#FBF1E0"],
+  ["gold-light", "10% gold"],
   ["soil", "#1A1A1A"],
   ["forest", "#1C2A1E"],
-  ["neutral-600", "#5B5D57"],
-  ["neutral-200", "#EBEAE5"],
-  ["error", "#D93025"],
+  ["text", "#1A1A1A"],
+  ["ts", "#5B5D57"],
+  ["disabled", "#A3A39B"],
+  ["stroke", "#EBEAE5"],
+  ["muted", "#F5F5F2"],
+  ["background", "#FCFCFA"],
+  ["success", "#1F8A4C"],
+  ["warning", "#C17F24"],
+  ["error", "#C4291C"],
   ["info", "#2563EB"],
 ];
 
@@ -57,7 +64,7 @@ export default function DesignSystemPage() {
   return (
     <div className="container-site max-w-6xl py-10">
       <h1 className="h2-b">Farmsity design system</h1>
-      <p className="mt-2 text-text-secondary b1-r">
+      <p className="b1-r mt-2 text-ts">
         Tokens and reusable components. One typeface: Plus Jakarta Sans.
       </p>
 
@@ -70,7 +77,7 @@ export default function DesignSystemPage() {
                 style={{ background: `var(--color-${name})` }}
               />
               <p className="f1-b">{name}</p>
-              <p className="num text-text-muted f2-r">{hex}</p>
+              <p className="num f2-r text-ts">{hex}</p>
             </div>
           ))}
         </div>
@@ -88,8 +95,8 @@ export default function DesignSystemPage() {
             Body 1 — Your tomatoes come from Mama Toyin&apos;s farm in Abeokuta. Picked this
             morning.
           </p>
-          <p className="text-text-secondary b2-r">Body 2 secondary — 4 items · 10 Jul 2026</p>
-          <p className="text-text-muted f1-m">Footer 1 muted — Lekki Phase 1</p>
+          <p className="b2-r text-ts">Body 2 secondary — 4 items · 10 Jul 2026</p>
+          <p className="f1-m text-ts">Footer 1 muted — Lekki Phase 1</p>
           <p className="eyebrow text-primary">Eyebrow label</p>
           <p className="num h4-b">{formatNaira(1_840_000)} — tabular numbers</p>
         </div>
@@ -113,7 +120,7 @@ export default function DesignSystemPage() {
           </Button>
           <Button size="lg">Large CTA</Button>
           <Button disabled>Disabled</Button>
-          <div className="rounded-btn bg-primary p-2">
+          <div className="rounded-btn-radius bg-primary p-2">
             <Button variant="inverse">Inverse</Button>
           </div>
         </div>
@@ -207,7 +214,7 @@ export default function DesignSystemPage() {
             <OrderRow key={o.id} order={o} />
           ))}
         </OrderList>
-        <div className="rounded-card border bg-card p-5">
+        <div className="rounded-card border bg-surface p-5">
           <OrderStatusStepper current={2} />
         </div>
         <EmptyState

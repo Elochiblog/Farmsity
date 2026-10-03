@@ -1,561 +1,307 @@
+@import 'tailwindcss';
+/* Enter/exit animations used by shadcn overlays (dialog, sheet, dropdown, popover…) */
+@import 'tw-animate-css';
+
 /*
- * Farmsity — global styles & design tokens
- * ------------------------------------------------------------------
- * Structure:
- *   1. Imports (Tailwind v4, animations)
- *   2. :root            → raw brand tokens (single source of truth)
- *   3. :root (semantic) → shadcn/ui semantic tokens mapped onto the brand
- *   4. @theme inline    → exposes every token as a Tailwind utility
- *                         (bg-primary, text-gold, rounded-card, font-sans …)
- *   5. Base layer       → element defaults
- *   6. @utility         → typography scale (h1-b, b2-m, …) + helpers
- *
- * Rules from the brand brief:
- *   - Farmsity Green is the dominant colour (60–70% of visual weight).
- *   - Earth Gold is an accent only (badges, highlights) — never a large background.
- *   - Deep Soil for primary text; grey is used only for secondary/meta text.
- *   - No purple. Do not add new hues without founder approval.
- *   - One typeface everywhere: Plus Jakarta Sans.
+ * Farmsity design tokens
+ * Structure: :root (raw tokens) → @theme (Tailwind utilities) → body → @layer components (type scale + helpers)
+ * Naming: "-light" = base colour at 10% opacity (1a), "-dark" = hover / text-on-light shade.
+ * Brand rules: Farmsity Green dominant · Earth Gold accent only · no purple · one font (Plus Jakarta Sans).
  */
-
-@import "tailwindcss";
-@import "tw-animate-css";
-
-/* ================================================================
- * 2. BRAND TOKENS
- * ================================================================ */
 :root {
-  /* Primary — Farmsity Green (trust, freshness) */
-  --primary-50: #f3f8f4;
-  --primary-light: #e8f1ea; /* tinted panels, secondary buttons, chips */
-  --primary-200: #c6dccb;
-  --primary-base: #1a6b3a; /* brand green */
+  /* Colors — surfaces & text */
+  --background: #fcfcfa; /* page background */
+  --surface: #ffffff; /* cards, popovers, inputs */
+  --overlay: rgb(0 0 0 / 25%); /* modal / sheet backdrop */
+  --stroke: #ebeae5; /* borders, dividers */
+  --stroke-strong: #d9d8d1; /* outline buttons, emphasised dividers */
+  --text: #1a1a1a; /* Deep Soil — primary text */
+  --ts: #5b5d57; /* text secondary (warm grey) — meta & helper text */
+  --disabled: #a3a39b; /* disabled text, placeholders, inactive steps */
+  --muted: #f5f5f2; /* dashboard background, subtle fills */
+
+  /* Colors — brand */
+  --primary: #1a6b3a; /* Farmsity Green */
+  --primary-light: #1a6b3a1a;
   --primary-dark: #14532d; /* hover / pressed */
-  --primary-darker: #0f3d22;
+  --secondary: #2e8b57; /* Leaf Green — growth accents, hover states */
+  --secondary-light: #2e8b571a;
+  --cream: #f0edd8; /* Harvest Cream — warm sections, auth panel */
+  --cream-stroke: #e2ddbe;
+  --gold: #c17f24; /* Earth Gold — accent only (badges, highlights, planner CTA) */
+  --gold-light: #c17f241a;
+  --gold-dark: #8f5c14; /* gold text on gold-light */
+  --soil: #1a1a1a; /* Deep Soil — buyer/admin sidebar, footer, AI banner */
+  --forest: #1c2a1e; /* farmer portal sidebar */
 
-  /* Leaf Green — growth & energy accents, hover states, success */
-  --leaf-light: #e6f4ec;
-  --leaf: #2e8b57;
-  --leaf-dark: #1f6b41;
-
-  /* Forest — the deep green used for the farmer-portal sidebar */
-  --forest: #1c2a1e;
-  --forest-light: #26382a;
-
-  /* Harvest Cream — warm backgrounds (marketing sections, auth panels) */
-  --cream-light: #f7f5ea;
-  --cream: #f0edd8;
-  --cream-dark: #e2ddbe;
-
-  /* Earth Gold — accent only */
-  --gold-light: #fbf1e0;
-  --gold: #c17f24;
-  --gold-dark: #8f5c14;
-
-  /* Deep Soil — text & dark surfaces (buyer/admin sidebar, AI banner) */
-  --soil: #1a1a1a;
-  --soil-light: #2a2a2a;
-  --soil-lighter: #3a3a3a;
-
-  /* Neutrals (warm greys) — use for secondary/meta text and borders only */
-  --neutral-50: #fafaf8;
-  --neutral-100: #f5f5f2; /* app/dashboard background */
-  --neutral-200: #ebeae5; /* borders */
-  --neutral-300: #d9d8d1; /* strong borders, dividers */
-  --neutral-400: #a3a39b; /* disabled text, placeholders */
-  --neutral-500: #75766f; /* muted text */
-  --neutral-600: #5b5d57; /* secondary text */
-  --neutral-700: #3f413c;
-
-  /* Status */
-  --success: #1a6b3a;
-  --success-light: #e8f1ea;
-  --success-dark: #0f3d22;
+  /* Colors — status */
   --warning: #c17f24;
-  --warning-light: #fbf1e0;
-  --warning-dark: #8f5c14;
-  --error: #d93025;
-  --error-light: #fdecea;
-  --error-dark: #a5251c;
+  --warning-light: #c17f241a;
+  --success: #1f8a4c;
+  --success-light: #1f8a4c1a;
+  --error: #c4291c;
+  --error-light: #c4291c1a;
   --info: #2563eb;
-  --info-light: #eaf1fe;
-  --info-dark: #1e4fbf;
+  --info-light: #2563eb1a;
 
-  /* Surfaces */
-  --white: #ffffff;
-  --surface: #ffffff; /* cards */
-  --surface-muted: #f5f5f2; /* page bg in dashboards */
-  --surface-warm: #f0edd8; /* cream sections */
+  /* Typography */
+  --font-app-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif;
 
-  /* Text */
-  --text: #1a1a1a;
-  --text-secondary: #5b5d57;
-  --text-muted: #75766f;
-  --text-disabled: #a3a39b;
-  --text-inverse: #ffffff;
+  /* Headings */
+  --heading-1-b: 700 clamp(2.25rem, 5vw, 4rem) / 1.125 var(--font-app-font); /* 36px → 64px */
+  --heading-1-m: 500 clamp(2.25rem, 5vw, 4rem) / 1.125 var(--font-app-font); /* 36px → 64px */
+  --heading-1-r: 400 clamp(2.25rem, 5vw, 4rem) / 1.125 var(--font-app-font); /* 36px → 64px */
 
-  /* Radii — soft & organic, per brief */
-  --radius: 0.75rem; /* shadcn base (12px) */
-  --radius-btn: 10px;
-  --radius-input: 10px;
-  --radius-card: 16px;
-  --radius-panel: 24px; /* hero/auth panels, large banners */
+  --heading-2-b: 700 clamp(2rem, 4.2vw, 2.5rem) / 1.12 var(--font-app-font); /* 32px → 40px */
+  --heading-2-m: 500 clamp(2rem, 4.2vw, 2.5rem) / 1.12 var(--font-app-font); /* 32px → 40px */
+  --heading-2-r: 400 clamp(2rem, 4.2vw, 2.5rem) / 1.12 var(--font-app-font); /* 32px → 40px */
 
-  /* Elevation */
-  --shadow-card: 0 1px 2px rgb(26 26 26 / 0.04), 0 1px 3px rgb(26 26 26 / 0.06);
-  --shadow-raised: 0 4px 16px rgb(26 26 26 / 0.08);
-  --shadow-overlay: 0 12px 40px rgb(26 26 26 / 0.16);
+  --heading-3-b: 700 clamp(1.75rem, 3.2vw, 2rem) / 1.1875 var(--font-app-font); /* 28px → 32px */
+  --heading-3-m: 500 clamp(1.75rem, 3.2vw, 2rem) / 1.1875 var(--font-app-font); /* 28px → 32px */
+  --heading-3-r: 400 clamp(1.75rem, 3.2vw, 2rem) / 1.1875 var(--font-app-font); /* 28px → 32px */
 
-  /* Layout */
-  --sidebar-width: 15rem; /* 240px — matches designs */
-  --topbar-height: 4rem;
-  --container-max: 80rem; /* 1280px marketing container */
+  --heading-4-b: 700 clamp(1.5rem, 2.6vw, 1.75rem) / 1.214 var(--font-app-font); /* 24px → 28px */
+  --heading-4-m: 500 clamp(1.5rem, 2.6vw, 1.75rem) / 1.214 var(--font-app-font); /* 24px → 28px */
+  --heading-4-r: 400 clamp(1.5rem, 2.6vw, 1.75rem) / 1.214 var(--font-app-font); /* 24px → 28px */
 
-  /* Typography — one family everywhere */
-  --font-app:
-    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --heading-5-b: 700 clamp(1.25rem, 2.2vw, 1.5rem) / 1.333 var(--font-app-font); /* 20px → 24px */
+  --heading-5-m: 500 clamp(1.25rem, 2.2vw, 1.5rem) / 1.333 var(--font-app-font); /* 20px → 24px */
+  --heading-5-r: 400 clamp(1.25rem, 2.2vw, 1.5rem) / 1.333 var(--font-app-font); /* 20px → 24px */
 
-  /* Type scale — weight size/line-height family
-   * b = bold 700 · s = semibold 600 · m = medium 500 · r = regular 400
-   * Headings are fluid (clamp) so they scale from mobile → desktop. */
-  --heading-1-b: 800 clamp(2.25rem, 5vw, 4rem) / 1.1 var(--font-app);
-  --heading-1-s: 700 clamp(2.25rem, 5vw, 4rem) / 1.1 var(--font-app);
-  --heading-1-m: 500 clamp(2.25rem, 5vw, 4rem) / 1.1 var(--font-app);
+  --heading-6-b: 700 clamp(1.125rem, 1.8vw, 1.25rem) / 1.4 var(--font-app-font); /* 18px → 20px */
+  --heading-6-m: 500 clamp(1.125rem, 1.8vw, 1.25rem) / 1.4 var(--font-app-font); /* 18px → 20px */
+  --heading-6-r: 400 clamp(1.125rem, 1.8vw, 1.25rem) / 1.4 var(--font-app-font); /* 18px → 20px */
 
-  --heading-2-b: 800 clamp(1.875rem, 4.2vw, 2.75rem) / 1.12 var(--font-app);
-  --heading-2-s: 700 clamp(1.875rem, 4.2vw, 2.75rem) / 1.12 var(--font-app);
-  --heading-2-m: 500 clamp(1.875rem, 4.2vw, 2.75rem) / 1.12 var(--font-app);
+  /* Body */
+  --body-1-b: 700 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-app-font); /* 16px → 16px */
+  --body-1-m: 500 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-app-font); /* 16px → 16px */
+  --body-1-r: 400 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-app-font); /* 16px → 16px */
 
-  --heading-3-b: 800 clamp(1.5rem, 3.2vw, 2rem) / 1.2 var(--font-app);
-  --heading-3-s: 700 clamp(1.5rem, 3.2vw, 2rem) / 1.2 var(--font-app);
-  --heading-3-m: 500 clamp(1.5rem, 3.2vw, 2rem) / 1.2 var(--font-app);
+  --body-2-b: 700 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-app-font); /* 14px → 14px */
+  --body-2-m: 500 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-app-font); /* 14px → 14px */
+  --body-2-r: 400 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-app-font); /* 14px → 14px */
 
-  --heading-4-b: 800 clamp(1.25rem, 2.6vw, 1.625rem) / 1.25 var(--font-app);
-  --heading-4-s: 700 clamp(1.25rem, 2.6vw, 1.625rem) / 1.25 var(--font-app);
-  --heading-4-m: 500 clamp(1.25rem, 2.6vw, 1.625rem) / 1.25 var(--font-app);
+  /* Footer */
+  --footer-1-b: 700 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-app-font); /* 12px → 12px */
+  --footer-1-m: 500 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-app-font); /* 12px → 12px */
+  --footer-1-r: 400 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-app-font); /* 12px → 12px */
 
-  --heading-5-b: 700 clamp(1.125rem, 2.2vw, 1.375rem) / 1.33 var(--font-app);
-  --heading-5-s: 600 clamp(1.125rem, 2.2vw, 1.375rem) / 1.33 var(--font-app);
-  --heading-5-m: 500 clamp(1.125rem, 2.2vw, 1.375rem) / 1.33 var(--font-app);
+  --footer-2-b: 700 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-app-font); /* 10px → 10px */
+  --footer-2-m: 500 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-app-font); /* 10px → 10px */
+  --footer-2-r: 400 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-app-font); /* 10px → 10px */
 
-  --heading-6-b: 700 clamp(1rem, 1.8vw, 1.125rem) / 1.4 var(--font-app);
-  --heading-6-s: 600 clamp(1rem, 1.8vw, 1.125rem) / 1.4 var(--font-app);
-  --heading-6-m: 500 clamp(1rem, 1.8vw, 1.125rem) / 1.4 var(--font-app);
-
-  --body-1-b: 700 1rem / 1.5 var(--font-app);
-  --body-1-s: 600 1rem / 1.5 var(--font-app);
-  --body-1-m: 500 1rem / 1.5 var(--font-app);
-  --body-1-r: 400 1rem / 1.6 var(--font-app);
-
-  --body-2-b: 700 0.875rem / 1.43 var(--font-app);
-  --body-2-s: 600 0.875rem / 1.43 var(--font-app);
-  --body-2-m: 500 0.875rem / 1.43 var(--font-app);
-  --body-2-r: 400 0.875rem / 1.5 var(--font-app);
-
-  --footer-1-b: 700 0.75rem / 1.33 var(--font-app);
-  --footer-1-s: 600 0.75rem / 1.33 var(--font-app);
-  --footer-1-m: 500 0.75rem / 1.33 var(--font-app);
-  --footer-1-r: 400 0.75rem / 1.33 var(--font-app);
-
-  --footer-2-b: 700 0.6875rem / 1.4 var(--font-app);
-  --footer-2-s: 600 0.6875rem / 1.4 var(--font-app);
-  --footer-2-m: 500 0.6875rem / 1.4 var(--font-app);
-  --footer-2-r: 400 0.6875rem / 1.4 var(--font-app);
+  --app-radius: 25px;
+  --radius-button-radius: 12px;
+  --radius-input-radius: 12px;
+  --radius-card: 20px;
 }
 
-/* ================================================================
- * 3. SHADCN SEMANTIC TOKENS → mapped onto the brand
- *    (shadcn components read these names; never hard-code hex in components)
- * ================================================================ */
-:root {
-  --background: var(--white);
-  --foreground: var(--text);
-
-  --card: var(--surface);
-  --card-foreground: var(--text);
-  --popover: var(--white);
-  --popover-foreground: var(--text);
-
-  --primary: var(--primary-base);
-  --primary-foreground: var(--white);
-
-  /* "secondary" button in the designs = light green panel + green text */
-  --secondary: var(--primary-light);
-  --secondary-foreground: var(--primary-base);
-
-  --muted: var(--neutral-100);
-  --muted-foreground: var(--text-muted);
-
-  --accent: var(--primary-50);
-  --accent-foreground: var(--primary-dark);
-
-  --destructive: var(--error);
-  --destructive-foreground: var(--white);
-
-  --border: var(--neutral-200);
-  --input: var(--neutral-200);
-  --ring: var(--leaf);
-
-  /* Chart series (brand-only palette) */
-  --chart-1: var(--primary-base);
-  --chart-2: var(--leaf);
-  --chart-3: var(--gold);
-  --chart-4: var(--primary-200);
-  --chart-5: var(--soil-lighter);
-
-  /* Sidebar (buyer + admin default = Deep Soil) */
-  --sidebar: var(--soil);
-  --sidebar-foreground: #d6d6d1;
-  --sidebar-primary: var(--primary-base);
-  --sidebar-primary-foreground: var(--white);
-  --sidebar-accent: var(--soil-light);
-  --sidebar-accent-foreground: var(--white);
-  --sidebar-border: var(--soil-lighter);
-  --sidebar-ring: var(--leaf);
-}
-
-/* Farmer portal sidebar uses the deep forest green */
-[data-portal="farmer"] {
-  --sidebar: var(--forest);
-  --sidebar-accent: var(--forest-light);
-  --sidebar-border: #33473a;
-}
-
-/* ================================================================
- * 4. TAILWIND THEME — every token becomes a utility
- * ================================================================ */
-@theme inline {
-  /* shadcn semantic */
+@theme {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
+  --color-surface: var(--surface);
+  --color-overlay: var(--overlay);
+  --color-text: var(--text);
+  --color-ts: var(--ts);
+  --color-stroke: var(--stroke);
+  --color-stroke-strong: var(--stroke-strong);
+  --color-disabled: var(--disabled);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Brand scales */
-  --color-primary-50: var(--primary-50);
+  --color-primary: var(--primary);
   --color-primary-light: var(--primary-light);
-  --color-primary-200: var(--primary-200);
   --color-primary-dark: var(--primary-dark);
-  --color-primary-darker: var(--primary-darker);
-
-  --color-leaf: var(--leaf);
-  --color-leaf-light: var(--leaf-light);
-  --color-leaf-dark: var(--leaf-dark);
-
-  --color-forest: var(--forest);
-  --color-forest-light: var(--forest-light);
-
+  --color-secondary: var(--secondary);
+  --color-secondary-light: var(--secondary-light);
   --color-cream: var(--cream);
-  --color-cream-light: var(--cream-light);
-  --color-cream-dark: var(--cream-dark);
-
+  --color-cream-stroke: var(--cream-stroke);
   --color-gold: var(--gold);
   --color-gold-light: var(--gold-light);
   --color-gold-dark: var(--gold-dark);
-
   --color-soil: var(--soil);
-  --color-soil-light: var(--soil-light);
-  --color-soil-lighter: var(--soil-lighter);
+  --color-forest: var(--forest);
 
-  --color-neutral-50: var(--neutral-50);
-  --color-neutral-100: var(--neutral-100);
-  --color-neutral-200: var(--neutral-200);
-  --color-neutral-300: var(--neutral-300);
-  --color-neutral-400: var(--neutral-400);
-  --color-neutral-500: var(--neutral-500);
-  --color-neutral-600: var(--neutral-600);
-  --color-neutral-700: var(--neutral-700);
-
-  --color-success: var(--success);
-  --color-success-light: var(--success-light);
-  --color-success-dark: var(--success-dark);
   --color-warning: var(--warning);
   --color-warning-light: var(--warning-light);
-  --color-warning-dark: var(--warning-dark);
+  --color-success: var(--success);
+  --color-success-light: var(--success-light);
   --color-error: var(--error);
   --color-error-light: var(--error-light);
-  --color-error-dark: var(--error-dark);
   --color-info: var(--info);
   --color-info-light: var(--info-light);
-  --color-info-dark: var(--info-dark);
 
-  --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
-  --color-surface-warm: var(--surface-warm);
+  --font-primary: var(--font-app-font);
+  --font-secondary: var(--font-app-font);
 
-  --color-text: var(--text);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-muted: var(--text-muted);
-  --color-text-disabled: var(--text-disabled);
-  --color-text-inverse: var(--text-inverse);
-
-  /* Font — a single family; font-sans is the default everywhere */
-  --font-sans: var(--font-app);
-
-  /* Radii (shadcn scale + brand radii) */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-btn: var(--radius-btn);
-  --radius-input: var(--radius-input);
+  --radius-app-radius: var(--app-radius);
+  --radius-btn-radius: var(--radius-button-radius);
+  --radius-input-radius: var(--radius-input-radius);
   --radius-card: var(--radius-card);
-  --radius-panel: var(--radius-panel);
-
-  /* Shadows */
-  --shadow-card: var(--shadow-card);
-  --shadow-raised: var(--shadow-raised);
-  --shadow-overlay: var(--shadow-overlay);
-
-  /* Layout sizes */
-  --spacing-sidebar: var(--sidebar-width);
-  --spacing-topbar: var(--topbar-height);
-  --container-site: var(--container-max);
-
-  /* Hero headline rotation (homepage, 3 audiences) */
-  --animate-fade-up: fade-up 0.5s ease-out both;
-  @keyframes fade-up {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
 }
 
-/* ================================================================
- * 5. BASE
- * ================================================================ */
+body {
+  color: var(--text);
+  background: var(--background);
+  font-family: var(--font-app-font);
+  min-height: 100vh;
+}
+
+/* Default border colour for every element (Tailwind's default is currentColor) */
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-
-  html {
-    -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
-  }
-
-  body {
-    @apply bg-background font-sans text-foreground antialiased;
-    min-height: 100dvh;
-    font-feature-settings: "cv11", "ss01";
-  }
-
-  /* Never let content overflow horizontally on small screens */
-  img,
-  video,
-  svg {
-    max-width: 100%;
-  }
-
-  ::selection {
-    background: var(--primary-light);
-    color: var(--primary-dark);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--stroke);
   }
 }
 
-/* ================================================================
- * 6. UTILITIES — typography scale
- *    Defined with @utility (Tailwind v4) so they work with variants:
- *    <h1 class="h3-b md:h1-b">…</h1>
- * ================================================================ */
-@utility h1-b {
-  font: var(--heading-1-b);
-  letter-spacing: -0.02em;
-}
-@utility h1-s {
-  font: var(--heading-1-s);
-  letter-spacing: -0.02em;
-}
-@utility h1-m {
-  font: var(--heading-1-m);
-  letter-spacing: -0.02em;
-}
+@layer components {
+  /* H1 */
+  .h1-b {
+    font: var(--heading-1-b);
+  }
+  .h1-m {
+    font: var(--heading-1-m);
+  }
+  .h1-r {
+    font: var(--heading-1-r);
+  }
 
-@utility h2-b {
-  font: var(--heading-2-b);
-  letter-spacing: -0.02em;
-}
-@utility h2-s {
-  font: var(--heading-2-s);
-  letter-spacing: -0.02em;
-}
-@utility h2-m {
-  font: var(--heading-2-m);
-  letter-spacing: -0.02em;
-}
+  /* H2 */
+  .h2-b {
+    font: var(--heading-2-b);
+  }
+  .h2-m {
+    font: var(--heading-2-m);
+  }
+  .h2-r {
+    font: var(--heading-2-r);
+  }
 
-@utility h3-b {
-  font: var(--heading-3-b);
-  letter-spacing: -0.015em;
-}
-@utility h3-s {
-  font: var(--heading-3-s);
-  letter-spacing: -0.015em;
-}
-@utility h3-m {
-  font: var(--heading-3-m);
-  letter-spacing: -0.015em;
-}
+  /* H3 */
+  .h3-b {
+    font: var(--heading-3-b);
+  }
+  .h3-m {
+    font: var(--heading-3-m);
+  }
+  .h3-r {
+    font: var(--heading-3-r);
+  }
 
-@utility h4-b {
-  font: var(--heading-4-b);
-  letter-spacing: -0.01em;
-}
-@utility h4-s {
-  font: var(--heading-4-s);
-  letter-spacing: -0.01em;
-}
-@utility h4-m {
-  font: var(--heading-4-m);
-  letter-spacing: -0.01em;
-}
+  /* H4 */
+  .h4-b {
+    font: var(--heading-4-b);
+  }
+  .h4-m {
+    font: var(--heading-4-m);
+  }
+  .h4-r {
+    font: var(--heading-4-r);
+  }
 
-@utility h5-b {
-  font: var(--heading-5-b);
-}
-@utility h5-s {
-  font: var(--heading-5-s);
-}
-@utility h5-m {
-  font: var(--heading-5-m);
-}
+  /* H5 */
+  .h5-b {
+    font: var(--heading-5-b);
+  }
+  .h5-m {
+    font: var(--heading-5-m);
+  }
+  .h5-r {
+    font: var(--heading-5-r);
+  }
 
-@utility h6-b {
-  font: var(--heading-6-b);
-}
-@utility h6-s {
-  font: var(--heading-6-s);
-}
-@utility h6-m {
-  font: var(--heading-6-m);
-}
+  /* H6 */
+  .h6-b {
+    font: var(--heading-6-b);
+  }
+  .h6-m {
+    font: var(--heading-6-m);
+  }
+  .h6-r {
+    font: var(--heading-6-r);
+  }
 
-@utility b1-b {
-  font: var(--body-1-b);
-}
-@utility b1-s {
-  font: var(--body-1-s);
-}
-@utility b1-m {
-  font: var(--body-1-m);
-}
-@utility b1-r {
-  font: var(--body-1-r);
-}
+  /* Body 1 */
+  .b1-b {
+    font: var(--body-1-b);
+  }
+  .b1-m {
+    font: var(--body-1-m);
+  }
+  .b1-r {
+    font: var(--body-1-r);
+  }
 
-@utility b2-b {
-  font: var(--body-2-b);
-}
-@utility b2-s {
-  font: var(--body-2-s);
-}
-@utility b2-m {
-  font: var(--body-2-m);
-}
-@utility b2-r {
-  font: var(--body-2-r);
-}
+  /* Body 2 */
+  .b2-b {
+    font: var(--body-2-b);
+  }
+  .b2-m {
+    font: var(--body-2-m);
+  }
+  .b2-r {
+    font: var(--body-2-r);
+  }
 
-@utility f1-b {
-  font: var(--footer-1-b);
-}
-@utility f1-s {
-  font: var(--footer-1-s);
-}
-@utility f1-m {
-  font: var(--footer-1-m);
-}
-@utility f1-r {
-  font: var(--footer-1-r);
-}
+  /* Footer 1 */
+  .f1-b {
+    font: var(--footer-1-b);
+  }
+  .f1-m {
+    font: var(--footer-1-m);
+  }
+  .f1-r {
+    font: var(--footer-1-r);
+  }
 
-@utility f2-b {
-  font: var(--footer-2-b);
-}
-@utility f2-s {
-  font: var(--footer-2-s);
-}
-@utility f2-m {
-  font: var(--footer-2-m);
-}
-@utility f2-r {
-  font: var(--footer-2-r);
-}
+  /* Footer 2 */
+  .f2-b {
+    font: var(--footer-2-b);
+  }
+  .f2-m {
+    font: var(--footer-2-m);
+  }
+  .f2-r {
+    font: var(--footer-2-r);
+  }
 
-/* Eyebrow labels — "FRESH TODAY", "ORDER HISTORY", "WHY FARMSITY" */
-@utility eyebrow {
-  font: var(--footer-1-b);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
+  /* Helpers */
 
-/* Prices, order IDs, counts — tabular figures so columns line up */
-@utility num {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
-}
+  /* Eyebrow labels — "FRESH TODAY", "ORDER HISTORY" */
+  .eyebrow {
+    font: var(--footer-1-b);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
 
-/* Centered, padded page container (mobile-first gutters) */
-@utility container-site {
-  width: 100%;
-  max-width: var(--container-max);
-  margin-inline: auto;
-  padding-inline: 1rem;
+  /* Prices, order IDs, counts — tabular figures so columns line up */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Centered page container with mobile-first gutters */
+  .container-site {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
   @media (width >= 40rem) {
-    padding-inline: 1.5rem;
+    .container-site {
+      padding-inline: 1.5rem;
+    }
   }
   @media (width >= 64rem) {
-    padding-inline: 2rem;
+    .container-site {
+      padding-inline: 2rem;
+    }
   }
-}
 
-/* Hide scrollbar but keep scrolling (horizontal chip rows, carousels) */
-@utility scrollbar-none {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
+  /* Horizontal scroll rows without a visible scrollbar */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
 }

@@ -25,7 +25,7 @@ export default function HomePage() {
       <section className="bg-primary">
         <div className="container-site grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
           <div className="space-y-8">
-            <p className="inline-flex rounded-full bg-white/10 px-3 py-1 tracking-wider text-white uppercase f2-b">
+            <p className="f2-b inline-flex rounded-full bg-white/10 px-3 py-1 tracking-wider text-white uppercase">
               Starting in Lagos · Nigeria-wide mission
             </p>
             <HeroRotator />
@@ -34,24 +34,24 @@ export default function HomePage() {
                 <div key={label}>
                   <dt className="sr-only">{label}</dt>
                   <dd className="num h4-b text-white">{value}</dd>
-                  <dd className="text-white/70 f1-r">{label}</dd>
+                  <dd className="f1-r text-white/70">{label}</dd>
                 </div>
               ))}
             </dl>
           </div>
           {/* Replace with a real farmer photo (brand: no stock imagery) */}
-          <div className="relative hidden aspect-[4/5] overflow-hidden rounded-panel bg-primary-dark lg:block">
+          <div className="relative hidden aspect-[4/5] overflow-hidden rounded-app-radius bg-primary-dark lg:block">
             <div className="absolute inset-x-5 bottom-5 rounded-card bg-white/95 p-4">
               <p className="b2-b">Mama Toyin Adeyemi</p>
-              <p className="text-text-secondary f1-r">Abeokuta, Ogun State · Tomatoes & peppers</p>
+              <p className="f1-r text-ts">Abeokuta, Ogun State · Tomatoes & peppers</p>
             </div>
           </div>
         </div>
         <div className="bg-soil">
           <ul className="container-site flex flex-col gap-2 py-3 sm:flex-row sm:justify-center sm:gap-10">
             {trust.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-white/85 f1-m">
-                <Icon className="size-4 text-leaf-light" aria-hidden />
+              <li key={label} className="f1-m flex items-center gap-2 text-white/85">
+                <Icon className="size-4 text-white" aria-hidden />
                 {label}
               </li>
             ))}
@@ -72,7 +72,7 @@ export default function HomePage() {
             {audienceColumns.map((col) => (
               <article
                 key={col.eyebrow}
-                className="flex flex-col gap-4 rounded-card bg-white p-6 shadow-card"
+                className="flex flex-col gap-4 rounded-card bg-white p-6 shadow-xs"
               >
                 <IconTile icon={col.icon} />
                 <div className="space-y-1">
@@ -81,7 +81,7 @@ export default function HomePage() {
                 </div>
                 <ul className="flex-1 space-y-2.5">
                   {col.points.map((p) => (
-                    <li key={p} className="flex gap-2 text-text-secondary b2-r">
+                    <li key={p} className="b2-r flex gap-2 text-ts">
                       <CircleCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                       {p}
                     </li>

@@ -45,7 +45,7 @@ export function Logo({ className, tone = "brand", href = "/", showWordmark = tru
         <span
           className={cn(
             "text-xl font-extrabold tracking-tight",
-            tone === "white" ? "text-white" : "text-foreground",
+            tone === "white" ? "text-white" : "text-text",
           )}
         >
           {siteConfig.name}
@@ -57,7 +57,7 @@ export function Logo({ className, tone = "brand", href = "/", showWordmark = tru
     <Link
       href={href}
       aria-label={`${siteConfig.name} home`}
-      className="rounded-md focus-visible:ring-2 focus-visible:ring-ring"
+      className="rounded-md focus-visible:ring-2 focus-visible:ring-primary"
     >
       {content}
     </Link>

@@ -26,7 +26,10 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   return (
     <div
-      className={cn("inline-flex items-center gap-1 rounded-btn border bg-white p-1", className)}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-btn-radius border bg-white p-1",
+        className,
+      )}
     >
       <Button
         type="button"
@@ -38,9 +41,9 @@ export function QuantityStepper({
       >
         <Minus />
       </Button>
-      <span className="min-w-10 text-center num b2-s" aria-live="polite">
+      <span className="num b2-b min-w-10 text-center" aria-live="polite">
         {value}
-        {unit && <span className="text-text-muted"> {unit}</span>}
+        {unit && <span className="text-ts"> {unit}</span>}
       </span>
       <Button
         type="button"
