@@ -1,24 +1,55 @@
 import { ChefHat, Sprout, Truck } from 'lucide-react';
+import heroFarmers from '@/assets/images/landing/hero-farmers.webp';
+import heroHouseholds from '@/assets/images/landing/hero-households.webp';
+import heroVendors from '@/assets/images/landing/hero-vendors.webp';
+import avatarFarmers from '@/assets/images/landing/avatar-farmers.webp';
+import avatarHouseholds from '@/assets/images/landing/avatar-households.webp';
+import avatarVendors from '@/assets/images/landing/avatar-vendors.webp';
 
-/** Rotating hero — one slide per audience (correction brief §1). */
+/**
+ * Rotating hero — one slide per audience (correction brief §1). Each slide swaps its photo too.
+ * `photo.position` keeps faces in frame when the photo is cropped (object-position).
+ * TODO before launch: replace the caption names with the real farmers pictured (brand: real, named farmers).
+ */
 export const heroSlides = [
   {
     audience: 'For Consumers',
+    tag: 'For households · Starting in Lagos',
     title: 'Fresh produce, straight to your door.',
-    body: 'No more market runs. Verified, same-morning harvest from Nigerian smallholder farmers delivered to your home.',
+    body: 'No more market runs. Farmsity delivers verified, same-morning harvest produce from Nigerian smallholder farmers directly to your home.',
     cta: { label: 'Order Fresh Produce', href: '/sign-up/buyer' },
+    photo: {
+      src: heroHouseholds,
+      alt: 'A farmer harvesting ripe tomatoes into a woven basket',
+      position: '50% 50%',
+    },
+    farmer: { name: 'Ibrahim Musa', location: 'Abeokuta, Ogun State', avatar: avatarHouseholds },
   },
   {
     audience: 'For Vendors & Caterers',
-    title: 'Reliable supply. Stable prices.',
-    body: 'Never run short again. Standing orders, bulk pricing and guaranteed delivery windows for your kitchen.',
+    tag: 'For food businesses · Starting in Lagos',
+    title: 'Reliable supply. Stable prices. Never run short again.',
+    body: 'Standing orders, bulk pricing, and guaranteed quality every week. Build your catering business on a supply chain you can trust.',
     cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=vendor' },
+    photo: {
+      src: heroVendors,
+      alt: 'A buyer inspecting fresh yams with the farmer who grew them',
+      position: '50% 45%',
+    },
+    farmer: { name: 'Biodun Fashola', location: 'Ibadan, Oyo State', avatar: avatarVendors },
   },
   {
     audience: 'For Farmers',
+    tag: 'For smallholder farmers · Starting in Lagos',
     title: 'Sell your harvest faster. Get paid fairly.',
-    body: 'Grow your reach beyond the middleman. Transparent pricing and secure, escrow-backed payment to your bank.',
+    body: 'Grow your reach beyond the middleman. Farmsity connects you directly to thousands of buyers across Nigeria — transparent pricing, guaranteed payment.',
     cta: { label: 'Join as a Farmer', href: '/sign-up/farmer' },
+    photo: {
+      src: heroFarmers,
+      alt: 'A farmer pulling a fresh cassava harvest from the soil',
+      position: '50% 30%',
+    },
+    farmer: { name: 'Mama Funke Alabi', location: 'Ogbomoso, Oyo State', avatar: avatarFarmers },
   },
 ] as const;
 
