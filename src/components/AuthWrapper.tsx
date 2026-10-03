@@ -1,24 +1,40 @@
+import Link from 'next/link';
 import { CircleCheck } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { cn } from '@/lib/utils';
 
-/**
- * Split auth layout from the Figma: brand panel (green) + form card (cream).
- * Mobile: compact brand header on top, form below. Desktop: 50/50 split.
- */
-export default function AuthShell({
-  title,
-  description,
-  points,
-  children,
-  className,
-}: {
+export interface AuthWrapperProps {
+  /** Left (green) brand panel */
   title: React.ReactNode;
   description?: React.ReactNode;
   points?: string[];
+  /** Right (form card) */
+  formTitle: string;
+  formSubtitle?: React.ReactNode;
+  /** Small label above the form title, e.g. "Step 1 of 3" */
+  eyebrow?: string;
+  footerText?: string;
+  footerLink?: { label: string; href: string };
   children: React.ReactNode;
   className?: string;
-}) {
+}
+
+/**
+ * Frame for every sign-in / sign-up / OTP screen (Figma: green brand panel + form card on cream).
+ * Mobile: compact brand header on top, form below. Desktop: 50/50 split.
+ */
+export default function AuthWrapper({
+  title,
+  description,
+  points,
+  formTitle,
+  formSubtitle,
+  eyebrow,
+  footerText,
+  footerLink,
+  children,
+  className,
+}: AuthWrapperProps) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       <aside className="bg-primary px-5 py-8 text-white sm:px-10 lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
@@ -38,6 +54,7 @@ export default function AuthShell({
           )}
         </div>
       </aside>
+
       <main
         className={cn(
           'flex items-start justify-center bg-cream px-4 py-8 sm:px-8 lg:items-center',
@@ -45,7 +62,20 @@ export default function AuthShell({
         )}
       >
         <div className="w-full max-w-md rounded-app-radius bg-white p-6 shadow-lg sm:p-8">
-          {children}
+          {eyebrow && <p className="eyebrow mb-1 text-ts">{eyebrow}</p>}
+          <h2 className="h4-b">{formTitle}</h2>
+          {formSubtitle && <p className="b2-r mt-2 text-ts">{formSubtitle}</p>}
+
+          <div className="mt-6">{children}</div>
+
+          {footerText && footerLink && (
+            <p className="b2-r mt-6 text-center text-ts">
+              {footerText}{' '}
+              <Link href={footerLink.href} className="font-bold text-primary hover:underline">
+                {footerLink.label}
+              </Link>
+            </p>
+          )}
         </div>
       </main>
     </div>

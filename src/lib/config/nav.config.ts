@@ -26,6 +26,8 @@ export interface NavItem {
   icon: LucideIcon;
   /** Only shown to buyer accounts with accountType === "vendor" */
   vendorOnly?: boolean;
+  /** Only listed while running `pnpm dev` */
+  devOnly?: boolean;
   /** Show in the mobile bottom tab bar (max 5) */
   mobileTab?: boolean;
 }
@@ -66,7 +68,7 @@ export const adminNav: NavItem[] = [
   { title: 'Payouts', href: '/admin/payouts', icon: Wallet },
   { title: 'Users', href: '/admin/users', icon: User },
   { title: 'Settings', href: '/admin/settings', icon: Settings },
-  { title: 'Design System', href: '/admin/design-system', icon: Palette },
+  { title: 'Design System', href: '/admin/design-system', icon: Palette, devOnly: true },
 ];
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
@@ -77,7 +79,10 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
 
 /** Nav for a portal; vendor-only items are included only when showVendorTools is true. */
 export function getNav(portal: Role, showVendorTools = false) {
-  return NAV_BY_ROLE[portal].filter((item) => !item.vendorOnly || showVendorTools);
+  const isDev = process.env.NODE_ENV !== 'production';
+  return NAV_BY_ROLE[portal].filter(
+    (item) => (!item.vendorOnly || showVendorTools) && (!item.devOnly || isDev),
+  );
 }
 
 /** "/buyer" only matches exactly; deeper links also match their sub-paths. */

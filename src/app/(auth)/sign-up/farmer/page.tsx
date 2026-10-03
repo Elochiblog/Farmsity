@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import AuthShell from '@/app/(auth)/components/AuthShell';
+import AuthWrapper from '@/components/AuthWrapper';
 import PhoneForm from '@/app/(auth)/components/PhoneForm';
 
 export const metadata: Metadata = { title: 'Join as a farmer' };
 
 export default function FarmerSignUpPage() {
   return (
-    <AuthShell
+    <AuthWrapper
       title="Sell your harvest faster. Get paid fairly."
       description="Join Farmsity's network of verified farmers."
       points={[
@@ -14,11 +14,13 @@ export default function FarmerSignUpPage() {
         'Escrow-backed payment to your bank',
         'Order alerts on WhatsApp',
       ]}
+      eyebrow="Step 1 of 3"
+      formTitle="Your phone number"
+      footerText="Already have an account?"
+      footerLink={{ label: 'Sign in', href: '/sign-in' }}
     >
-      <p className="eyebrow text-ts">Step 1 of 3</p>
-      <h2 className="h4-b mt-1 mb-6">Your phone number</h2>
       {/* Next steps (Phase 2): name, farm location (state/LGA), produce categories, farm details */}
       <PhoneForm next="/farmer" />
-    </AuthShell>
+    </AuthWrapper>
   );
 }

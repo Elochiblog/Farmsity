@@ -35,7 +35,7 @@ src/
 │  │  ├─ page.tsx               #   /  (composes the section components)
 │  │  └─ about/ how-it-works/ farmers/ farmers/[slug]/ privacy/ terms/
 │  ├─ (auth)/                   # sign-in / sign-up / OTP
-│  │  ├─ components/            #   AuthShell, PhoneForm, OtpForm
+│  │  ├─ components/            #   PhoneForm, OtpForm
 │  │  └─ get-started/ sign-in/ verify/ sign-up/buyer/ sign-up/farmer/
 │  ├─ (protected)/              # logged-in dashboards
 │  │  ├─ components/            #   DashboardShell, AppSidebar, AppTopbar, AppBottomNav
@@ -48,8 +48,10 @@ src/
 │  │  └─ admin/                 #   dashboard, farmers, orders, quality-flags, catalogue, payouts, users, settings, design-system
 │  ├─ layout.tsx  provider.tsx  globals.css  favicon.ico
 ├─ assets/images/               # images imported in code: brand/ landing/ farmers/ produce/ icons/
-├─ components/                  # reusable App* components (flat)
+├─ components/                  # reusable components (flat)
 │  ├─ AppButton.tsx AppCard.tsx AppPill.tsx AppInput.tsx AppModal.tsx AppLogo.tsx …
+│  ├─ SectionWrapper.tsx        # frame for every landing/public page section
+│  ├─ AuthWrapper.tsx           # frame for every sign-in / sign-up screen
 │  └─ ui/                       # shadcn primitives (managed by the shadcn CLI — don't import in pages)
 ├─ lib/
 │  ├─ api/client.ts             # fetch wrapper; add <domain>.api.ts files here
@@ -79,10 +81,26 @@ public/                         # files served by URL: favicon, og-image, robots
 
 If a route component starts being used somewhere else, promote it to `src/components/` and give it the `App` prefix.
 
+## Building pages
+
+- **Public sections:** wrap each section in `SectionWrapper`. It handles the background, spacing, container, header pill, title, description and CTA. Put only the section's own content inside it:
+  ```tsx
+  <SectionWrapper
+    background="cream"
+    header="Our farmers"
+    subheader="You know who grew your food"
+    cta={{ label: 'Meet them all', href: '/farmers', size: 'sm' }}
+  >
+    …cards…
+  </SectionWrapper>
+  ```
+- **Auth screens:** wrap them in `AuthWrapper` with `title` (green panel) and `formTitle` (form card), and put the form inside.
+- **Dashboard pages:** these are already framed by `DashboardShell` in each portal's `layout.tsx`. Start the page with `AppPageHeader`.
+
 ## Conventions
 
 - **Naming:**
-  - Reusable components are `App` + PascalCase with one default export per file (`AppButton.tsx` → `export default function AppButton`).
+  - Reusable components are `App` + PascalCase with one default export per file (`AppButton.tsx` → `export default function AppButton`). Page frames end in `Wrapper` (`SectionWrapper`, `AuthWrapper`), as in Maudifai.
   - Route components are PascalCase without the prefix (`HeroSection.tsx`).
   - Lib files are camelCase with a type suffix (`auth.schema.ts`, `nav.config.ts`, `mock.data.ts`, `useBasket.ts`).
   - Types live in `<area>.types.ts`.

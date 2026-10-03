@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import AppFarmerCard from '@/components/AppFarmerCard';
+import SectionWrapper from '@/components/SectionWrapper';
 import { farmers } from '@/lib/data/mock.data';
 
 export function generateStaticParams() {
@@ -11,8 +12,8 @@ export default async function FarmerProfilePage({ params }: PageProps<'/farmers/
   const farmer = farmers.find((f) => f.slug === slug);
   if (!farmer) notFound();
   return (
-    <div className="container-site max-w-3xl py-12">
+    <SectionWrapper spacing="md" className="max-w-3xl">
       <AppFarmerCard farmer={farmer} />
-    </div>
+    </SectionWrapper>
   );
 }

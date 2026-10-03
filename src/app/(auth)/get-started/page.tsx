@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Leaf, Sprout } from 'lucide-react';
-import AuthShell from '@/app/(auth)/components/AuthShell';
 import AppChoiceCard from '@/components/AppChoiceCard';
+import AuthWrapper from '@/components/AuthWrapper';
 
 export const metadata: Metadata = { title: 'Get started' };
 
 export default function GetStartedPage() {
   return (
-    <AuthShell
+    <AuthWrapper
       title="Nigeria's food chain, reimagined."
       description="Starting in Lagos, on a mission to transform how food moves from farm to table across Nigeria."
       points={[
@@ -17,10 +16,12 @@ export default function GetStartedPage() {
         'Full traceability from farm to doorstep',
         'No middlemen, no waste, no compromise',
       ]}
+      formTitle="How will you use Farmsity?"
+      formSubtitle="Choose your path to get started."
+      footerText="Already have an account?"
+      footerLink={{ label: 'Sign in', href: '/sign-in' }}
     >
-      <h2 className="h4-b">How will you use Farmsity?</h2>
-      <p className="b2-r mt-2 text-ts">Choose your path to get started.</p>
-      <div className="mt-6 space-y-3">
+      <div className="space-y-3">
         <AppChoiceCard
           href="/sign-up/buyer"
           icon={Leaf}
@@ -34,12 +35,6 @@ export default function GetStartedPage() {
           description="Sell your harvest directly to buyers across Nigeria. Get paid fairly and on time."
         />
       </div>
-      <p className="b2-r mt-6 text-center text-ts">
-        Already have an account?{' '}
-        <Link href="/sign-in" className="font-bold text-primary hover:underline">
-          Sign in
-        </Link>
-      </p>
-    </AuthShell>
+    </AuthWrapper>
   );
 }
