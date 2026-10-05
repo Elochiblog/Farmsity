@@ -13,3 +13,6 @@ export interface SessionUser {
   location?: string;
   avatarUrl?: string;
 }
+
+/** Which auth path the user is on — carried to /verify so the success toast fits. */
+export type AuthFlow = 'signin' | 'signup';

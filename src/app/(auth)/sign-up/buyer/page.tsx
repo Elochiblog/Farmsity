@@ -42,7 +42,7 @@ export default async function BuyerSignUpPage({ searchParams }: PageProps<'/sign
         />
       </fieldset>
       <div className="mt-6">
-        <PhoneForm next="/buyer" />
+        <PhoneForm flow="signup" next="/buyer" />
       </div>
     </AuthWrapper>
   );

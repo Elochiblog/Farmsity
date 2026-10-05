@@ -20,7 +20,7 @@ export default function FarmerSignUpPage() {
       footerLink={{ label: 'Sign in', href: '/sign-in' }}
     >
       {/* Next steps (Phase 2): name, farm location (state/LGA), produce categories, farm details */}
-      <PhoneForm next="/farmer" />
+      <PhoneForm flow="signup" next="/farmer" />
     </AuthWrapper>
   );
 }

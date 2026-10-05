@@ -59,7 +59,6 @@ src/
 │  ├─ api/client.ts             # fetch wrapper; add <domain>.api.ts files here
 │  ├─ auth/                     # session.ts (mock for now), actions.ts
 │  ├─ basket/useBasket.ts       # basket store hook
-│  ├─ toast/toast.store.ts      # global toast store + `toast` API (works outside React)
 │  ├─ config/                   # site.config.ts (brand name, order prefix), nav.config.ts (all menus)
 │  ├─ data/mock.data.ts         # sample data from the Figma, until the API exists
 │  ├─ utils/                    # cn, formatNaira, formatDate, greeting…
@@ -117,8 +116,6 @@ showToast({
   action: { label: 'Retry', onClick: retry },
 });
 ```
-
-Outside React components, such as the API client or a React Query `onError`, use `import { toast } from '@/lib/toast/toast.store'` and call `toast.error('Title', 'Message')`.
 
 - **Position:** top-centre on phones, top-right from `sm`.
 - **Stacking:** at most 3 at once.

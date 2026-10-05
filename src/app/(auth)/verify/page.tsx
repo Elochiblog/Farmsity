@@ -5,8 +5,9 @@ import OtpForm from '@/app/(auth)/components/OtpForm';
 export const metadata: Metadata = { title: 'Verify your number' };
 
 export default async function VerifyPage({ searchParams }: PageProps<'/verify'>) {
-  const { next } = await searchParams;
+  const { next, flow } = await searchParams;
   const safeNext = typeof next === 'string' && next.startsWith('/') ? next : '/buyer';
+  const safeFlow = flow === 'signup' ? 'signup' : 'signin';
   return (
     <AuthWrapper
       title="Check your phone."
@@ -14,7 +15,7 @@ export default async function VerifyPage({ searchParams }: PageProps<'/verify'>)
       formTitle="Enter verification code"
       formSubtitle="The code expires in 10 minutes."
     >
-      <OtpForm next={safeNext} />
+      <OtpForm flow={safeFlow} next={safeNext} />
     </AuthWrapper>
   );
 }

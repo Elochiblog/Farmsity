@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { ToastItem, ToastType } from '@/lib/toast/toast.store';
+import type { ToastItem, ToastType } from '@/components/ToastProvider';
 
 const STYLE: Record<ToastType, { icon: typeof Info; iconClass: string; bar: string }> = {
   success: { icon: CircleCheck, iconClass: 'text-success', bar: 'bg-success' },

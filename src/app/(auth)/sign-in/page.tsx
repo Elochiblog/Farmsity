@@ -14,7 +14,7 @@ export default function SignInPage() {
       footerText="New to Farmsity?"
       footerLink={{ label: 'Get started', href: '/get-started' }}
     >
-      <PhoneForm next="/buyer" submitLabel="Send code" />
+      <PhoneForm flow="signin" next="/buyer" submitLabel="Send code" />
     </AuthWrapper>
   );
 }
