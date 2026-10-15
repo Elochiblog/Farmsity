@@ -1,17 +1,22 @@
 import type { Metadata } from 'next';
-import AppPlaceholder from '@/components/AppPlaceholder';
-import SectionWrapper from '@/components/SectionWrapper';
+import FarmerDirectory from './components/FarmerDirectory';
+import FarmersHero from './components/FarmersHero';
+import JoinFarmersBand from './components/JoinFarmersBand';
 
-export const metadata: Metadata = { title: 'Meet Our Farmers' };
+export const metadata: Metadata = {
+  title: 'Meet Our Farmers',
+  description:
+    'Meet the verified Nigerian smallholder farmers behind every tomato, pepper and plantain delivered by Farmsity.',
+};
 
-export default function Page() {
+/** Our Farmers — composed from section components in ./components. */
+export default async function Page({ searchParams }: PageProps<'/farmers'>) {
+  const { page } = await searchParams;
   return (
-    <SectionWrapper spacing="md">
-      <AppPlaceholder
-        title="Meet Our Farmers"
-        phase="Phase 1 (public site)"
-        description="Public page. See the design brief for section content."
-      />
-    </SectionWrapper>
+    <>
+      <FarmersHero />
+      <FarmerDirectory page={Number(page) || 1} />
+      <JoinFarmersBand />
+    </>
   );
 }

@@ -11,7 +11,7 @@ export default function FarmersSection() {
       subheader="You know who grew your food"
       cta={{ label: 'Meet them all', href: '/farmers', size: 'sm', endIcon: <ArrowRight /> }}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2">
         {farmers.slice(0, 2).map((f) => (
           <AppFarmerCard key={f.id} farmer={f} href={`/farmers/${f.slug}`} />
         ))}

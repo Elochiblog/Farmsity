@@ -2,14 +2,14 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Award, Leaf, ShieldCheck, Truck } from 'lucide-react';
+import { ArrowRight, CircleCheck, Leaf, ShieldCheck, Truck } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import { siteConfig } from '@/lib/config/site.config';
 import { cn } from '@/lib/utils';
 import { heroSlides, heroStats, trustPoints } from '../data/landing.data';
 
 const INTERVAL_MS = 3000;
-const TRUST_ICONS = [ShieldCheck, Award, Truck];
+const TRUST_ICONS = [ShieldCheck, CircleCheck, Truck];
 
 export default function HeroSection() {
   const [index, setIndex] = useState(0);
@@ -158,6 +158,7 @@ export default function HeroSection() {
               alt={s.photo.alt}
               fill
               preload={i === 0}
+              loading="eager"
               quality={90}
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 46vw, 100vw"
               style={{ objectPosition: s.photo.position }}
@@ -194,12 +195,12 @@ export default function HeroSection() {
       </div>
 
       <div className="bg-soil">
-        <ul className="container-site flex flex-col gap-2 py-3 sm:flex-row sm:justify-center sm:gap-10">
+        <ul className="container-site mx-auto flex w-fit flex-col gap-2.5 py-4 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-10 sm:gap-y-3">
           {trustPoints.map((label, i) => {
             const Icon = TRUST_ICONS[i];
             return (
-              <li key={label} className="f1-m flex items-center gap-2 text-white/85">
-                <Icon className="size-4 text-white" aria-hidden />
+              <li key={label} className="b2-m flex items-center gap-2.5 text-white/75">
+                <Icon className="size-4 shrink-0 text-secondary" aria-hidden />
                 {label}
               </li>
             );

@@ -1,3 +1,5 @@
+import type { StaticImageData } from 'next/image';
+
 export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
 
 export interface Farmer {
@@ -10,8 +12,11 @@ export interface Farmer {
   ordersCount: number;
   specialties: string[];
   verified: boolean;
-  avatarUrl?: string;
+  /** Portrait — static import from src/assets (preferred) or a remote URL. */
+  avatar?: StaticImageData | string;
   bio?: string;
+  /** Named crops shown as tags on the farmers page, e.g. "Roma Tomatoes" */
+  produce?: string[];
 }
 
 export interface Product {
@@ -23,5 +28,6 @@ export interface Product {
   priceKobo: number; // money is always stored as integer kobo
   stock: StockStatus;
   farmerId: string;
-  imageUrl?: string;
+  /** Static import from src/assets (preferred) or a remote URL once the API serves photos. */
+  image?: StaticImageData | string;
 }

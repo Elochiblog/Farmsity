@@ -57,7 +57,7 @@ export default function AdminDashboardPage() {
             }
           />
           <div className="space-y-3">
-            {farmers.map((f) => (
+            {farmers.slice(0, 4).map((f) => (
               <AppFarmerCard key={f.id} farmer={f} compact />
             ))}
           </div>

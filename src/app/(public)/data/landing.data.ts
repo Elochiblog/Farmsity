@@ -1,4 +1,4 @@
-import { ChefHat, Sprout, Truck } from 'lucide-react';
+import { ChartColumn, Sprout, Truck } from 'lucide-react';
 import heroFarmers from '@/assets/images/landing/hero-farmers.webp';
 import heroHouseholds from '@/assets/images/landing/hero-households.webp';
 import heroVendors from '@/assets/images/landing/hero-vendors.webp';
@@ -53,9 +53,10 @@ export const heroSlides = [
   },
 ] as const;
 
-/** "Why Farmsity" — three equal columns. */
+/** "Why Farmsity" — three equal columns; `tone` sets each card's accent colour. */
 export const audienceColumns = [
   {
+    tone: 'green',
     icon: Sprout,
     eyebrow: 'For Farmers',
     title: 'Grow your reach. Get paid fairly.',
@@ -64,30 +65,35 @@ export const audienceColumns = [
       'Transparent pricing — no middleman cut',
       'Escrow-backed, guaranteed bank payment',
       'Simple order tracking from your phone',
+      'Access buyers across Nigeria, not just your local market',
     ],
     cta: { label: 'Join as a Farmer', href: '/sign-up/farmer' },
   },
   {
+    tone: 'blue',
     icon: Truck,
     eyebrow: 'For Consumers',
     title: 'Fresh food. Zero hassle.',
     points: [
       'Verified fresh produce, harvested to order',
-      'AI meal planner builds your list',
+      'AI meal planner builds your shopping list',
       'Doorstep delivery in 2-hour windows',
+      'Full traceability — know your farmer',
       'Quality guarantee or same-day replacement',
     ],
     cta: { label: 'Order Fresh Produce', href: '/sign-up/buyer' },
   },
   {
-    icon: ChefHat,
+    tone: 'gold',
+    icon: ChartColumn,
     eyebrow: 'For Vendors & Caterers',
     title: 'Supply your kitchen. Reliably.',
     points: [
-      'Guaranteed delivery windows',
-      'Stable, transparent pricing',
-      'Standing orders — set and forget',
-      'No minimum order quantities',
+      'Guaranteed delivery windows for every event',
+      'Stable, transparent pricing — no surprises',
+      'Standing orders, set and forget',
+      'Bulk pricing on all categories',
+      'Net-30 invoicing on Premium plan',
     ],
     cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=vendor' },
   },
@@ -104,4 +110,113 @@ export const trustPoints = [
   'Every farmer verified',
   'Quality guaranteed on every order',
   'Same-day harvest-to-door delivery',
+] as const;
+
+/**
+ * "Trusted by all sides" — three quotes per audience tab.
+ * TODO before launch: replace vendor + farmer quotes with real, approved testimonials.
+ */
+export const testimonialTabs = [
+  {
+    value: 'consumers',
+    label: 'Consumers',
+    quotes: [
+      {
+        quote:
+          "My Jollof tomatoes come from the same farm every week. I know Mama Toyin's name. That's trust I never got from the market.",
+        name: 'Adaeze O.',
+        location: 'Lekki Phase 1, Lagos',
+      },
+      {
+        quote:
+          'The AI Planner saved me 45 minutes of planning on Sunday. I typed "Egusi and Jollof for 4" and got the full shopping list instantly.',
+        name: 'Tunde B.',
+        location: 'Surulere, Lagos',
+      },
+      {
+        quote:
+          "The quality is consistently excellent. If anything is off, they replace it same-day — no argument. I've been ordering every week for six months.",
+        name: 'Funmi A.',
+        location: 'Ikeja, Lagos',
+      },
+    ],
+  },
+  {
+    value: 'vendors',
+    label: 'Vendors & Caterers',
+    quotes: [
+      {
+        quote:
+          "We cater three weddings most weekends. Farmsity's delivery windows mean I'm never short on peppers an hour before service.",
+        name: 'Chef Emeka N.',
+        location: 'Victoria Island, Lagos',
+      },
+      {
+        quote:
+          'Standing orders changed everything. My restaurant gets the same quality every Monday without me making a single call.',
+        name: 'Bisi K.',
+        location: 'Yaba, Lagos',
+      },
+      {
+        quote:
+          'Prices are stable and clear. I can finally quote clients a month ahead without worrying the market will move.',
+        name: 'Aisha M.',
+        location: 'Ikoyi, Lagos',
+      },
+    ],
+  },
+  {
+    value: 'farmers',
+    label: 'Farmers',
+    quotes: [
+      {
+        quote:
+          'Before Farmsity, half my tomatoes spoiled waiting for middlemen. Now I sell within days and the money is in my account.',
+        name: 'Mama Toyin A.',
+        location: 'Abeokuta, Ogun State',
+      },
+      {
+        quote:
+          'I see exactly what buyers pay and what I receive. No more guessing, no more someone taking a cut in the dark.',
+        name: 'Kamsi O.',
+        location: 'Ijebu-Ode, Ogun State',
+      },
+      {
+        quote:
+          'My vegetables now reach households in Lagos I could never have reached from my village. My income has nearly doubled.',
+        name: 'Chinyere N.',
+        location: 'Osogbo, Osun State',
+      },
+    ],
+  },
+] as const;
+
+export type TestimonialTab = (typeof testimonialTabs)[number]['value'];
+
+/** Closing CTA cards — one per audience. */
+export const ctaCards = [
+  {
+    tone: 'cream',
+    eyebrow: 'For Consumers',
+    title: 'No more market stress. Fresh at your door.',
+    description:
+      'Browse verified produce, plan meals with AI, and get farm-direct delivery to your home.',
+    cta: { label: 'Order Fresh Produce', href: '/sign-up/buyer' },
+  },
+  {
+    tone: 'soil',
+    eyebrow: 'For Caterers',
+    title: 'Your business depends on reliable supply.',
+    description:
+      'Standing orders, bulk pricing, guaranteed quality. First 3 orders free on any plan.',
+    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=vendor' },
+  },
+  {
+    tone: 'green',
+    eyebrow: 'For Farmers',
+    title: 'Join the platform that pays you fairly.',
+    description:
+      'Starting in Lagos, rolling out city by city across Nigeria. Be an early partner farmer.',
+    cta: { label: 'Join as a Farmer', href: '/sign-up/farmer' },
+  },
 ] as const;

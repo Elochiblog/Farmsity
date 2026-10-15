@@ -1,17 +1,23 @@
 import type { Metadata } from 'next';
-import AppPlaceholder from '@/components/AppPlaceholder';
-import SectionWrapper from '@/components/SectionWrapper';
+import HowItWorksHero from './components/HowItWorksHero';
+import JourneySection from './components/JourneySection';
+import PromisesSection from './components/PromisesSection';
+import ReadyCtaSection from './components/ReadyCtaSection';
 
-export const metadata: Metadata = { title: 'How It Works' };
+export const metadata: Metadata = {
+  title: 'How It Works',
+  description:
+    'From verified farm to your door in four steps — farmer verification, ordering, pick-to-order harvest and 2-hour doorstep delivery.',
+};
 
+/** How It Works — composed from section components in ./components. */
 export default function Page() {
   return (
-    <SectionWrapper spacing="md">
-      <AppPlaceholder
-        title="How It Works"
-        phase="Phase 1 (public site)"
-        description="Public page. See the design brief for section content."
-      />
-    </SectionWrapper>
+    <>
+      <HowItWorksHero />
+      <JourneySection />
+      <PromisesSection />
+      <ReadyCtaSection />
+    </>
   );
 }

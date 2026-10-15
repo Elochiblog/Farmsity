@@ -1,79 +1,99 @@
 import Link from 'next/link';
 import AppLogo from '@/components/AppLogo';
 import { siteConfig } from '@/lib/config/site.config';
+import { cn } from '@/lib/utils';
 
-const columns = [
+/** `href: null` → page not built yet; rendered as plain text until it exists. */
+const columns: { title: string; links: { label: string; href: string | null }[] }[] = [
   {
     title: 'Platform',
     links: [
-      ['Browse Produce', '/buyer/browse'],
-      ['AI Meal Planner', '/buyer/planner'],
-      ['How It Works', '/how-it-works'],
-      ['Our Farmers', '/farmers'],
+      { label: 'Browse Produce', href: '/buyer/browse' },
+      { label: 'AI Meal Planner', href: '/buyer/planner' },
+      { label: 'How It Works', href: '/how-it-works' },
+      { label: 'Our Farmers', href: '/farmers' },
     ],
   },
   {
     title: 'For Business',
     links: [
-      ['Caterer Sign Up', '/sign-up/buyer?type=vendor'],
-      ['Standing Orders', '/how-it-works#vendors'],
-      ['Bulk Pricing', '/how-it-works#vendors'],
+      { label: 'Caterer Sign Up', href: '/sign-up/buyer?type=vendor' },
+      { label: 'Standing Orders', href: '/buyer/standing-orders' },
+      { label: 'Bulk Pricing', href: '/buyer/bulk-order' },
+      { label: 'Billing', href: '/buyer/billing' },
     ],
   },
   {
     title: 'Company',
     links: [
-      ['About Farmsity', '/about'],
-      ['Join as a Farmer', '/sign-up/farmer'],
-      ['Contact', `mailto:${siteConfig.support.email}`],
+      { label: `About ${siteConfig.name}`, href: '/about' },
+      { label: 'Blog', href: null },
+      { label: 'Careers', href: null },
+      { label: 'Contact', href: `mailto:${siteConfig.support.email}` },
     ],
   },
-] as const;
+];
+
+const legal = [
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'Support', href: `mailto:${siteConfig.support.email}` },
+];
+
+const linkClass =
+  'rounded-sm text-white/60 transition-colors outline-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white/40';
 
 /** Public website footer: brand blurb, link columns, legal row. */
 export default function AppFooter() {
   return (
     <footer className="bg-soil text-white">
-      <div className="container-site grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
-        <div className="space-y-3">
+      {/* Cream divider band (design spec) — separates the footer from any page's last section, even dark ones. */}
+      <div aria-hidden className="h-12 bg-cream lg:h-16" />
+      <div className="container-site grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[1.15fr_1fr_1fr_1fr] lg:gap-x-10 lg:py-16">
+        <div className="col-span-2 space-y-4 sm:col-span-3 lg:col-span-1">
           <AppLogo tone="white" />
-          <p className="b2-r max-w-xs text-white/60">
-            Farm to doorstep across Nigeria. Starting in {siteConfig.launchCity} — connecting
+          <p className="b2-r max-w-sm leading-relaxed text-white/60 lg:max-w-[16rem]">
+            Farm to Doorstep across Nigeria. Starting in {siteConfig.launchCity} — connecting
             verified smallholder farmers directly to households and food businesses.
           </p>
         </div>
+
         {columns.map((c) => (
-          <div key={c.title} className="space-y-3">
-            <h2 className="b2-b">{c.title}</h2>
-            <ul className="space-y-2">
-              {c.links.map(([label, href]) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    className="b2-r text-white/60 transition-colors hover:text-white"
-                  >
-                    {label}
-                  </Link>
+          <nav key={c.title} aria-label={c.title} className="space-y-4">
+            <h2 className="b2-b text-white">{c.title}</h2>
+            <ul className="space-y-3">
+              {c.links.map(({ label, href }) => (
+                <li key={label} className="b2-r">
+                  {href ? (
+                    <Link href={href} className={linkClass}>
+                      {label}
+                    </Link>
+                  ) : (
+                    <span className="text-white/60">{label}</span>
+                  )}
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-site f1-r flex flex-col gap-2 py-5 text-white/50 sm:flex-row sm:justify-between">
+
+      <div className="container-site">
+        <div className="f1-r flex flex-col gap-3 border-t border-white/10 py-6 text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} {siteConfig.name} Agritech · Lagos, Nigeria · Expanding
-            nationwide
+            © {new Date().getFullYear()} {siteConfig.name} Agritech. {siteConfig.launchCity},
+            Nigeria · Expanding Nationwide.
           </p>
-          <p className="flex gap-4">
-            <Link href="/privacy" className="hover:text-white">
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-white">
-              Terms
-            </Link>
-          </p>
+          <ul className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {legal.map((l, i) => (
+              <li key={l.label} className="flex items-center gap-2">
+                {i > 0 && <span aria-hidden>·</span>}
+                <Link href={l.href} className={cn(linkClass, 'text-white/50')}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
