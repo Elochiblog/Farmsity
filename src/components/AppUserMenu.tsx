@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useSignOut } from '@/lib/auth/useSignOut';
+import { useLogout } from '@/lib/auth/useLogout';
 import type { NavItem } from '@/lib/config/nav.config';
 import { fullName, useProfileEdit } from '@/lib/profile/useProfileEdits';
 import { cn, initials } from '@/lib/utils';
@@ -24,7 +24,7 @@ export interface AppUserMenuProps {
 
 /** Top-bar avatar → dropdown with account links and Log out. Shows the name beside the avatar from `md`. */
 export default function AppUserMenu({ user: account, links, className }: AppUserMenuProps) {
-  const { signOut, pending } = useSignOut();
+  const { logout, pending } = useLogout();
   const edit = useProfileEdit(account.id);
   const user = {
     ...account,
@@ -75,7 +75,7 @@ export default function AppUserMenu({ user: account, links, className }: AppUser
           disabled={pending}
           onSelect={(e) => {
             e.preventDefault(); // keep the menu open to show the spinner
-            signOut();
+            logout();
           }}
           className="cursor-pointer"
         >

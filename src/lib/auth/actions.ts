@@ -35,10 +35,10 @@ export async function startDemoSession(next: string) {
 }
 
 /** Ends the session: clears auth cookies, then sends the user to sign-in. */
-export async function signOut() {
+export async function logout() {
   const jar = await cookies();
   for (const name of [SESSION_COOKIE, ROLE_COOKIE, ACCOUNT_TYPE_COOKIE]) jar.delete(name);
   // TODO(Phase 2): also revoke the session with the auth provider.
   revalidatePath('/', 'layout');
-  redirect('/sign-in?signedOut=1');
+  redirect('/sign-in?loggedOut=1');
 }
