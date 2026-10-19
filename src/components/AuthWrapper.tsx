@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CircleCheck } from 'lucide-react';
+import { Leaf } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { cn } from '@/lib/utils';
 
@@ -36,7 +36,7 @@ export default function AuthWrapper({
   className,
 }: AuthWrapperProps) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-2">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
       <aside className="bg-primary px-5 py-8 text-white sm:px-10 lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
         <AppLogo tone="white" />
         <div className="mt-6 space-y-4 lg:mt-12">
@@ -46,7 +46,12 @@ export default function AuthWrapper({
             <ul className="hidden space-y-3 pt-4 lg:block">
               {points.map((p) => (
                 <li key={p} className="b2-r flex items-start gap-3 text-white/85">
-                  <CircleCheck className="mt-0.5 size-4 shrink-0 text-white" aria-hidden />
+                  <span
+                    aria-hidden
+                    className="mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15"
+                  >
+                    <Leaf className="size-3 text-white" />
+                  </span>
                   {p}
                 </li>
               ))}
@@ -61,7 +66,7 @@ export default function AuthWrapper({
           className,
         )}
       >
-        <div className="w-full max-w-md rounded-app-radius bg-white p-6 shadow-lg sm:p-8">
+        <div className="w-full max-w-md rounded-app-radius bg-white p-5 shadow-lg min-[360px]:p-6 sm:p-8">
           {eyebrow && <p className="eyebrow mb-1 text-ts">{eyebrow}</p>}
           <h2 className="h4-b">{formTitle}</h2>
           {formSubtitle && <p className="b2-r mt-2 text-ts">{formSubtitle}</p>}

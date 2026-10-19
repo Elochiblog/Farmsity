@@ -2,25 +2,23 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut } from 'lucide-react';
-import AppButton from '@/components/AppButton';
+import { ChevronRight } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import AppLogoutButton from '@/components/AppLogoutButton';
 import { isNavActive, type NavItem } from '@/lib/config/nav.config';
-import { cn, initials } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { Role } from '@/types/auth.types';
 
 export interface AppSidebarProps {
   portal: Role;
   nav: NavItem[];
   badge?: string;
-  user: { name: string; subtitle?: string };
   /** Called after a link is clicked (closes the mobile drawer) */
   onNavigate?: () => void;
 }
 
-/** Dark sidebar: logo, portal badge, nav links, user + sign out. Used on desktop and inside the mobile drawer. */
-export default function AppSidebar({ portal, nav, badge, user, onNavigate }: AppSidebarProps) {
+/** Dark sidebar: logo, portal badge, nav links, Log out pinned to the bottom. Desktop + mobile drawer. */
+export default function AppSidebar({ portal, nav, badge, onNavigate }: AppSidebarProps) {
   const pathname = usePathname();
   return (
     <div
@@ -50,36 +48,20 @@ export default function AppSidebar({ portal, nav, badge, user, onNavigate }: App
               className={cn(
                 'b2-m flex items-center gap-3 rounded-btn-radius px-3 py-2.5 transition-colors',
                 active
-                  ? 'bg-white/10 text-white'
+                  ? 'bg-white/10 font-semibold text-white'
                   : 'text-white/70 hover:bg-white/5 hover:text-white',
               )}
             >
               <item.icon className="size-[18px]" aria-hidden />
-              {item.title}
+              <span className="flex-1">{item.title}</span>
+              {active && <ChevronRight className="size-4 text-white/60" aria-hidden />}
             </Link>
           );
         })}
       </nav>
 
-      <div className="flex items-center gap-3 border-t border-white/10 px-5 py-4">
-        <Avatar className="size-9">
-          <AvatarFallback className="bg-primary text-xs font-bold text-white">
-            {initials(user.name)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="b2-b truncate text-white">{user.name}</p>
-          {user.subtitle && <p className="f1-r truncate text-white/60">{user.subtitle}</p>}
-        </div>
-        <AppButton
-          variant="ghost"
-          size="icon-sm"
-          href="/sign-in"
-          aria-label="Sign out"
-          className="text-white/70 hover:bg-white/10 hover:text-white"
-        >
-          <LogOut />
-        </AppButton>
+      <div className="border-t border-white/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <AppLogoutButton />
       </div>
     </div>
   );

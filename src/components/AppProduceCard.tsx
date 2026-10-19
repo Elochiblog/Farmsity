@@ -13,8 +13,12 @@ export interface AppProduceCardProps {
   product: Product;
   farmer?: Pick<Farmer, 'name' | 'location' | 'rating'>;
   href?: string;
-  /** "public" shows farmer location + rating; "app" shows the add-to-basket button */
-  variant?: 'app' | 'public';
+  /**
+   * app    → compact: farmer name + price + "+" button (buyer home)
+   * public → farmer location + rating, no button (landing page)
+   * browse → farmer location, rating row, price per unit + "Add" button (Browse page)
+   */
+  variant?: 'app' | 'public' | 'browse';
   onAdd?: () => void;
   className?: string;
 }
@@ -64,27 +68,38 @@ export default function AppProduceCard({
           )}
         </h3>
         {farmer && (
-          <p className="f1-r truncate text-ts">
+          <p className="f1-r line-clamp-2 text-ts">
             {farmer.name}
-            {variant === 'public' && ` · ${farmer.location.split(',')[0]}`}
+            {variant !== 'app' && ` · ${farmer.location.split(',')[0]}`}
           </p>
         )}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-2">
-          <AppPrice
-            kobo={product.priceKobo}
-            unit={variant === 'public' ? product.unit : undefined}
-          />
+        {variant === 'browse' && farmer && (
+          <AppRating value={farmer.rating} showStars className="mt-0.5 [&_svg]:size-3.5" />
+        )}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-2">
+          <AppPrice kobo={product.priceKobo} unit={variant === 'app' ? undefined : product.unit} />
           {variant === 'public' && farmer ? (
             <AppRating
               value={farmer.rating}
               showStars
               className="[&_svg]:size-3 sm:[&_svg]:size-3.5"
             />
+          ) : variant === 'browse' ? (
+            <AppButton
+              size="sm"
+              aria-label={`Add ${title} to basket`}
+              onClick={onAdd}
+              disabled={product.stock === 'out_of_stock'}
+              className="relative z-10"
+            >
+              Add
+            </AppButton>
           ) : (
             <AppButton
               size="icon-sm"
               aria-label={`Add ${title} to basket`}
               onClick={onAdd}
+              disabled={product.stock === 'out_of_stock'}
               className="relative z-10"
             >
               <Plus />

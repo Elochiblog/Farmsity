@@ -19,7 +19,11 @@ export default function AppOtpInput({ value, onChange, length = 6 }: AppOtpInput
     >
       <InputOTPGroup>
         {Array.from({ length }, (_, i) => (
-          <InputOTPSlot key={i} index={i} className="size-11 text-base sm:size-12" />
+          <InputOTPSlot
+            key={i}
+            index={i}
+            className="size-10 text-base min-[360px]:size-11 sm:size-12"
+          />
         ))}
       </InputOTPGroup>
     </InputOTP>

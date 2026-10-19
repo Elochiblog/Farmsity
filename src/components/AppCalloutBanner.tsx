@@ -19,6 +19,8 @@ const banner = cva(
   },
 );
 
+const ICON_TONE = { tint: 'solid', dark: 'inverse', alert: 'error', warm: 'gold' } as const;
+
 export type AppCalloutBannerProps = {
   icon?: LucideIcon;
   eyebrow?: React.ReactNode;
@@ -40,7 +42,7 @@ export default function AppCalloutBanner({
 }: AppCalloutBannerProps) {
   return (
     <section className={cn(banner({ tone }), className)}>
-      {icon && <AppIconTile icon={icon} tone={tone === 'dark' ? 'inverse' : 'solid'} />}
+      {icon && <AppIconTile icon={icon} tone={ICON_TONE[tone ?? 'tint']} />}
       <div className="min-w-0 flex-1 space-y-1">
         {eyebrow}
         <h2 className={cn(tone === 'dark' ? 'h5-b' : 'b1-b')}>{title}</h2>

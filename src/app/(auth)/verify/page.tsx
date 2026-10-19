@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import AuthWrapper from '@/components/AuthWrapper';
 import OtpForm from '@/app/(auth)/components/OtpForm';
+import { safeNextPath } from '@/lib/auth/redirect';
 
 export const metadata: Metadata = { title: 'Verify your number' };
 
 export default async function VerifyPage({ searchParams }: PageProps<'/verify'>) {
   const { next, flow } = await searchParams;
-  const safeNext = typeof next === 'string' && next.startsWith('/') ? next : '/buyer';
+  const safeNext = safeNextPath(next);
   const safeFlow = flow === 'signup' ? 'signup' : 'signin';
   return (
     <AuthWrapper

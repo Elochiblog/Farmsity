@@ -1,13 +1,14 @@
-import { CreditCard } from 'lucide-react';
-import AppPlaceholder from '@/components/AppPlaceholder';
+import type { Metadata } from 'next';
+import AppPageHeader from '@/components/AppPageHeader';
+import CheckoutForm from './components/CheckoutForm';
 
-export default function Page() {
+export const metadata: Metadata = { title: 'Checkout' };
+
+export default function CheckoutPage() {
   return (
-    <AppPlaceholder
-      title="Checkout"
-      phase="Phase 3"
-      icon={CreditCard}
-      description="Paystack (card + bank transfer), order summary sidebar, minimum order messaging."
-    />
+    <div className="space-y-6">
+      <AppPageHeader title="Checkout" />
+      <CheckoutForm />
+    </div>
   );
 }

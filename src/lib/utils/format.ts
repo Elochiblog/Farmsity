@@ -30,11 +30,6 @@ export function formatDate(iso: string) {
   }).format(new Date(iso));
 }
 
-/** 842 → "#FMS-00842" */
-export function formatOrderId(n: number | string) {
-  return `#${siteConfig.orderIdPrefix}-${String(n).padStart(5, '0')}`;
-}
-
 /** Greeting based on Lagos time */
 export function greeting(date = new Date()) {
   const hour = Number(
@@ -56,4 +51,10 @@ export function initials(name: string) {
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join('');
+}
+
+/** DEMO order reference: "FMS-2026101942" (date + 2 random digits). The API will issue real IDs. */
+export function newOrderId(date = new Date()) {
+  const ymd = `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}`;
+  return `${siteConfig.orderIdPrefix}-${ymd}${String(Math.floor(Math.random() * 100)).padStart(2, '0')}`;
 }

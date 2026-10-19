@@ -1,25 +1,15 @@
-/** Lagos delivery zones (launch market). Drives delivery fee + windows. */
-export const LAGOS_ZONES = [
-  'Lekki / Ajah',
-  'Victoria Island / Ikoyi',
-  'Ikeja / GRA',
-  'Yaba / Surulere',
-  'Gbagada / Magodo',
-  'Festac / Amuwo',
-] as const;
-
+/** Delivery time slots offered at checkout. */
 export const DELIVERY_WINDOWS = [
-  '5am – 7am',
-  '7am – 10am',
+  '7am – 9am',
   '9am – 11am',
-  '12pm – 3pm',
-  '4pm – 7pm',
+  '11am – 1pm',
+  '2pm – 4pm',
+  '4pm – 6pm',
 ] as const;
-
-export const VENDOR_PLANS = [
-  { id: 'standard', name: 'Standard', priceKobo: 1_500_000 },
-  { id: 'premium', name: 'Premium', priceKobo: 3_500_000 },
-] as const;
+/** Delivery pricing (How It Works promise): flat ₦800 under ₦10k, free from ₦10k. */
+export const DELIVERY_FEE_KOBO = 80_000;
+export const FREE_DELIVERY_MIN_KOBO = 1_000_000;
 
 export const ACCOUNT_TYPE_COOKIE = 'fs-account-type';
 export const ROLE_COOKIE = 'fs-role';
+export const SESSION_COOKIE = 'fs-session';

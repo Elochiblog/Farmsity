@@ -1,28 +1,17 @@
-import AppButton from '@/components/AppButton';
-import AppCard from '@/components/AppCard';
-import AppOrderStepper from '@/components/AppOrderStepper';
-import AppPageHeader from '@/components/AppPageHeader';
-import AppStatusPill from '@/components/AppStatusPill';
+import type { Metadata } from 'next';
+import { getOrder } from '@/lib/data/mock.data';
+import OrderTrackingView from './components/OrderTrackingView';
+import PlacedOrderTracking from './components/PlacedOrderTracking';
+
+export async function generateMetadata({
+  params,
+}: PageProps<'/buyer/orders/[orderId]'>): Promise<Metadata> {
+  return { title: `Track #${(await params).orderId}` };
+}
 
 export default async function OrderTrackingPage({ params }: PageProps<'/buyer/orders/[orderId]'>) {
   const { orderId } = await params;
-  return (
-    <div className="space-y-6">
-      <AppPageHeader
-        overline="Estimated arrival 9am – 11am"
-        title={`#${orderId}`}
-        badge={<AppStatusPill status="in_transit" />}
-      />
-      <AppCard title="Tracking">
-        <AppOrderStepper current={2} />
-      </AppCard>
-      {/* Phase 3: Confirm receipt / Report an issue (item selector, issue type, photo upload) */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <AppButton size="lg">Confirm receipt</AppButton>
-        <AppButton size="lg" variant="outline">
-          Report an issue
-        </AppButton>
-      </div>
-    </div>
-  );
+  const order = getOrder(orderId);
+  // Unknown to the server → may be an order placed in this browser (temporary store until the orders API exists).
+  return order ? <OrderTrackingView order={order} /> : <PlacedOrderTracking orderId={orderId} />;
 }

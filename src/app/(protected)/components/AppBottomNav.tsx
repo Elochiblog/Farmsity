@@ -28,14 +28,15 @@ export default function AppBottomNav({ nav }: { nav: NavItem[] }) {
             <li key={t.href}>
               <Link
                 href={t.href}
+                aria-label={t.tabLabel ? t.title : undefined}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'f2-m flex flex-col items-center gap-1 py-2.5',
+                  'f2-m flex min-w-0 flex-col items-center gap-1 px-1 py-2.5',
                   active ? 'text-primary' : 'text-ts',
                 )}
               >
                 <t.icon className="size-5" aria-hidden />
-                <span className="truncate">{t.title}</span>
+                <span className="max-w-full truncate">{t.tabLabel ?? t.title}</span>
               </Link>
             </li>
           );

@@ -1,13 +1,28 @@
+import type { Metadata } from 'next';
 import { Sparkles } from 'lucide-react';
-import AppPlaceholder from '@/components/AppPlaceholder';
+import AppPageHeader from '@/components/AppPageHeader';
+import AppPill from '@/components/AppPill';
+import MealPlanner from './components/MealPlanner';
 
-export default function Page() {
+export const metadata: Metadata = { title: 'AI Meal Planner' };
+
+export default function PlannerPage() {
   return (
-    <AppPlaceholder
-      title="AI Meal Planner"
-      phase="Phase 6"
-      icon={Sparkles}
-      description="Recipe or budget input → editable shopping list from the live catalogue → Add all to basket, with substitution notes."
-    />
+    <div className="space-y-6">
+      <AppPageHeader
+        overline={
+          <AppPill tone="gold" caps icon={<Sparkles />}>
+            AI Meal Planner
+          </AppPill>
+        }
+        title="Plan your week"
+        badge={
+          <p className="b1-r text-ts">
+            Tell us what you want to cook and we&apos;ll build your farm-direct shopping list.
+          </p>
+        }
+      />
+      <MealPlanner />
+    </div>
   );
 }

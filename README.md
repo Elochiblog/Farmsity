@@ -38,7 +38,7 @@ src/
 │  │  ├─ components/            #   PhoneForm, OtpForm
 │  │  └─ get-started/ sign-in/ verify/ sign-up/buyer/ sign-up/farmer/
 │  ├─ (protected)/              # logged-in dashboards
-│  │  ├─ components/            #   DashboardShell, AppSidebar, AppTopbar, AppBottomNav
+│  │  ├─ components/            #   DashboardShell, AppSidebar, AppTopbar, AppBottomNav, BuyerSearch
 │  │  ├─ buyer/                 #   ONE buyer app (household + vendor)
 │  │  │  ├─ components/         #     AccountTypeSwitch, FreshTodayGrid
 │  │  │  ├─ (vendor)/           #     vendor-only pages, guarded by (vendor)/layout.tsx

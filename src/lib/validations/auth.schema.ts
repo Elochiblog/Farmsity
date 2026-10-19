@@ -10,5 +10,3 @@ export const phoneSchema = z
 
 export const phoneFormSchema = z.object({ phone: phoneSchema });
 export type PhoneFormValues = z.input<typeof phoneFormSchema>;
-
-export const otpSchema = z.object({ code: z.string().length(6, 'Enter the 6-digit code') });

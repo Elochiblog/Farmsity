@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Package } from 'lucide-react';
 import AppStatusPill from '@/components/AppStatusPill';
@@ -8,8 +9,12 @@ import type { OrderSummary } from '@/types/order.types';
 export default function AppOrderRow({ order, href }: { order: OrderSummary; href?: string }) {
   return (
     <li className="relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted sm:gap-4 sm:px-5">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-light text-primary">
-        <Package className="size-5" aria-hidden />
+      <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-light text-primary">
+        {order.thumbnail ? (
+          <Image src={order.thumbnail} alt="" fill sizes="44px" className="object-cover" />
+        ) : (
+          <Package className="size-5" aria-hidden />
+        )}
       </span>
       <div className="min-w-0 flex-1">
         <p className="num b1-b">

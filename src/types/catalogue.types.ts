@@ -24,10 +24,13 @@ export interface Product {
   name: string;
   localName?: string;
   category: string;
-  unit: 'kg' | 'bunch' | 'basket' | 'piece' | 'crate';
+  unit: 'kg' | 'bunch' | 'hand' | 'basket' | 'piece' | 'crate';
   priceKobo: number; // money is always stored as integer kobo
   stock: StockStatus;
   farmerId: string;
   /** Static import from src/assets (preferred) or a remote URL once the API serves photos. */
   image?: StaticImageData | string;
+  /** Extra photos for the detail-page gallery (main `image` is shown first) */
+  gallery?: (StaticImageData | string)[];
+  description?: string;
 }

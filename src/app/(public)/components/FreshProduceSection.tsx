@@ -11,7 +11,7 @@ export default function FreshProduceSection() {
       cta={{ label: 'View all', href: '/buyer/browse', size: 'sm', endIcon: <ArrowRight /> }}
     >
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {products.map((p) => (
+        {products.slice(0, 4).map((p) => (
           <AppProduceCard key={p.id} product={p} farmer={farmerById(p.farmerId)} variant="public" />
         ))}
       </div>

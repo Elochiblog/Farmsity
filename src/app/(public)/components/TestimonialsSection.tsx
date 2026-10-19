@@ -21,7 +21,7 @@ export default function TestimonialsSection() {
         <div
           role="tablist"
           aria-label="Testimonials by audience"
-          className="flex max-w-full [scrollbar-width:none] gap-2 overflow-x-auto [&::-webkit-scrollbar]:hidden"
+          className="flex flex-wrap justify-center gap-2"
         >
           {testimonialTabs.map((t) => {
             const selected = t.value === active;

@@ -17,7 +17,7 @@ import AppPill from '@/components/AppPill';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import AppStatCard from '@/components/AppStatCard';
 import { getSession, isVendor } from '@/lib/auth/session';
-import { buyerOrders, farmerById, products } from '@/lib/data/mock.data';
+import { buyerOrders, buyerStats, farmerById, products } from '@/lib/data/mock.data';
 import { formatNaira, greeting } from '@/lib/utils';
 import AccountTypeSwitch from './components/AccountTypeSwitch';
 import FreshTodayGrid from './components/FreshTodayGrid';
@@ -25,6 +25,7 @@ import FreshTodayGrid from './components/FreshTodayGrid';
 export default async function BuyerHomePage() {
   const user = await getSession();
   const vendor = isVendor(user);
+  const stats = buyerStats();
 
   return (
     <div className="space-y-8">
@@ -69,13 +70,13 @@ export default async function BuyerHomePage() {
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          <AppStatCard icon={Box} label="Total Orders" value="14" />
+          <AppStatCard icon={Box} label="Total Orders" value={stats.ordersPlaced} />
           <AppStatCard icon={ArrowRight} label="This Month" value={formatNaira(1_840_000)} />
           <AppStatCard
             tone="highlight"
             icon={Sparkles}
             label="Farmers Supported"
-            value="3"
+            value={stats.farmersSupported}
             className="col-span-2 lg:col-span-1"
           />
         </div>
@@ -132,7 +133,7 @@ export default async function BuyerHomePage() {
           }
         />
         <FreshTodayGrid
-          items={products.map((p) => ({ product: p, farmer: farmerById(p.farmerId) }))}
+          items={products.slice(0, 4).map((p) => ({ product: p, farmer: farmerById(p.farmerId) }))}
         />
       </section>
 

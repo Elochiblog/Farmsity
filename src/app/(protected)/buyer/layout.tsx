@@ -11,6 +11,8 @@ export default async function BuyerLayout({ children }: LayoutProps<'/buyer'>) {
       showVendorTools={vendor}
       badge={vendor ? 'Business account' : undefined}
       user={{
+        id: user.id,
+        nameFromProfile: !vendor,
         name: vendor ? user.businessName! : user.name,
         subtitle: vendor ? 'Premium plan' : user.location,
       }}

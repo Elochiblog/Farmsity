@@ -29,6 +29,8 @@ export interface NavItem {
   devOnly?: boolean;
   /** Show in the mobile bottom tab bar (max 5) */
   mobileTab?: boolean;
+  /** Short label for the bottom tab bar when `title` is too long for ~75px */
+  tabLabel?: string;
 }
 
 export const publicNav = [
@@ -60,14 +62,45 @@ export const farmerNav: NavItem[] = [
 
 export const adminNav: NavItem[] = [
   { title: 'Dashboard', href: '/admin', icon: LayoutGrid, mobileTab: true },
-  { title: 'Farmer Onboarding', href: '/admin/farmers', icon: Users, mobileTab: true },
-  { title: 'Order Management', href: '/admin/orders', icon: Package, mobileTab: true },
-  { title: 'Quality Flags', href: '/admin/quality-flags', icon: Flag, mobileTab: true },
+  {
+    title: 'Farmer Onboarding',
+    href: '/admin/farmers',
+    icon: Users,
+    mobileTab: true,
+    tabLabel: 'Farmers',
+  },
+  {
+    title: 'Order Management',
+    href: '/admin/orders',
+    icon: Package,
+    mobileTab: true,
+    tabLabel: 'Orders',
+  },
+  {
+    title: 'Quality Flags',
+    href: '/admin/quality-flags',
+    icon: Flag,
+    mobileTab: true,
+    tabLabel: 'Flags',
+  },
   { title: 'Catalogue', href: '/admin/catalogue', icon: Leaf },
   { title: 'Payouts', href: '/admin/payouts', icon: Wallet },
   { title: 'Users', href: '/admin/users', icon: User },
   { title: 'Settings', href: '/admin/settings', icon: Settings },
 ];
+
+/** Links in the top-bar avatar menu (Log out is appended by AppUserMenu). */
+export const accountMenu: Record<Role, NavItem[]> = {
+  buyer: [
+    { title: 'My Profile', href: '/buyer/profile', icon: User },
+    { title: 'My Orders', href: '/buyer/orders', icon: Package },
+  ],
+  farmer: [
+    { title: 'My Profile', href: '/farmer/profile', icon: User },
+    { title: 'Earnings', href: '/farmer/earnings', icon: Wallet },
+  ],
+  admin: [{ title: 'Settings', href: '/admin/settings', icon: Settings }],
+};
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   buyer: buyerNav,
