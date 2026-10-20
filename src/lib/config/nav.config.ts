@@ -23,8 +23,10 @@ export interface NavItem {
   title: string;
   href: string;
   icon: LucideIcon;
-  /** Only shown to buyer accounts with accountType === "vendor" */
-  vendorOnly?: boolean;
+  /** Second line in menus that show one (e.g. the avatar menu) */
+  description?: string;
+  /** Only shown to buyer accounts with accountType === "business" */
+  businessOnly?: boolean;
   /** Only listed while running `pnpm dev` */
   devOnly?: boolean;
   /** Show in the mobile bottom tab bar (max 5) */
@@ -39,16 +41,16 @@ export const publicNav = [
   { title: 'About', href: '/about' },
 ] as const;
 
-/** ONE buyer app — vendor tools appear for vendor accounts only. */
+/** ONE buyer app — business tools appear for business accounts only. */
 export const buyerNav: NavItem[] = [
   { title: 'Home', href: '/buyer', icon: LayoutGrid, mobileTab: true },
   { title: 'Browse', href: '/buyer/browse', icon: Search, mobileTab: true },
   { title: 'Planner', href: '/buyer/planner', icon: Sparkles, mobileTab: true },
   { title: 'Basket', href: '/buyer/basket', icon: ShoppingBasket, mobileTab: true },
   { title: 'Orders', href: '/buyer/orders', icon: Package, mobileTab: true },
-  { title: 'Bulk Order', href: '/buyer/bulk-order', icon: ShoppingCart, vendorOnly: true },
-  { title: 'Standing Orders', href: '/buyer/standing-orders', icon: RefreshCw, vendorOnly: true },
-  { title: 'Billing', href: '/buyer/billing', icon: Receipt, vendorOnly: true },
+  { title: 'Bulk Order', href: '/buyer/bulk-order', icon: ShoppingCart, businessOnly: true },
+  { title: 'Standing Orders', href: '/buyer/standing-orders', icon: RefreshCw, businessOnly: true },
+  { title: 'Billing', href: '/buyer/billing', icon: Receipt, businessOnly: true },
   { title: 'Profile', href: '/buyer/profile', icon: User },
 ];
 
@@ -92,14 +94,41 @@ export const adminNav: NavItem[] = [
 /** Links in the top-bar avatar menu (Log out is appended by AppUserMenu). */
 export const accountMenu: Record<Role, NavItem[]> = {
   buyer: [
-    { title: 'My Profile', href: '/buyer/profile', icon: User },
-    { title: 'My Orders', href: '/buyer/orders', icon: Package },
+    {
+      title: 'My Profile',
+      href: '/buyer/profile',
+      icon: User,
+      description: 'Details, addresses & settings',
+    },
+    {
+      title: 'My Orders',
+      href: '/buyer/orders',
+      icon: Package,
+      description: 'Track and review deliveries',
+    },
   ],
   farmer: [
-    { title: 'My Profile', href: '/farmer/profile', icon: User },
-    { title: 'Earnings', href: '/farmer/earnings', icon: Wallet },
+    {
+      title: 'My Profile',
+      href: '/farmer/profile',
+      icon: User,
+      description: 'Farm details & verification',
+    },
+    {
+      title: 'Earnings',
+      href: '/farmer/earnings',
+      icon: Wallet,
+      description: 'Sales and payouts',
+    },
   ],
-  admin: [{ title: 'Settings', href: '/admin/settings', icon: Settings }],
+  admin: [
+    {
+      title: 'Settings',
+      href: '/admin/settings',
+      icon: Settings,
+      description: 'Platform configuration',
+    },
+  ],
 };
 
 const NAV_BY_ROLE: Record<Role, NavItem[]> = {
@@ -108,11 +137,11 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   admin: adminNav,
 };
 
-/** Nav for a portal; vendor-only items are included only when showVendorTools is true. */
-export function getNav(portal: Role, showVendorTools = false) {
+/** Nav for a portal; business-only items are included only when showBusinessTools is true. */
+export function getNav(portal: Role, showBusinessTools = false) {
   const isDev = process.env.NODE_ENV !== 'production';
   return NAV_BY_ROLE[portal].filter(
-    (item) => (!item.vendorOnly || showVendorTools) && (!item.devOnly || isDev),
+    (item) => (!item.businessOnly || showBusinessTools) && (!item.devOnly || isDev),
   );
 }
 

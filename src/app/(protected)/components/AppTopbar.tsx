@@ -49,7 +49,7 @@ export default function AppTopbar({
   // Browse has its own search box — don't show two.
   const showSearch = sidebar.portal === 'buyer' && pathname !== '/buyer/browse';
   return (
-    <header className="sticky top-0 z-30 border-b bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b bg-white/90 backdrop-blur print:hidden">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6 lg:px-8">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>

@@ -180,9 +180,10 @@ export default function ProduceBrowser({ initial }: { initial: BrowseFilters }) 
             ref={gridRef}
             className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4"
           >
-            {visible.map(({ product, farmer }) => (
+            {visible.map(({ product, farmer }, i) => (
               <AppProduceCard
                 key={product.id}
+                eager={i < 4}
                 variant="browse"
                 product={product}
                 farmer={farmer}

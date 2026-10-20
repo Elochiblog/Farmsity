@@ -7,13 +7,6 @@ import { ACCOUNT_TYPE_COOKIE, ROLE_COOKIE, SESSION_COOKIE } from '@/lib/constant
 import type { AccountType } from '@/types/auth.types';
 import { roleForPath, safeNextPath } from './redirect';
 
-/** DEMO ONLY — flips the mocked buyer account type so the vendor layer can be previewed. */
-export async function setDemoAccountType(type: AccountType) {
-  const jar = await cookies();
-  jar.set(ACCOUNT_TYPE_COOKIE, type, { path: '/', sameSite: 'lax' });
-  revalidatePath('/buyer', 'layout');
-}
-
 const COOKIE_OPTS = {
   path: '/',
   sameSite: 'lax' as const,
@@ -24,13 +17,18 @@ const COOKIE_OPTS = {
 
 /**
  * DEMO sign-in, called after the OTP step: creates a session for the portal in `next`.
+ * `accountType` comes from buyer sign-up (household / business).
  * TODO(Phase 2): verify the OTP with the auth provider and use the session it returns.
  */
-export async function startDemoSession(next: string) {
+export async function startDemoSession(next: string, accountType?: AccountType) {
   const path = safeNextPath(next);
+  const role = roleForPath(path);
   const jar = await cookies();
   jar.set(SESSION_COOKIE, crypto.randomUUID(), COOKIE_OPTS);
-  jar.set(ROLE_COOKIE, roleForPath(path), COOKIE_OPTS);
+  jar.set(ROLE_COOKIE, role, COOKIE_OPTS);
+  if (role === 'buyer' && (accountType === 'household' || accountType === 'business')) {
+    jar.set(ACCOUNT_TYPE_COOKIE, accountType, { path: '/', sameSite: 'lax' });
+  }
   return { redirectTo: path };
 }
 

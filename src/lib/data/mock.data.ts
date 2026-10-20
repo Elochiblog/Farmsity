@@ -11,7 +11,7 @@ import ugu from '@/assets/images/produce/ugu.webp';
 import whiteOnions from '@/assets/images/produce/white-onions.webp';
 import yellowPlantain from '@/assets/images/produce/yellow-plantain.webp';
 import type { Farmer, Product } from '@/types/catalogue.types';
-import type { OrderDetail, OrderSummary } from '@/types/order.types';
+import type { OrderDetail, OrderLine, OrderSummary } from '@/types/order.types';
 
 export const farmers: Farmer[] = [
   {
@@ -177,7 +177,7 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 220_000,
     stock: 'in_stock',
-    farmerId: 'f_4',
+    farmerId: 'f_1',
     image: freshTatashe,
   },
   {
@@ -199,7 +199,7 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 350_000,
     stock: 'in_stock',
-    farmerId: 'f_4',
+    farmerId: 'f_1',
     image: rodo,
   },
   {
@@ -334,6 +334,278 @@ const ORDER_EXTRAS: Record<string, Omit<OrderDetail, keyof OrderSummary>> = {
   },
 };
 
+/* ── Business account orders (bulk, early delivery) ─────────────── */
+
+const BUSINESS_ADDRESS = '14 Allen Avenue, Ikeja';
+const BUSINESS_ORDERS: (Pick<OrderSummary, 'id' | 'status' | 'placedAt'> & {
+  lines: OrderLine[];
+})[] = [
+  {
+    id: 'FMS-V0421',
+    status: 'confirmed',
+    placedAt: '2026-07-14',
+    lines: [
+      { productId: 'p_1', quantity: 12 },
+      { productId: 'p_4', quantity: 4 },
+      { productId: 'p_6', quantity: 6 },
+      { productId: 'p_7', quantity: 10 },
+      { productId: 'p_2', quantity: 5 },
+      { productId: 'p_3', quantity: 8 },
+    ],
+  },
+  {
+    id: 'FMS-V0418',
+    status: 'delivered',
+    placedAt: '2026-07-11',
+    lines: [
+      { productId: 'p_1', quantity: 10 },
+      { productId: 'p_4', quantity: 3 },
+      { productId: 'p_6', quantity: 5 },
+      { productId: 'p_8', quantity: 4 },
+      { productId: 'p_5', quantity: 6 },
+    ],
+  },
+  {
+    id: 'FMS-V0415',
+    status: 'delivered',
+    placedAt: '2026-07-08',
+    lines: [
+      { productId: 'p_1', quantity: 12 },
+      { productId: 'p_2', quantity: 6 },
+      { productId: 'p_4', quantity: 4 },
+      { productId: 'p_7', quantity: 12 },
+      { productId: 'p_3', quantity: 6 },
+      { productId: 'p_6', quantity: 4 },
+    ],
+  },
+];
+
+for (const o of BUSINESS_ORDERS) {
+  ORDER_EXTRAS[o.id] = {
+    lines: o.lines,
+    address: BUSINESS_ADDRESS,
+    deliveryWindow: '5am – 7am',
+    deliveryKobo: 0,
+    rider: o.status === 'confirmed' ? undefined : RIDER,
+  };
+}
+
+/** Business order history — totals derived from the lines so the detail page always adds up. */
+export const businessOrders: OrderSummary[] = BUSINESS_ORDERS.map(({ lines, ...o }) => ({
+  ...o,
+  itemsCount: lines.length,
+  totalKobo: lines.reduce(
+    (sum, l) => sum + (productById(l.productId)?.priceKobo ?? 0) * l.quantity,
+    0,
+  ),
+  thumbnail: productById(lines[0].productId)?.image,
+}));
+
+/** Business "Quick Reorder": their regular items at their usual quantities. */
+export const businessQuickReorder: OrderLine[] = [
+  { productId: 'p_1', quantity: 12 },
+  { productId: 'p_4', quantity: 4 },
+  { productId: 'p_6', quantity: 6 },
+  { productId: 'p_7', quantity: 3 },
+];
+
+/* ── Business invoices (Net-30) ─────────────────────────────────── */
+
+export interface Invoice {
+  id: string;
+  issuedAt: string; // ISO date
+  dueAt: string;
+  status: 'paid' | 'unpaid';
+  /** Lines add up to the invoice total (negative = discount) */
+  lines: { label: string; amountKobo: number }[];
+}
+
+export const invoiceTotal = (inv: Invoice) => inv.lines.reduce((sum, l) => sum + l.amountKobo, 0);
+
+export const businessInvoices: Invoice[] = [
+  {
+    id: 'INV-001',
+    issuedAt: '2026-07-01',
+    dueAt: '2026-07-31',
+    status: 'unpaid',
+    lines: [
+      { label: 'Produce orders · June (28 orders)', amountKobo: 28_888_900 },
+      { label: 'Premium bulk discount (10%)', amountKobo: -2_888_900 },
+      { label: 'Premium plan · July', amountKobo: 2_400_000 },
+    ],
+  },
+  {
+    id: 'INV-002',
+    issuedAt: '2026-06-01',
+    dueAt: '2026-06-30',
+    status: 'paid',
+    lines: [
+      { label: 'Produce orders · May (22 orders)', amountKobo: 21_722_200 },
+      { label: 'Premium bulk discount (10%)', amountKobo: -2_172_200 },
+      { label: 'Premium plan · June', amountKobo: 2_400_000 },
+    ],
+  },
+  {
+    id: 'INV-003',
+    issuedAt: '2026-05-01',
+    dueAt: '2026-05-31',
+    status: 'paid',
+    lines: [
+      { label: 'Produce orders · April (19 orders)', amountKobo: 19_355_600 },
+      { label: 'Premium bulk discount (10%)', amountKobo: -1_935_600 },
+      { label: 'Premium plan · May', amountKobo: 2_400_000 },
+    ],
+  },
+];
+
+export const invoiceById = (id: string) => businessInvoices.find((i) => i.id === id);
+
+/* ── Farmer portal (signed-in farmer = f_1, Mama Toyin) ─────────── */
+
+export interface FarmerIncomingOrder {
+  id: string;
+  productId: string;
+  quantity: number;
+  buyer: string;
+  /** Delivery slot at the buyer */
+  due: string;
+  /** Latest harvest time so the rider can collect */
+  harvestBy: string;
+  /** Waiting for the farmer to accept (otherwise already accepted) */
+  isNew?: boolean;
+}
+
+export const farmerIncomingOrders: FarmerIncomingOrder[] = [
+  {
+    id: 'ORD-2841',
+    productId: 'p_1',
+    quantity: 8,
+    buyer: 'Adaeze O.',
+    due: 'Tomorrow 7am',
+    harvestBy: 'Tomorrow 5am',
+    isNew: true,
+  },
+  {
+    id: 'ORD-2840',
+    productId: 'p_4',
+    quantity: 2,
+    buyer: 'Mama Caro Catering',
+    due: 'Tomorrow 7am',
+    harvestBy: 'Tomorrow 5am',
+    isNew: true,
+  },
+  {
+    id: 'ORD-2838',
+    productId: 'p_1',
+    quantity: 12,
+    buyer: 'Tunde B.',
+    due: 'Thu 7am',
+    harvestBy: 'Thu 5am',
+  },
+  {
+    id: 'ORD-2836',
+    productId: 'p_2',
+    quantity: 6,
+    buyer: 'Mama Caro Catering',
+    due: 'Thu 9am',
+    harvestBy: 'Thu 7am',
+  },
+];
+
+export interface FarmerPastOrder {
+  id: string;
+  productId: string;
+  quantity: number;
+  buyer: string;
+  deliveredAt: string; // ISO date
+  /** Buyer's rating, 1–5 */
+  rating?: number;
+  /** Quality issue resolved with a partial refund */
+  issue?: { note: string; refundKobo: number };
+}
+
+export const farmerOrderHistory: FarmerPastOrder[] = [
+  {
+    id: 'ORD-2829',
+    productId: 'p_1',
+    quantity: 10,
+    buyer: 'Adaeze O.',
+    deliveredAt: '2026-07-09',
+    rating: 5,
+  },
+  {
+    id: 'ORD-2825',
+    productId: 'p_4',
+    quantity: 3,
+    buyer: 'Mama Caro Catering',
+    deliveredAt: '2026-07-08',
+    rating: 5,
+  },
+  {
+    id: 'ORD-2819',
+    productId: 'p_2',
+    quantity: 4,
+    buyer: 'Tunde B.',
+    deliveredAt: '2026-07-06',
+    rating: 4,
+  },
+  {
+    id: 'ORD-2811',
+    productId: 'p_1',
+    quantity: 6,
+    buyer: 'Bola K.',
+    deliveredAt: '2026-07-03',
+    rating: 3,
+    issue: { note: '1 kg arrived soft', refundKobo: 180_000 },
+  },
+  {
+    id: 'ORD-2804',
+    productId: 'p_1',
+    quantity: 15,
+    buyer: 'Mama Caro Catering',
+    deliveredAt: '2026-07-01',
+    rating: 5,
+  },
+];
+
+export interface Payout {
+  id: string;
+  paidAt: string; // ISO date
+  orders: number;
+  amountKobo: number;
+  status: 'paid' | 'processing';
+}
+
+/** Weekly payouts: escrow is released once buyers confirm delivery. */
+export const farmerPayouts: Payout[] = [
+  { id: 'PAY-07-10', paidAt: '2026-07-10', orders: 3, amountKobo: 2_140_000, status: 'processing' },
+  { id: 'PAY-07-03', paidAt: '2026-07-03', orders: 5, amountKobo: 3_480_000, status: 'paid' },
+  { id: 'PAY-06-26', paidAt: '2026-06-26', orders: 4, amountKobo: 1_260_000, status: 'paid' },
+  { id: 'PAY-06-19', paidAt: '2026-06-19', orders: 6, amountKobo: 1_890_000, status: 'paid' },
+  { id: 'PAY-06-12', paidAt: '2026-06-12', orders: 5, amountKobo: 1_120_000, status: 'paid' },
+  { id: 'PAY-06-05', paidAt: '2026-06-05', orders: 4, amountKobo: 830_000, status: 'paid' },
+];
+
+/** Earnings per month this year; the last month is the current one. */
+export const farmerMonthlyEarnings = [
+  { month: 'Feb', kobo: 2_800_000 },
+  { month: 'Mar', kobo: 3_500_000 },
+  { month: 'Apr', kobo: 4_150_000 },
+  { month: 'May', kobo: 3_800_000 },
+  { month: 'Jun', kobo: 5_100_000 },
+  { month: 'Jul', kobo: 6_340_000 },
+];
+
+export const farmerMonthSummary = {
+  label: 'July 2026',
+  ordersFulfilled: 28,
+  earningsKobo: 6_340_000,
+  pendingKobo: 2_140_000,
+  rating: 4.9,
+  ordersToday: 5,
+  partnerSince: '2024-01-15',
+};
+
 /** Attach products (and a thumbnail) to an order's lines — used for mock and browser-placed orders. */
 export function resolveOrder(order: OrderDetail) {
   const items = order.lines.flatMap((l) => {
@@ -348,7 +620,7 @@ export type ResolvedOrder = ReturnType<typeof resolveOrder>;
 
 /** Mock order by ID with items resolved. Undefined for unknown IDs. */
 export function getOrder(id: string) {
-  const summary = buyerOrders.find((o) => o.id === id);
+  const summary = [...buyerOrders, ...businessOrders].find((o) => o.id === id);
   const extras = ORDER_EXTRAS[id];
   if (!summary || !extras) return undefined;
   return resolveOrder({ ...summary, ...extras });

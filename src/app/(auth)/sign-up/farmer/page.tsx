@@ -1,26 +1,45 @@
 import type { Metadata } from 'next';
+import { Sprout } from 'lucide-react';
 import AuthWrapper from '@/components/AuthWrapper';
-import PhoneForm from '@/app/(auth)/components/PhoneForm';
+import FarmerSignup from './components/FarmerSignup';
 
-export const metadata: Metadata = { title: 'Join as a farmer' };
+const STEPS = [
+  { title: 'About you', subtitle: 'Takes about 3 minutes. Have your bank details ready.' },
+  { title: 'Your farm', subtitle: 'Tell buyers what you grow.' },
+  { title: 'Verification', subtitle: 'Where should we pay you?' },
+] as const;
 
-export default function FarmerSignUpPage() {
+const stepFrom = (v: string | string[] | undefined) => (v === '3' ? 3 : v === '2' ? 2 : 1);
+
+export async function generateMetadata({
+  searchParams,
+}: PageProps<'/sign-up/farmer'>): Promise<Metadata> {
+  return { title: `${STEPS[stepFrom((await searchParams).step) - 1].title} · Farmer registration` };
+}
+
+export default async function FarmerSignUpPage({ searchParams }: PageProps<'/sign-up/farmer'>) {
+  const step = stepFrom((await searchParams).step);
+  const { title, subtitle } = STEPS[step - 1];
+
   return (
     <AuthWrapper
-      title="Sell your harvest faster. Get paid fairly."
-      description="Join Farmsity's network of verified farmers."
+      title="Sell your harvest. Get paid fairly."
+      description="Join Nigeria's fastest-growing farm-direct marketplace. Starting in Lagos, rolling out city by city."
       points={[
-        'No middleman cut — transparent pricing',
-        'Escrow-backed payment to your bank',
-        'Order alerts on WhatsApp',
+        'No middleman cut: sell at a fair market price',
+        'Escrow-backed payments, direct to your bank',
+        'Sell your full harvest, nothing goes to waste',
+        'Simple phone app to track orders and earnings',
       ]}
-      eyebrow="Step 1 of 3"
-      formTitle="Your phone number"
-      footerText="Already have an account?"
-      footerLink={{ label: 'Sign in', href: '/sign-in' }}
+      badge={{ label: 'Farmer registration', icon: Sprout }}
+      formTitle={title}
+      formSubtitle={subtitle}
+      step={{ current: step, total: STEPS.length }}
+      backLink={{ label: 'Back to path selection', href: '/get-started' }}
+      footerText={step === 1 ? 'Already registered?' : undefined}
+      footerLink={{ label: 'Sign in', href: '/sign-in?next=/farmer' }}
     >
-      {/* Next steps (Phase 2): name, farm location (state/LGA), produce categories, farm details */}
-      <PhoneForm flow="signup" next="/farmer" />
+      <FarmerSignup step={step} />
     </AuthWrapper>
   );
 }

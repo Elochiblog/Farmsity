@@ -1,49 +1,72 @@
 'use client';
 
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Pencil } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppCard from '@/components/AppCard';
 import AppInput from '@/components/AppInput';
+import AppSelect from '@/components/AppSelect';
 import AppPill from '@/components/AppPill';
 import { useToast } from '@/components/ToastProvider';
+import { BUSINESS_TYPES } from '@/lib/constants';
 import { useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
-import { initials } from '@/lib/utils';
-import { profileSchema, type ProfileValues } from '@/lib/validations/profile.schema';
+import { formatPhone, initials } from '@/lib/utils';
+import {
+  businessProfileSchema,
+  profileSchema,
+  type ProfileValues,
+} from '@/lib/validations/profile.schema';
 
-/** Avatar + name header with view/edit toggle for name and email. Phone is read-only (changing it needs OTP). */
+type Values = ProfileValues & { businessName?: string; businessType?: string };
+
+/**
+ * Avatar + name header with view/edit toggle for name, email (and business name for business accounts).
+ * Phone is read-only (changing it needs OTP).
+ */
 export default function ProfileDetailsCard({
   userId,
   name,
   email,
   phone,
-  accountLabel,
+  businessName,
+  children,
 }: {
   userId: string;
   name: string;
   email?: string;
   phone: string;
-  accountLabel: string;
+  /** Set for business accounts (the session's name until the user's own loads) */
+  businessName?: string;
+  /** Rendered after the profile form, inside the card (the password section) */
+  children?: React.ReactNode;
 }) {
+  const business = businessName !== undefined;
   const [first = '', ...rest] = name.split(' ');
   const edit = useProfileEdit(userId);
   const saveEdit = useProfileEdits((st) => st.saveEdit);
-  const saved: ProfileValues = edit ?? {
-    firstName: first,
-    lastName: rest.join(' '),
-    email: email ?? '',
+  const saved: Values = {
+    firstName: edit?.firstName ?? first,
+    lastName: edit?.lastName ?? rest.join(' '),
+    email: edit?.email ?? email ?? '',
+    ...(business && {
+      businessName: edit?.businessName || businessName,
+      businessType: edit?.businessType ?? '',
+    }),
   };
   const [editing, setEditing] = useState(false);
   const { showSuccess } = useToast();
-  const form = useForm<ProfileValues>({ resolver: zodResolver(profileSchema), values: saved });
+  const form = useForm<Values>({
+    resolver: zodResolver(business ? businessProfileSchema : profileSchema) as Resolver<Values>,
+    values: saved,
+  });
   const { errors, isSubmitting } = form.formState;
   const fullName = `${saved.firstName} ${saved.lastName}`.trim();
   // Read-only (not disabled) in view mode: text stays fully legible and selectable.
   const readOnlyClass =
     'read-only:cursor-default read-only:bg-muted/50 read-only:focus-visible:ring-0';
-  const prettyPhone = phone.replace(/^\+234(\d{3})(\d{3})(\d{4})$/, '+234 $1 $2 $3');
+  const prettyPhone = formatPhone(edit?.phone ?? phone);
 
   const onSubmit = form.handleSubmit(async (values) => {
     // TODO(Phase 3): PATCH /me
@@ -54,7 +77,7 @@ export default function ProfileDetailsCard({
   });
 
   return (
-    <AppCard as="section" aria-label="Personal details">
+    <AppCard as="section" aria-label={business ? 'Business profile' : 'Personal details'}>
       <div className="flex flex-wrap items-start gap-4 sm:flex-nowrap">
         <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary text-xl font-bold text-white sm:size-20 sm:text-2xl">
           {initials(fullName)}
@@ -65,8 +88,10 @@ export default function ProfileDetailsCard({
             {saved.email && <span className="break-all">{saved.email} · </span>}
             <span className="num whitespace-nowrap">{prettyPhone}</span>
           </p>
-          <AppPill tone="verified" caps className="mt-2">
-            {accountLabel}
+          <AppPill tone="verified" caps className="mt-2 max-w-full">
+            <span className="truncate">
+              {business ? `${saved.businessName} · Business account` : 'Household account'}
+            </span>
           </AppPill>
         </div>
         {!editing && (
@@ -74,7 +99,7 @@ export default function ProfileDetailsCard({
             variant="secondary"
             size="sm"
             startIcon={<Pencil />}
-            aria-label="Edit personal details"
+            aria-label={business ? 'Edit business profile' : 'Edit personal details'}
             onClick={() => setEditing(true)}
           >
             Edit
@@ -84,9 +109,29 @@ export default function ProfileDetailsCard({
 
       <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">
         <div className="space-y-4">
+          {business && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <AppInput
+                label="Business Name"
+                autoComplete="organization"
+                error={errors.businessName?.message}
+                readOnly={!editing}
+                className={readOnlyClass}
+                {...form.register('businessName')}
+              />
+              <AppSelect
+                label="Business Type"
+                placeholder="Select one"
+                options={BUSINESS_TYPES}
+                disabled={!editing}
+                className="disabled:cursor-default disabled:bg-muted/50 disabled:opacity-100"
+                {...form.register('businessType')}
+              />
+            </div>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <AppInput
-              label="First Name"
+              label={business ? 'Contact First Name' : 'First Name'}
               autoComplete="given-name"
               error={errors.firstName?.message}
               readOnly={!editing}
@@ -94,7 +139,7 @@ export default function ProfileDetailsCard({
               {...form.register('firstName')}
             />
             <AppInput
-              label="Last Name"
+              label={business ? 'Contact Last Name' : 'Last Name'}
               autoComplete="family-name"
               error={errors.lastName?.message}
               readOnly={!editing}
@@ -103,11 +148,16 @@ export default function ProfileDetailsCard({
             />
           </div>
           <AppInput
-            label="Email"
+            label={business ? 'Contact Email' : 'Email'}
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
-            hint={editing ? 'For receipts and order updates' : undefined}
+            hint={
+              editing
+                ? business
+                  ? 'Invoices and receipts are sent here'
+                  : 'For receipts and order updates'
+                : undefined
+            }
             error={errors.email?.message}
             readOnly={!editing}
             className={readOnlyClass}
@@ -119,7 +169,7 @@ export default function ProfileDetailsCard({
           value={prettyPhone}
           readOnly
           className={readOnlyClass}
-          hint="Your phone number is your login. Contact support to change it."
+          hint="Your login number. To change it, contact support: we'll confirm the new number by SMS code."
           startAddon={<Lock className="size-3.5" aria-label="Locked" />}
         />
 
@@ -140,6 +190,7 @@ export default function ProfileDetailsCard({
           </div>
         )}
       </form>
+      {children}
     </AppCard>
   );
 }

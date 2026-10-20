@@ -20,6 +20,8 @@ export interface AppProduceCardProps {
    */
   variant?: 'app' | 'public' | 'browse';
   onAdd?: () => void;
+  /** Above the fold (first row): load the photo straight away instead of lazily */
+  eager?: boolean;
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export default function AppProduceCard({
   href,
   variant = 'app',
   onAdd,
+  eager,
   className,
 }: AppProduceCardProps) {
   const title = product.localName ? `${product.name} (${product.localName})` : product.name;
@@ -47,6 +50,7 @@ export default function AppProduceCard({
             alt={title}
             fill
             sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw"
+            loading={eager ? 'eager' : undefined}
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
         ) : (

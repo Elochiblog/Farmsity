@@ -17,7 +17,7 @@ export default function AppOrderRow({ order, href }: { order: OrderSummary; href
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <p className="num b1-b">
+        <p className="num b1-b whitespace-nowrap">
           {href ? (
             <Link href={href} className="after:absolute after:inset-0">
               #{order.id}

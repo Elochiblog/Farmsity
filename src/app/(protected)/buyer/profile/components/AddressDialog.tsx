@@ -8,6 +8,7 @@ import AppInput from '@/components/AppInput';
 import AppModal from '@/components/AppModal';
 import { Switch } from '@/components/ui/switch';
 import type { SavedAddress } from '@/lib/profile/useSavedAddresses';
+import { ADDRESS_HINT, LANDMARK_HINT } from '@/lib/constants';
 import { addressSchema, type AddressValues } from '@/lib/validations/profile.schema';
 
 /** Add / edit a saved address. Pass `address` to edit (enables Delete). */
@@ -29,8 +30,8 @@ export default function AddressDialog({
     values: {
       label: address?.label ?? '',
       address: address?.address ?? '',
-      area: address?.area ?? '',
       landmark: address?.landmark ?? '',
+      instructions: address?.instructions ?? '',
       primary: address?.primary ?? false,
     },
   });
@@ -45,7 +46,7 @@ export default function AddressDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={address ? 'Edit address' : 'Add an address'}
-      description="Riders use the landmark to find you faster."
+      description="Riders use the landmark and instructions to find you faster."
       footer={
         <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center">
           {address && onDelete && (
@@ -71,30 +72,24 @@ export default function AddressDialog({
       <form onSubmit={submit} noValidate className="space-y-4">
         <AppInput
           label="Label"
-          placeholder="Home, Office, Mum's place…"
+          hint="For example Home, Office or Mum's place."
           error={errors.label?.message}
           {...form.register('label')}
         />
         <AppInput
-          label="Street address"
-          placeholder="12 Admiralty Way"
+          label="Full address"
+          hint={ADDRESS_HINT}
           autoComplete="street-address"
           error={errors.address?.message}
           {...form.register('address')}
         />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <AppInput
-            label="Area / LGA"
-            placeholder="Lekki Phase 1"
-            error={errors.area?.message}
-            {...form.register('area')}
-          />
-          <AppInput
-            label="Landmark (optional)"
-            placeholder="Near Shoprite"
-            {...form.register('landmark')}
-          />
-        </div>
+        <AppInput label="Landmark (optional)" hint={LANDMARK_HINT} {...form.register('landmark')} />
+        <AppInput
+          label="Delivery instructions (optional)"
+          hint="For example, call on arrival or use the side gate. Added to your checkout note."
+          error={errors.instructions?.message}
+          {...form.register('instructions')}
+        />
         <Controller
           control={form.control}
           name="primary"

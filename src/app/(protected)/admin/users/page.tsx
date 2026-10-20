@@ -7,7 +7,7 @@ export default function Page() {
       title="Users"
       phase="Phase 4"
       icon={User}
-      description="Buyers (household/vendor), farmers and admin roles."
+      description="Buyers (household/business), farmers and admin roles."
     />
   );
 }

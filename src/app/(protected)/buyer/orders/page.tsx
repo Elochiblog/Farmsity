@@ -6,7 +6,8 @@ import AppOrderList from '@/components/AppOrderList';
 import AppOrderRow from '@/components/AppOrderRow';
 import AppPageHeader from '@/components/AppPageHeader';
 import AppSectionHeader from '@/components/AppSectionHeader';
-import { buyerOrders } from '@/lib/data/mock.data';
+import { getSession, isBusiness } from '@/lib/auth/session';
+import { businessOrders, buyerOrders } from '@/lib/data/mock.data';
 import type { OrderStatus } from '@/types/order.types';
 import PlacedOrdersSection from './components/PlacedOrdersSection';
 
@@ -14,9 +15,11 @@ export const metadata: Metadata = { title: 'Orders' };
 
 const DONE: OrderStatus[] = ['delivered', 'flagged', 'cancelled'];
 
-export default function OrdersPage() {
-  const active = buyerOrders.filter((o) => !DONE.includes(o.status));
-  const past = buyerOrders.filter((o) => DONE.includes(o.status));
+export default async function OrdersPage() {
+  // Each account type has its own history (the API will return the signed-in buyer's orders)
+  const orders = isBusiness(await getSession()) ? businessOrders : buyerOrders;
+  const active = orders.filter((o) => !DONE.includes(o.status));
+  const past = orders.filter((o) => DONE.includes(o.status));
 
   return (
     <div className="space-y-8">
@@ -30,7 +33,7 @@ export default function OrdersPage() {
         }
       />
 
-      {buyerOrders.length === 0 ? (
+      {orders.length === 0 ? (
         <AppEmptyState
           icon={Package}
           title="No orders yet"

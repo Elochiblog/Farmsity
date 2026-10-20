@@ -64,7 +64,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-label="Notifications"
-        className="pointer-events-none fixed inset-x-4 top-4 z-100 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:top-5 sm:right-5 sm:items-end"
+        className="pointer-events-none fixed inset-x-4 top-4 z-100 flex flex-col items-stretch gap-2 sm:inset-x-auto sm:top-5 sm:right-5 sm:items-end print:hidden"
       >
         {toasts.map((t) => (
           <AppToast key={t.id} toast={t} onClose={hideToast} />

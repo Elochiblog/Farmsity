@@ -8,7 +8,6 @@ import AppPill from '@/components/AppPill';
 import { useToast } from '@/components/ToastProvider';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  formatAddress,
   useSavedAddresses,
   useSavedAddressesHydrated,
   type SavedAddress,
@@ -70,9 +69,14 @@ export default function SavedAddressesCard() {
                     )}
                   </span>
                   <span className="f1-r mt-0.5 block truncate text-ts">
-                    {formatAddress(a)}
+                    {a.address}
                     {a.landmark && ` · ${a.landmark}`}
                   </span>
+                  {a.instructions && (
+                    <span className="f1-r mt-0.5 block truncate text-ts italic">
+                      “{a.instructions}”
+                    </span>
+                  )}
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-ts" aria-hidden />
               </button>

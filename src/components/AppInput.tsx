@@ -8,6 +8,8 @@ export interface AppInputProps extends React.ComponentProps<'input'> {
   hint?: string;
   /** Fixed prefix box, e.g. "+234" */
   startAddon?: React.ReactNode;
+  /** Button/icon inside the right edge of the input, e.g. show/hide password */
+  endAdornment?: React.ReactNode;
   containerClassName?: string;
 }
 
@@ -17,6 +19,7 @@ export default function AppInput({
   error,
   hint,
   startAddon,
+  endAdornment,
   id,
   containerClassName,
   className,
@@ -39,13 +42,18 @@ export default function AppInput({
             {startAddon}
           </span>
         )}
-        <Input
-          id={inputId}
-          aria-invalid={!!error || undefined}
-          aria-describedby={describedBy}
-          className={className}
-          {...props}
-        />
+        <div className="relative min-w-0 flex-1">
+          <Input
+            id={inputId}
+            aria-invalid={!!error || undefined}
+            aria-describedby={describedBy}
+            className={cn(endAdornment && 'pr-12', className)}
+            {...props}
+          />
+          {endAdornment && (
+            <div className="absolute inset-y-0 right-1 flex items-center">{endAdornment}</div>
+          )}
+        </div>
       </div>
       {error ? (
         <p id={`${inputId}-error`} role="alert" className="f1-m text-error">

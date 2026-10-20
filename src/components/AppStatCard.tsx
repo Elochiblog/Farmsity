@@ -24,14 +24,15 @@ export default function AppStatCard({
   return (
     <div
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-card border p-4 sm:p-5',
+        '@container flex min-w-0 flex-col gap-3 rounded-card border p-4 sm:p-5',
         hl ? 'border-primary bg-primary text-white' : 'bg-surface shadow-xs',
         className,
       )}
     >
       {Icon && <Icon aria-hidden className={cn('size-5', hl ? 'text-white/80' : 'text-primary')} />}
       <p className={cn('b2-m', hl ? 'text-white/80' : 'text-ts')}>{label}</p>
-      <p className="num h3-b truncate">{value}</p>
+      {/* Narrow tiles (2-up on small phones) get a smaller value instead of cutting it off */}
+      <p className="num h3-b break-words @max-[9rem]:text-xl">{value}</p>
       {hint && <p className={cn('f1-m', hl ? 'text-white/70' : 'text-ts')}>{hint}</p>}
     </div>
   );

@@ -15,8 +15,9 @@ export default function FreshTodayGrid({
   const { showSuccess } = useToast();
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-      {items.map(({ product, farmer }) => (
+      {items.map(({ product, farmer }, i) => (
         <AppProduceCard
+          eager={i < 4}
           key={product.id}
           product={product}
           farmer={farmer}

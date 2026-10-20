@@ -11,6 +11,9 @@ export interface AppQuantityStepperProps {
   max?: number;
   step?: number;
   unit?: string;
+  /** What is being counted, for screen readers: "Increase Roma Tomatoes" */
+  label?: string;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -22,6 +25,8 @@ export default function AppQuantityStepper({
   max = 999,
   step = 1,
   unit,
+  label,
+  disabled,
   className,
 }: AppQuantityStepperProps) {
   return (
@@ -34,8 +39,8 @@ export default function AppQuantityStepper({
       <AppButton
         variant="ghost"
         size="icon-xs"
-        aria-label="Decrease"
-        disabled={value <= min}
+        aria-label={label ? `Decrease ${label}` : 'Decrease'}
+        disabled={disabled || value <= min}
         onClick={() => onChange(Math.max(min, value - step))}
       >
         <Minus />
@@ -47,8 +52,8 @@ export default function AppQuantityStepper({
       <AppButton
         variant="ghost"
         size="icon-xs"
-        aria-label="Increase"
-        disabled={value >= max}
+        aria-label={label ? `Increase ${label}` : 'Increase'}
+        disabled={disabled || value >= max}
         onClick={() => onChange(Math.min(max, value + step))}
       >
         <Plus />

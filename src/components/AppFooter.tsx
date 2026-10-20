@@ -17,7 +17,7 @@ const columns: { title: string; links: { label: string; href: string | null }[] 
   {
     title: 'For Business',
     links: [
-      { label: 'Caterer Sign Up', href: '/sign-up/buyer?type=vendor' },
+      { label: 'Business Sign Up', href: '/sign-up/buyer?type=business' },
       { label: 'Standing Orders', href: '/buyer/standing-orders' },
       { label: 'Bulk Pricing', href: '/buyer/bulk-order' },
       { label: 'Billing', href: '/buyer/billing' },

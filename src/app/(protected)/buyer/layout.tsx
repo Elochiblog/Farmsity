@@ -1,20 +1,21 @@
 import DashboardShell from '@/app/(protected)/components/DashboardShell';
-import { getSession, isVendor } from '@/lib/auth/session';
+import { getSession, isBusiness } from '@/lib/auth/session';
+import { planLabel } from '@/lib/business/plans';
 
-/** ONE buyer app for households + vendors. Vendor-only nav items show for vendor accounts. */
+/** ONE buyer app for households + businesses. Business-only nav items show for business accounts. */
 export default async function BuyerLayout({ children }: LayoutProps<'/buyer'>) {
   const user = await getSession();
-  const vendor = isVendor(user);
+  const business = isBusiness(user);
   return (
     <DashboardShell
       portal="buyer"
-      showVendorTools={vendor}
-      badge={vendor ? 'Business account' : undefined}
+      showBusinessTools={business}
+      badge={business ? 'Business account' : undefined}
       user={{
         id: user.id,
-        nameFromProfile: !vendor,
-        name: vendor ? user.businessName! : user.name,
-        subtitle: vendor ? 'Premium plan' : user.location,
+        nameFromProfile: !business,
+        name: business ? user.businessName! : user.name,
+        subtitle: business ? planLabel(user.plan ?? 'starter') : user.location,
       }}
     >
       {children}

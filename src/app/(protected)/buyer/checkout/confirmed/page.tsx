@@ -12,6 +12,8 @@ export const metadata: Metadata = { title: 'Order confirmed' };
 
 /** Window "9am – 11am" → harvest + pickup times that lead into it. */
 function scheduleFor(deliveryWindow: string) {
+  // Business express slot (Premium)
+  if (deliveryWindow === '5am – 7am') return { harvest: '3am – 4:30am', pickup: '4:30am' };
   const i = Math.max(
     0,
     DELIVERY_WINDOWS.indexOf(deliveryWindow as (typeof DELIVERY_WINDOWS)[number]),
@@ -30,6 +32,8 @@ export default async function OrderConfirmedPage({
   if (!order) redirect('/buyer/orders');
   const deliveryWindow = one(sp.window) ?? DELIVERY_WINDOWS[1];
   const address = one(sp.address);
+  // Business bulk orders pass their lead time ("Tomorrow" / "In 2 days")
+  const day = one(sp.day) === 'In 2 days' ? 'In 2 days' : 'Tomorrow';
   const { harvest, pickup } = scheduleFor(deliveryWindow);
 
   return (
@@ -65,7 +69,9 @@ export default async function OrderConfirmedPage({
         <div className="flex items-center gap-3">
           <AppIconTile icon={Truck} />
           <div className="min-w-0">
-            <p className="b1-b text-text">Delivery tomorrow · {deliveryWindow}</p>
+            <p className="b1-b text-text">
+              Delivery {day.toLowerCase()} · {deliveryWindow}
+            </p>
             {address && <p className="f1-r truncate text-ts">{address}</p>}
           </div>
         </div>
@@ -73,13 +79,13 @@ export default async function OrderConfirmedPage({
           className="mt-5"
           steps={[
             { label: 'Farmer notified', time: 'Just now', status: 'done' },
-            { label: 'Harvest window', time: `Tomorrow ${harvest}`, status: 'upcoming' },
+            { label: 'Harvest window', time: `${day} ${harvest}`, status: 'upcoming' },
             {
               label: `Pickup by ${siteConfig.name} rider`,
-              time: `Tomorrow ${pickup}`,
+              time: `${day} ${pickup}`,
               status: 'upcoming',
             },
-            { label: 'Delivery', time: `Tomorrow ${deliveryWindow}`, status: 'upcoming' },
+            { label: 'Delivery', time: `${day} ${deliveryWindow}`, status: 'upcoming' },
           ]}
         />
       </section>

@@ -6,7 +6,7 @@ import { ROLE_COOKIE, SESSION_COOKIE } from '@/lib/constants';
  * dashboard page renders:
  *   no session cookie        → /sign-in?next=<requested path>
  *   wrong portal for role    → that role's own portal (/buyer, /farmer, /admin)
- * Vendor-only buyer routes are additionally guarded in app/(protected)/buyer/(vendor)/layout.tsx.
+ * Business-only buyer routes are additionally guarded in app/(protected)/buyer/(business)/layout.tsx.
  *
  * ON by default. Set AUTH_ENFORCED=false (e.g. for design reviews) to open every dashboard.
  * This only checks that the cookies exist — once real auth lands, also verify the session token

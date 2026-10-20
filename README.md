@@ -15,14 +15,13 @@ pnpm typecheck      # next typegen && tsc
 pnpm format         # Prettier (sorts Tailwind classes)
 ```
 
-| Try                    | What                                                                           |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `/`                    | Landing page with the rotating 3-audience hero                                 |
-| `/get-started`         | The two sign-up paths                                                          |
-| `/buyer`               | Buyer app. Use the **Household / Business** switch to preview the vendor tools |
-| `/farmer`              | Farmer portal                                                                  |
-| `/admin`               | Ops panel                                                                      |
-| `/admin/design-system` | Every token and App* component on one page                                     |
+| Try            | What                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| `/`            | Landing page with the rotating 3-audience hero                                                      |
+| `/get-started` | The two sign-up paths                                                                               |
+| `/buyer`       | Buyer app. Sign up as **Business** to see the business tools (bulk order, standing orders, billing) |
+| `/farmer`      | Farmer portal                                                                                       |
+| `/admin`       | Ops panel                                                                                           |
 
 ## Folder structure
 
@@ -30,26 +29,29 @@ pnpm format         # Prettier (sorts Tailwind classes)
 src/
 ├─ app/
 │  ├─ (public)/                 # public website — no login
-│  │  ├─ components/            #   HeroSection, WhyFarmsitySection, FreshProduceSection, FarmersSection
+│  │  ├─ components/            #   HeroSection, WhyFarmsitySection, FreshProduceSection, FarmersSection…
 │  │  ├─ data/                  #   landing.data.ts (copy, slides, stats)
 │  │  ├─ page.tsx               #   /  (composes the section components)
 │  │  └─ about/ how-it-works/ farmers/ farmers/[slug]/ privacy/ terms/
-│  ├─ (auth)/                   # sign-in / sign-up / OTP
-│  │  ├─ components/            #   PhoneForm, OtpForm
-│  │  └─ get-started/ sign-in/ verify/ sign-up/buyer/ sign-up/farmer/
-│  ├─ (protected)/              # logged-in dashboards
-│  │  ├─ components/            #   DashboardShell, AppSidebar, AppTopbar, AppBottomNav, BuyerSearch
-│  │  ├─ buyer/                 #   ONE buyer app (household + vendor)
-│  │  │  ├─ components/         #     AccountTypeSwitch, FreshTodayGrid
-│  │  │  ├─ (vendor)/           #     vendor-only pages, guarded by (vendor)/layout.tsx
-│  │  │  │  └─ bulk-order/ standing-orders/ billing/
+│  ├─ (auth)/                   # sign-in / sign-up / OTP / password reset
+│  │  ├─ components/            #   SignInForm, PhoneForm, OtpForm, ResetPasswordForm, StepActions, useSignupStep
+│  │  └─ get-started/ sign-in/ verify/ forgot-password/ reset-password/ sign-up/buyer/ sign-up/farmer/
+│  ├─ (protected)/              # logged-in dashboards (guarded by src/proxy.ts)
+│  │  ├─ components/            #   DashboardShell, AppSidebar, AppTopbar, AppBottomNav, BuyerSearch,
+│  │  │                         #   NotificationSettings, PasswordSection (shared by all portals)
+│  │  ├─ buyer/                 #   ONE buyer app (household + business)
+│  │  │  ├─ components/         #     FreshTodayGrid, QuickReorderGrid, StandingOrdersOverview
+│  │  │  ├─ (business)/         #     business-only pages, guarded by (business)/layout.tsx
+│  │  │  │  └─ bulk-order/ standing-orders/ billing/ billing/invoices/[invoiceId]/
 │  │  │  └─ browse/ planner/ basket/ checkout/ orders/ profile/
-│  │  ├─ farmer/                #   components/IncomingOrderCard + dashboard, orders, earnings, inventory, profile
-│  │  └─ admin/                 #   dashboard, farmers, orders, quality-flags, catalogue, payouts, users, settings, design-system
+│  │  ├─ farmer/                #   components/ (IncomingOrderCard, PayoutList…) + dashboard,
+│  │  │                         #   orders, earnings, inventory, profile
+│  │  └─ admin/                 #   dashboard, farmers, orders, quality-flags, catalogue, payouts, users,
+│  │                            #   settings (placeholders — built later)
 │  ├─ layout.tsx  provider.tsx  globals.css  favicon.ico
 ├─ assets/images/               # images imported in code: brand/ landing/ farmers/ produce/ icons/
 ├─ components/                  # reusable components (flat)
-│  ├─ AppButton.tsx AppCard.tsx AppPill.tsx AppInput.tsx AppModal.tsx AppLogo.tsx …
+│  ├─ AppButton.tsx AppCard.tsx AppPill.tsx AppInput.tsx AppSelect.tsx AppModal.tsx AppLogo.tsx …
 │  ├─ AppHeader.tsx AppFooter.tsx  # public website header + footer
 │  ├─ AppToast.tsx ToastProvider.tsx  # global toasts (useToast)
 │  ├─ SectionWrapper.tsx        # frame for every landing/public page section
@@ -57,13 +59,16 @@ src/
 │  └─ ui/                       # shadcn primitives (managed by the shadcn CLI — don't import in pages)
 ├─ lib/
 │  ├─ api/client.ts             # fetch wrapper; add <domain>.api.ts files here
-│  ├─ auth/                     # session.ts (mock for now), actions.ts
-│  ├─ basket/useBasket.ts       # basket store hook
+│  ├─ auth/                     # session.ts (mock), actions.ts, password.ts, demoAccounts.ts, sign-up draft
+│  ├─ basket/                   # useBasket, useBasketItems
+│  ├─ business/                 # plans.ts (plans, discounts, lead times), bulk + standing order stores
+│  ├─ farmer/                   # inventory + order-status stores
+│  ├─ orders/ profile/ planner/ # placed orders, profile edits + saved addresses, demo meal planner
 │  ├─ config/                   # site.config.ts (brand name, order prefix), nav.config.ts (all menus)
 │  ├─ data/mock.data.ts         # sample data from the Figma, until the API exists
-│  ├─ utils/                    # cn, formatNaira, formatDate, greeting…
-│  ├─ validations/              # auth.schema.ts (Zod)
-│  └─ constants.ts              # Lagos zones, delivery windows, vendor plans
+│  ├─ utils/                    # cn, formatNaira, formatDate, formatPhone, greeting…
+│  ├─ validations/              # Zod schemas: auth, signup, profile, checkout, business
+│  └─ constants.ts              # delivery windows + fees, crops, banks, business types
 ├─ types/                       # auth.types.ts, catalogue.types.ts, order.types.ts
 └─ proxy.ts                     # route protection (Next 16's name for middleware)
 public/                         # files served by URL: favicon, og-image, robots.txt

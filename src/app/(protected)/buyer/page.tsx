@@ -13,50 +13,71 @@ import AppCalloutBanner from '@/components/AppCalloutBanner';
 import AppOrderList from '@/components/AppOrderList';
 import AppOrderRow from '@/components/AppOrderRow';
 import AppPageHeader from '@/components/AppPageHeader';
+import AppProfileName from '@/components/AppProfileName';
+import AppOrdersTable from '@/components/AppOrdersTable';
 import AppPill from '@/components/AppPill';
+import AppPlanPill from '@/components/AppPlanPill';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import AppStatCard from '@/components/AppStatCard';
-import { getSession, isVendor } from '@/lib/auth/session';
-import { buyerOrders, buyerStats, farmerById, products } from '@/lib/data/mock.data';
+import { getSession, isBusiness } from '@/lib/auth/session';
+import {
+  businessOrders,
+  businessQuickReorder,
+  buyerOrders,
+  buyerStats,
+  farmerById,
+  products,
+} from '@/lib/data/mock.data';
 import { formatNaira, greeting } from '@/lib/utils';
-import AccountTypeSwitch from './components/AccountTypeSwitch';
 import FreshTodayGrid from './components/FreshTodayGrid';
+import QuickReorderGrid from './components/QuickReorderGrid';
+import { StandingOrderBanner, StandingOrdersStat } from './components/StandingOrdersOverview';
 
 export default async function BuyerHomePage() {
   const user = await getSession();
-  const vendor = isVendor(user);
+  const business = isBusiness(user);
   const stats = buyerStats();
+  const nextOrder = business ? businessOrders[0] : buyerOrders[0];
 
   return (
     <div className="space-y-8">
       <AppPageHeader
-        overline={vendor ? 'Welcome back' : greeting()}
-        title={vendor ? user.businessName : user.name}
+        overline={business ? 'Welcome back' : greeting()}
+        title={
+          <AppProfileName
+            userId={user.id}
+            fallback={(business ? user.businessName : user.name) ?? ''}
+            business={business}
+          />
+        }
         badge={
-          vendor ? (
-            <AppPill tone="gold" caps>
-              Premium plan
-            </AppPill>
-          ) : undefined
+          business ? <AppPlanPill userId={user.id} fallback={user.plan ?? 'starter'} /> : undefined
         }
         actions={
-          <>
-            <AccountTypeSwitch value={user.accountType ?? 'household'} />
-            {vendor ? (
+          // Account type is fixed at sign-up (shown as the sidebar badge), so there's no switch here
+          business ? (
+            <>
+              <AppButton
+                variant="secondary"
+                href="/buyer/standing-orders"
+                startIcon={<RefreshCw />}
+              >
+                Standing Orders
+              </AppButton>
               <AppButton href="/buyer/bulk-order" startIcon={<Zap />}>
                 Place Bulk Order
               </AppButton>
-            ) : (
-              <AppButton href="/buyer/browse" startIcon={<Sparkles />}>
-                Quick Shop
-              </AppButton>
-            )}
-          </>
+            </>
+          ) : (
+            <AppButton href="/buyer/browse" startIcon={<Sparkles />}>
+              Quick Shop
+            </AppButton>
+          )
         }
       />
 
-      {/* KPIs — vendor sees a denser 4-up row */}
-      {vendor ? (
+      {/* KPIs — business accounts see a denser 4-up row */}
+      {business ? (
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <AppStatCard
             tone="highlight"
@@ -65,7 +86,7 @@ export default async function BuyerHomePage() {
             value={formatNaira(28_400_000)}
           />
           <AppStatCard icon={Box} label="Orders" value="28" />
-          <AppStatCard icon={RefreshCw} label="Standing Orders" value="4" />
+          <StandingOrdersStat userId={user.id} />
           <AppStatCard icon={CalendarDays} label="Next Delivery" value="Tomorrow" />
         </div>
       ) : (
@@ -84,27 +105,21 @@ export default async function BuyerHomePage() {
 
       <AppCalloutBanner
         icon={Truck}
-        title="Order on the way"
-        description="#FMS-00842 · Estimated arrival: 9am – 11am"
+        title={business ? 'Next delivery confirmed' : 'Order on the way'}
+        description={
+          business
+            ? `#${nextOrder.id} · Tomorrow, 5am – 7am`
+            : '#FMS-00842 · Estimated arrival: 9am – 11am'
+        }
         action={
-          <AppButton href="/buyer/orders/FMS-00842" endIcon={<ArrowRight />}>
+          <AppButton href={`/buyer/orders/${nextOrder.id}`} endIcon={<ArrowRight />}>
             Track
           </AppButton>
         }
       />
 
-      {vendor ? (
-        <AppCalloutBanner
-          icon={RefreshCw}
-          tone="warm"
-          title="Standing order active · Every Tuesday & Friday"
-          description="12 kg Roma Tomatoes · 6 bunches Spring Onions · 4 kg Scotch Bonnet · Next: Tuesday 5am"
-          action={
-            <AppButton variant="secondary" href="/buyer/standing-orders" endIcon={<ArrowRight />}>
-              Manage
-            </AppButton>
-          }
-        />
+      {business ? (
+        <StandingOrderBanner userId={user.id} fallbackPlan={user.plan ?? 'starter'} />
       ) : (
         <AppCalloutBanner
           tone="dark"
@@ -123,35 +138,79 @@ export default async function BuyerHomePage() {
         />
       )}
 
-      <section className="space-y-4">
-        <AppSectionHeader
-          eyebrow="Fresh today"
-          action={
-            <AppButton variant="outline" size="sm" href="/buyer/browse" endIcon={<ArrowRight />}>
-              See all
-            </AppButton>
-          }
-        />
-        <FreshTodayGrid
-          items={products.slice(0, 4).map((p) => ({ product: p, farmer: farmerById(p.farmerId) }))}
-        />
-      </section>
+      {business ? (
+        <>
+          <section className="space-y-4">
+            <AppSectionHeader
+              eyebrow="Recent orders"
+              action={
+                <AppButton
+                  variant="outline"
+                  size="sm"
+                  href="/buyer/orders"
+                  endIcon={<ArrowRight />}
+                >
+                  View all
+                </AppButton>
+              }
+            />
+            <AppOrdersTable
+              caption="Recent orders"
+              orders={businessOrders.slice(0, 3)}
+              hrefFor={(o) => `/buyer/orders/${o.id}`}
+            />
+          </section>
 
-      <section className="space-y-4">
-        <AppSectionHeader
-          eyebrow="Order history"
-          action={
-            <AppButton variant="outline" size="sm" href="/buyer/orders" endIcon={<ArrowRight />}>
-              View all
-            </AppButton>
-          }
-        />
-        <AppOrderList>
-          {buyerOrders.map((o) => (
-            <AppOrderRow key={o.id} order={o} href={`/buyer/orders/${o.id}`} />
-          ))}
-        </AppOrderList>
-      </section>
+          <section className="space-y-4">
+            <AppSectionHeader eyebrow="Quick reorder" />
+            <QuickReorderGrid lines={businessQuickReorder} />
+          </section>
+        </>
+      ) : (
+        <>
+          <section className="space-y-4">
+            <AppSectionHeader
+              eyebrow="Fresh today"
+              action={
+                <AppButton
+                  variant="outline"
+                  size="sm"
+                  href="/buyer/browse"
+                  endIcon={<ArrowRight />}
+                >
+                  See all
+                </AppButton>
+              }
+            />
+            <FreshTodayGrid
+              items={products
+                .slice(0, 4)
+                .map((p) => ({ product: p, farmer: farmerById(p.farmerId) }))}
+            />
+          </section>
+
+          <section className="space-y-4">
+            <AppSectionHeader
+              eyebrow="Order history"
+              action={
+                <AppButton
+                  variant="outline"
+                  size="sm"
+                  href="/buyer/orders"
+                  endIcon={<ArrowRight />}
+                >
+                  View all
+                </AppButton>
+              }
+            />
+            <AppOrderList>
+              {buyerOrders.map((o) => (
+                <AppOrderRow key={o.id} order={o} href={`/buyer/orders/${o.id}`} />
+              ))}
+            </AppOrderList>
+          </section>
+        </>
+      )}
     </div>
   );
 }

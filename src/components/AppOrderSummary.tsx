@@ -14,8 +14,13 @@ export interface AppOrderSummaryProps {
   /** Item list (checkout). Omit for a totals-only summary (basket). */
   lines?: AppOrderSummaryLine[];
   subtotalKobo: number;
-  deliveryKobo: number;
+  /** Omit to hide the delivery row */
+  deliveryKobo?: number;
+  /** e.g. { label: 'Premium discount (10%)', amountKobo: 227000 } — shown as a negative line */
+  discount?: { label: string; amountKobo: number };
   totalKobo: number;
+  /** Small count next to the title, e.g. number of items */
+  count?: number;
   /** Note under the totals, e.g. the chosen delivery window */
   note?: React.ReactNode;
   /** Primary action(s) */
@@ -29,7 +34,9 @@ export default function AppOrderSummary({
   lines,
   subtotalKobo,
   deliveryKobo,
+  discount,
   totalKobo,
+  count,
   note,
   children,
   className,
@@ -42,7 +49,14 @@ export default function AppOrderSummary({
         className,
       )}
     >
-      <h2 className="h6-b text-text">{title}</h2>
+      <h2 className="h6-b flex items-center gap-2 text-text">
+        {title}
+        {!!count && (
+          <span className="num f1-b rounded-full bg-primary-light px-2 py-0.5 text-primary">
+            {count}
+          </span>
+        )}
+      </h2>
 
       {lines && lines.length > 0 && (
         <ul className="mt-5 space-y-3 border-b pb-5">
@@ -69,12 +83,20 @@ export default function AppOrderSummary({
           <dt className="b2-r text-ts">Subtotal</dt>
           <dd className="num b2-b text-text">{formatNaira(subtotalKobo)}</dd>
         </div>
-        <div className="flex justify-between gap-4">
-          <dt className="b2-r text-ts">Delivery</dt>
-          <dd className={cn('num b2-b', deliveryKobo === 0 ? 'text-primary' : 'text-text')}>
-            {deliveryKobo === 0 ? 'Free' : formatNaira(deliveryKobo)}
-          </dd>
-        </div>
+        {discount && discount.amountKobo > 0 && (
+          <div className="flex justify-between gap-4">
+            <dt className="b2-r text-ts">{discount.label}</dt>
+            <dd className="num b2-b text-primary">−{formatNaira(discount.amountKobo)}</dd>
+          </div>
+        )}
+        {deliveryKobo !== undefined && (
+          <div className="flex justify-between gap-4">
+            <dt className="b2-r text-ts">Delivery</dt>
+            <dd className={cn('num b2-b', deliveryKobo === 0 ? 'text-primary' : 'text-text')}>
+              {deliveryKobo === 0 ? 'Free' : formatNaira(deliveryKobo)}
+            </dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between gap-4 border-t pt-3">
           <dt className="b1-b text-text">Total</dt>
           <dd className="num h5-b text-primary">{formatNaira(totalKobo)}</dd>

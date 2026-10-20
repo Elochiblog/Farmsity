@@ -27,11 +27,12 @@ export async function getSession(): Promise<SessionUser> {
   if (role === 'admin') {
     return { id: 'a_1', name: 'Farmsity Ops', phone: '+2348010000002', role };
   }
-  return accountType === 'vendor'
+  return accountType === 'business'
     ? {
-        id: 'v_1',
+        id: 'b_1',
         name: 'Caroline Eze',
         businessName: 'Mama Caro Catering',
+        plan: 'premium',
         phone: '+2348010000003',
         email: 'orders@mamacaro.ng',
         memberSince: '2024-03-02',
@@ -51,6 +52,6 @@ export async function getSession(): Promise<SessionUser> {
       };
 }
 
-export function isVendor(user: SessionUser) {
-  return user.role === 'buyer' && user.accountType === 'vendor';
+export function isBusiness(user: SessionUser) {
+  return user.role === 'buyer' && user.accountType === 'business';
 }

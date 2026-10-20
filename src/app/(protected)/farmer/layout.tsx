@@ -10,6 +10,7 @@ export default async function FarmerLayout({ children }: LayoutProps<'/farmer'>)
       badge="Farmer portal"
       user={{
         id: user.id,
+        nameFromProfile: true,
         name: user.role === 'farmer' ? user.name : 'Mama Toyin Adeyemi',
         subtitle: 'Abeokuta · Verified',
       }}

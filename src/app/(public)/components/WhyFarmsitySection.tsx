@@ -34,7 +34,7 @@ export default function WhyFarmsitySection() {
       displayType="center"
       header="Why Farmsity"
       subheader="Built for everyone in the food chain"
-      description="Farmsity serves three groups equally — farmers who grow, vendors who cook, and households who eat. Starting in Lagos, on a mission to transform Nigeria's food value chain."
+      description="Farmsity serves three groups equally — farmers who grow, food businesses that cook, and households who eat. Starting in Lagos, on a mission to transform Nigeria's food value chain."
     >
       <div className="mx-auto grid max-w-md gap-5 md:max-w-none md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {audienceColumns.map((col) => {

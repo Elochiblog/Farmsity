@@ -11,7 +11,7 @@ export default function GetStartedPage() {
       title="Nigeria's food chain, reimagined."
       description="Starting in Lagos, on a mission to transform how food moves from farm to table across Nigeria."
       points={[
-        'Order fresh produce — for households and caterers',
+        'Order fresh produce — for households and businesses',
         'Join as a farmer — sell faster, earn fairly',
         'Full traceability from farm to doorstep',
         'No middlemen, no waste, no compromise',

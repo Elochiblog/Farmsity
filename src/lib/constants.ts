@@ -13,3 +13,105 @@ export const FREE_DELIVERY_MIN_KOBO = 1_000_000;
 export const ACCOUNT_TYPE_COOKIE = 'fs-account-type';
 export const ROLE_COOKIE = 'fs-role';
 export const SESSION_COOKIE = 'fs-session';
+
+/**
+ * Farmer sign-up crop list, searchable (local names in brackets so "rodo" or "ewedu" match).
+ * Not exhaustive: farmers can add anything that's missing.
+ */
+export const FARM_PRODUCE_GROUPS = [
+  {
+    label: 'Vegetables',
+    options: [
+      'Tomatoes',
+      'Tatashe (Red bell pepper)',
+      'Scotch bonnet (Rodo)',
+      'Onions',
+      'Okra',
+      'Garden egg',
+      'Cucumber',
+      'Carrots',
+      'Cabbage',
+      'Lettuce',
+    ],
+  },
+  {
+    label: 'Leafy greens',
+    options: [
+      'Ugu (Fluted pumpkin)',
+      'Efo tete (Spinach)',
+      'Bitter leaf',
+      'Waterleaf',
+      'Scent leaf (Efirin)',
+      'Ewedu (Jute leaf)',
+    ],
+  },
+  {
+    label: 'Tubers & roots',
+    options: ['Yam', 'Cassava', 'Cocoyam', 'Sweet potato', 'Irish potato', 'Ginger'],
+  },
+  {
+    label: 'Grains & legumes',
+    options: ['Maize', 'Rice', 'Sorghum', 'Millet', 'Beans', 'Soybeans', 'Groundnut', 'Sesame'],
+  },
+  {
+    label: 'Fruits',
+    options: ['Plantain', 'Banana', 'Pineapple', 'Pawpaw', 'Watermelon', 'Orange', 'Mango'],
+  },
+  {
+    label: 'Tree crops & seeds',
+    options: ['Cocoa', 'Cashew', 'Oil palm', 'Egusi (Melon seed)', 'Kola nut'],
+  },
+] as const;
+
+/** Most a farmer picks at sign-up — their main crops, keeps the field tidy. */
+export const MAX_FARM_PRODUCE = 10;
+
+export const YEARS_FARMING = [
+  'Less than 2 years',
+  '2 – 5 years',
+  '6 – 10 years',
+  'More than 10 years',
+] as const;
+
+/** Payout banks, most used first (incl. the mobile banks many farmers use). */
+export const NIGERIAN_BANKS = [
+  'Access Bank',
+  'First Bank of Nigeria',
+  'Guaranty Trust Bank (GTB)',
+  'United Bank for Africa (UBA)',
+  'Zenith Bank',
+  'Fidelity Bank',
+  'First City Monument Bank (FCMB)',
+  'Union Bank',
+  'Sterling Bank',
+  'Stanbic IBTC Bank',
+  'Ecobank Nigeria',
+  'Wema Bank',
+  'Polaris Bank',
+  'Keystone Bank',
+  'Moniepoint MFB',
+  'OPay',
+  'PalmPay',
+  'Kuda Bank',
+] as const;
+
+/** Business sign-up — what kind of food business. */
+export const BUSINESS_TYPES = [
+  'Caterer',
+  'Restaurant',
+  'Food truck / Canteen',
+  'Hotel / Event centre',
+  'Bakery / Pastry',
+  'Other food business',
+] as const;
+
+/** Business sign-up — orders or events per week. */
+export const ORDERS_PER_WEEK = ['1 – 2', '3 – 4', '5 – 7', 'More than 7'] as const;
+
+/**
+ * One address field everywhere (sign-up, checkout, Profile): people type it the way they say it.
+ * TODO: address autocomplete (e.g. Google Places) can add area + map pin without extra fields.
+ */
+export const ADDRESS_HINT = 'House number, street and area, e.g. 12 Admiralty Way, Lekki Phase 1.';
+export const LANDMARK_HINT =
+  'A nearby place that helps the rider find you, like a school or church.';

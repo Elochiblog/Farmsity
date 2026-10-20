@@ -26,11 +26,11 @@ export const heroSlides = [
     farmer: { name: 'Ibrahim Musa', location: 'Abeokuta, Ogun State', avatar: avatarHouseholds },
   },
   {
-    audience: 'For Vendors & Caterers',
+    audience: 'For Food Businesses',
     tag: 'For food businesses · Starting in Lagos',
     title: 'Reliable supply. Stable prices. Never run short again.',
     body: 'Standing orders, bulk pricing, and guaranteed quality every week. Build your catering business on a supply chain you can trust.',
-    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=vendor' },
+    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=business' },
     photo: {
       src: heroVendors,
       alt: 'A buyer inspecting fresh yams with the farmer who grew them',
@@ -86,7 +86,7 @@ export const audienceColumns = [
   {
     tone: 'gold',
     icon: ChartColumn,
-    eyebrow: 'For Vendors & Caterers',
+    eyebrow: 'For Food Businesses',
     title: 'Supply your kitchen. Reliably.',
     points: [
       'Guaranteed delivery windows for every event',
@@ -95,7 +95,7 @@ export const audienceColumns = [
       'Bulk pricing on all categories',
       'Net-30 invoicing on Premium plan',
     ],
-    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=vendor' },
+    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=business' },
   },
 ] as const;
 
@@ -143,7 +143,7 @@ export const testimonialTabs = [
   },
   {
     value: 'vendors',
-    label: 'Vendors & Caterers',
+    label: 'Food Businesses',
     quotes: [
       {
         quote:
@@ -205,11 +205,11 @@ export const ctaCards = [
   },
   {
     tone: 'soil',
-    eyebrow: 'For Caterers',
+    eyebrow: 'For Food Businesses',
     title: 'Your business depends on reliable supply.',
     description:
       'Standing orders, bulk pricing, guaranteed quality. First 3 orders free on any plan.',
-    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=vendor' },
+    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=business' },
   },
   {
     tone: 'green',

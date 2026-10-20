@@ -27,7 +27,7 @@ import { useBasketItems } from '@/lib/basket/useBasketItems';
 import { usePlacedOrders } from '@/lib/orders/usePlacedOrders';
 import { useSavedAddresses, useSavedAddressesHydrated } from '@/lib/profile/useSavedAddresses';
 import { siteConfig } from '@/lib/config/site.config';
-import { DELIVERY_WINDOWS } from '@/lib/constants';
+import { ADDRESS_HINT, DELIVERY_WINDOWS, LANDMARK_HINT } from '@/lib/constants';
 import {
   checkoutSchema,
   type CheckoutValues,
@@ -91,7 +91,6 @@ export default function CheckoutForm() {
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
       address: '',
-      area: '',
       landmark: '',
       note: '',
       window: '9am – 11am',
@@ -101,19 +100,17 @@ export default function CheckoutForm() {
   const { errors, isSubmitting } = form.formState;
   const deliveryWindow = useWatch({ control: form.control, name: 'window' });
   const payment = useWatch({ control: form.control, name: 'payment' });
-  const [typedAddress, typedArea] = useWatch({ control: form.control, name: ['address', 'area'] });
+  const typedAddress = useWatch({ control: form.control, name: 'address' });
   const savedHydrated = useSavedAddressesHydrated();
   const savedAddresses = useSavedAddresses((s) => s.addresses);
-  const selectedSaved = savedAddresses.find(
-    (a) => a.address === typedAddress && a.area === typedArea,
-  )?.id;
+  const selectedSaved = savedAddresses.find((a) => a.address === typedAddress.trim())?.id;
   const applySaved = (id: string) => {
     const a = savedAddresses.find((x) => x.id === id);
     if (!a) return;
     const opts = { shouldValidate: form.formState.isSubmitted, shouldDirty: true };
     form.setValue('address', a.address, opts);
-    form.setValue('area', a.area, opts);
     form.setValue('landmark', a.landmark ?? '', opts);
+    form.setValue('note', a.instructions ?? '', opts);
   };
 
   const onSubmit = form.handleSubmit(async (values) => {
@@ -122,7 +119,7 @@ export default function CheckoutForm() {
       // channels: PAYSTACK_CHANNELS[values.payment] } → verify on the server (webhook) before confirming.
       await new Promise((r) => setTimeout(r, 900));
       const orderId = newOrderId();
-      const address = [values.address, values.area].filter(Boolean).join(', ');
+      const address = values.address;
       // TEMPORARY: keep the order in this browser so "Track Order" works until the orders API exists.
       addOrder({
         id: orderId,
@@ -194,28 +191,19 @@ export default function CheckoutForm() {
           <div className="space-y-4">
             <AppInput
               label="Full Address"
-              placeholder="12 Admiralty Way, Lekki Phase 1"
               autoComplete="street-address"
+              hint={ADDRESS_HINT}
               error={errors.address?.message}
               {...form.register('address')}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <AppInput
-                label="Area / LGA"
-                placeholder="Lekki, Eti-Osa"
-                autoComplete="address-level2"
-                error={errors.area?.message}
-                {...form.register('area')}
-              />
-              <AppInput
-                label="Landmark"
-                placeholder="Near Shoprite"
-                {...form.register('landmark')}
-              />
-            </div>
+            <AppInput
+              label="Landmark (optional)"
+              hint={LANDMARK_HINT}
+              {...form.register('landmark')}
+            />
             <AppInput
               label="Delivery Note (optional)"
-              placeholder="Leave at the gate / call on arrival"
+              hint="For example, leave at the gate or call on arrival."
               error={errors.note?.message}
               {...form.register('note')}
             />

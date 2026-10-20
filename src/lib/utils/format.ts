@@ -44,6 +44,25 @@ export function greeting(date = new Date()) {
   return 'Good evening';
 }
 
+/** "+2348012345678" → "+234 801 234 5678" */
+export function formatPhone(e164: string) {
+  const m = e164.match(/^\+234(\d{3})(\d{3})(\d{4})$/);
+  return m ? `+234 ${m[1]} ${m[2]} ${m[3]}` : e164;
+}
+
+/** 12 + "kg" → "12 kg", 6 + "bunch" → "6 bunches", 1 + "hand" → "1 hand" */
+export function formatQuantity(quantity: number, unit: string) {
+  const plural =
+    quantity === 1
+      ? unit
+      : unit === 'kg'
+        ? 'kg'
+        : /(ch|sh|s|x)$/.test(unit)
+          ? `${unit}es`
+          : `${unit}s`;
+  return `${quantity} ${plural}`;
+}
+
 export function initials(name: string) {
   return name
     .split(' ')

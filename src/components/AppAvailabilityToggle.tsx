@@ -8,10 +8,13 @@ import { cn } from '@/lib/utils';
 export default function AppAvailabilityToggle({
   checked,
   onCheckedChange,
+  label,
   className,
 }: {
   checked: boolean;
   onCheckedChange: (v: boolean) => void;
+  /** What's being toggled, for screen readers ("Roma Tomatoes") */
+  label?: string;
   className?: string;
 }) {
   const id = useId();
@@ -20,6 +23,7 @@ export default function AppAvailabilityToggle({
       <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
       <label htmlFor={id} className={cn('b2-b', checked ? 'text-primary' : 'text-ts')}>
         {checked ? 'Available' : 'Unavailable'}
+        {label && <span className="sr-only"> · {label}</span>}
       </label>
     </div>
   );
