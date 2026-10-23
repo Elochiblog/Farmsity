@@ -51,7 +51,7 @@ export default function AppFooter() {
       <div aria-hidden className="h-12 bg-cream lg:h-16" />
       <div className="container-site grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[1.15fr_1fr_1fr_1fr] lg:gap-x-10 lg:py-16">
         <div className="col-span-2 space-y-4 sm:col-span-3 lg:col-span-1">
-          <AppLogo tone="white" />
+          <AppLogo tone="inverse" />
           <p className="b2-r max-w-sm leading-relaxed text-white/60 lg:max-w-[16rem]">
             Farm to Doorstep across Nigeria. Starting in {siteConfig.launchCity} — connecting
             verified smallholder farmers directly to households and food businesses.

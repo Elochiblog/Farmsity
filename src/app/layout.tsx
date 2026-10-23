@@ -12,6 +12,14 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   openGraph: { siteName: siteConfig.name, locale: 'en_NG', type: 'website' },
+  // Logo Pack 04_Favicon (files in public/); favicon.ico holds the 16/32/48px sizes
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
+  },
 };
 
 export const viewport: Viewport = {

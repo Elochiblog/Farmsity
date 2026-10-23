@@ -28,7 +28,7 @@ export default function AppSidebar({ portal, nav, badge, onNavigate }: AppSideba
       )}
     >
       <div className="space-y-3 px-5 pt-6 pb-5">
-        <AppLogo tone="white" href={null} />
+        <AppLogo tone="inverse" href={null} />
         {badge && (
           <span className="f2-b inline-flex rounded-md bg-primary/30 px-2.5 py-1 tracking-wider text-white uppercase">
             {badge}

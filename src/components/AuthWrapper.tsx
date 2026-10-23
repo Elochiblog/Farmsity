@@ -44,7 +44,7 @@ export default function AuthWrapper({
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
       <aside className="bg-primary px-5 py-6 text-white sm:px-10 sm:py-8 lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
-        <AppLogo tone="white" />
+        <AppLogo tone="inverse" />
         <div className="mt-5 space-y-4 sm:mt-6 lg:mt-12">
           <h1 className="h2-b">{title}</h1>
           {/* Phones: logo + headline only, so the form starts near the top */}

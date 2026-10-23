@@ -49,7 +49,7 @@ src/
 │  │  └─ admin/                 #   components/ (QualityFlagsPanel, ReviewFlagDialog…) + dashboard,
 │  │                            #   farmers, orders, orders/[orderId], quality-flags, users, settings,
 │  │                            #   catalogue + payouts (placeholders until their screens are designed)
-│  ├─ layout.tsx  provider.tsx  globals.css  favicon.ico
+│  ├─ layout.tsx  provider.tsx  globals.css  manifest.ts
 ├─ assets/images/               # images imported in code: brand/ landing/ farmers/ produce/ icons/
 ├─ components/                  # reusable components (flat)
 │  ├─ AppButton.tsx AppCard.tsx AppPill.tsx AppInput.tsx AppSelect.tsx AppModal.tsx AppLogo.tsx …
@@ -78,7 +78,7 @@ src/
 │  └─ constants.ts              # delivery windows + fees, crops, banks, business types
 ├─ types/                       # auth.types.ts, catalogue.types.ts, order.types.ts
 └─ proxy.ts                     # route protection (Next 16's name for middleware)
-public/                         # files served by URL: favicon, og-image, robots.txt
+public/                         # files served by URL: favicon set (Logo Pack 04_Favicon), og-image, robots.txt
 ```
 
 ## Where does new code go?
@@ -213,4 +213,4 @@ Ops tools that serve farmers, kept in the admin sidebar as placeholder pages (`A
 - **Catalogue & pricing** (`/admin/catalogue`): approve farmers' "Request new produce" submissions from Inventory, manage categories, units and price rules.
 - **Payouts** (`/admin/payouts`): weekly farmer payout runs via Paystack Transfers, released once buyers confirm delivery (farmers already see their payout history under Earnings).
 - **Images:** produce and farmer images are placeholders. Add real photos to `src/assets/images/`; the brand brief forbids stock imagery.
-- **Logo:** `AppLogo` draws a placeholder for concept 01 "The Joined Path". Swap in the final SVG when it's ready.
+- **Logo:** `AppLogo` shows the Logo Pack v1.0 wordmark SVGs from `src/assets/images/brand/` (`brand` green on light, `inverse` cream on green/dark). The favicon set is in `public/` and wired in `layout.tsx` + `manifest.ts`. Keep the brand rules: no stretching or recolouring, wordmark at least 80px wide.
