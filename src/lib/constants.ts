@@ -115,3 +115,19 @@ export const ORDERS_PER_WEEK = ['1 – 2', '3 – 4', '5 – 7', 'More than 7'] 
 export const ADDRESS_HINT = 'House number, street and area, e.g. 12 Admiralty Way, Lekki Phase 1.';
 export const LANDMARK_HINT =
   'A nearby place that helps the rider find you, like a school or church.';
+
+/**
+ * Items per page for every paged list (one place to tune). History lists grow forever; lists of
+ * things in progress (new orders, deliveries on the way) stay short and aren't paged.
+ */
+export const PAGE_SIZES = {
+  adminOrders: 10,
+  qualityFlags: 10,
+  applicants: 10,
+  verifiedFarmers: 6,
+  pastOrders: 10,
+  invoices: 12, // a year of monthly invoices
+  payouts: 10,
+  farmerHistory: 10,
+  users: 20,
+} as const;

@@ -2,12 +2,12 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, SearchX, SlidersHorizontal } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppProduceCard from '@/components/AppProduceCard';
+import AppSearchInput from '@/components/AppSearchInput';
 import { useToast } from '@/components/ToastProvider';
-import { Input } from '@/components/ui/input';
 import { useBasket } from '@/lib/basket/useBasket';
 import { farmerById, produceCategories, products } from '@/lib/data/mock.data';
 import { cn } from '@/lib/utils';
@@ -93,30 +93,13 @@ export default function ProduceBrowser({ initial }: { initial: BrowseFilters }) 
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ts"
-            aria-hidden
-          />
-          <Input
-            type="search"
-            value={filters.q}
-            onChange={(e) => update({ q: e.target.value })}
-            placeholder="Search produce or farmers…"
-            aria-label="Search produce"
-            className="h-12 bg-white pr-10 pl-11 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {filters.q && (
-            <button
-              type="button"
-              onClick={() => update({ q: '' })}
-              aria-label="Clear search"
-              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-ts hover:bg-muted hover:text-text"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
+        <AppSearchInput
+          value={filters.q}
+          onChange={(q) => update({ q })}
+          placeholder="Search produce or farmers…"
+          ariaLabel="Search produce"
+          className="flex-1"
+        />
         <div className="relative sm:w-52">
           <SlidersHorizontal
             className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ts"

@@ -7,9 +7,11 @@ import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppModal from '@/components/AppModal';
 import AppPageHeader from '@/components/AppPageHeader';
+import AppPagination from '@/components/AppPagination';
 import AppRadioChips from '@/components/AppRadioChips';
 import AppSegmentedControl from '@/components/AppSegmentedControl';
 import { useToast } from '@/components/ToastProvider';
+import { PAGE_SIZES } from '@/lib/constants';
 import {
   type FarmerIncomingOrder,
   farmerIncomingOrders,
@@ -17,6 +19,7 @@ import {
   productById,
 } from '@/lib/data/mock.data';
 import { DECLINE_REASONS, stageOf, useFarmerOrders } from '@/lib/farmer/useFarmerOrders';
+import { usePagedList } from '@/lib/hooks/usePagedList';
 import { formatNaira } from '@/lib/utils';
 import IncomingOrderCard from '../../components/IncomingOrderCard';
 import { titleOf, useOrderActions } from '../../components/useOrderActions';
@@ -40,6 +43,7 @@ export default function FarmerOrdersView({ tab }: { tab: OrdersTab }) {
     0,
   );
   const list = tab === 'new' ? fresh : toHarvest;
+  const history = usePagedList(farmerOrderHistory, PAGE_SIZES.farmerHistory);
 
   return (
     <div className="space-y-6">
@@ -76,7 +80,13 @@ export default function FarmerOrdersView({ tab }: { tab: OrdersTab }) {
             <span className="num font-bold text-text">{formatNaira(earned)}</span> earned from{' '}
             <span className="num">{farmerOrderHistory.length}</span> recent orders.
           </p>
-          <OrderHistoryList orders={farmerOrderHistory} />
+          <OrderHistoryList orders={history.items} />
+          <AppPagination
+            page={history.page}
+            pageCount={history.pageCount}
+            hrefFor={history.hrefFor}
+            className="pt-1"
+          />
         </section>
       ) : list.length === 0 ? (
         <div className="rounded-card border bg-surface">
@@ -138,7 +148,7 @@ function DeclineDialog({
           : undefined
       }
       footer={
-        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <>
           <AppButton variant="outline" onClick={close}>
             Keep order
           </AppButton>
@@ -158,7 +168,7 @@ function DeclineDialog({
           >
             Decline order
           </AppButton>
-        </div>
+        </>
       }
     >
       <div className="space-y-2">

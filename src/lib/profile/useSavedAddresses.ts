@@ -1,8 +1,8 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export interface SavedAddress {
   id: string;
@@ -86,11 +86,7 @@ export const useSavedAddresses = create<SavedAddressesState>()(
 );
 
 export function useSavedAddressesHydrated() {
-  return useSyncExternalStore(
-    (cb) => useSavedAddresses.persist.onFinishHydration(cb),
-    () => useSavedAddresses.persist.hasHydrated(),
-    () => false,
-  );
+  return useStoreHydrated(useSavedAddresses);
 }
 
 /** Short area for display (top-bar subtitle): the last part of the address, if it has one. */

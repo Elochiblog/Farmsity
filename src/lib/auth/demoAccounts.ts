@@ -1,12 +1,12 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useProfileEdits, type ProfileEdit } from '@/lib/profile/useProfileEdits';
 import { useSavedAddresses, type SavedAddress } from '@/lib/profile/useSavedAddresses';
 import type { PasswordHash } from '@/lib/auth/password';
 import type { AccountType } from '@/types/auth.types';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 /**
  * DEMO stand-in for the accounts database, so a signed-up phone number keeps its account type, name
@@ -21,6 +21,8 @@ export interface DemoAccount {
   addresses?: SavedAddress[];
   /** Salted hash; absent = signs in with an SMS code only (farmers) */
   password?: PasswordHash;
+  /** ISO date of sign-up (accounts created before this was recorded don't have it) */
+  createdAt?: string;
 }
 
 interface DemoAccountsState {
@@ -40,13 +42,16 @@ const userIdFor = (a: Pick<DemoAccount, 'path' | 'accountType'>) =>
 
 /** The account for a phone, live — undefined until loaded from the browser; `ready` tells which. */
 export function useDemoAccount(phone: string | undefined) {
-  const ready = useSyncExternalStore(
-    (cb) => useDemoAccounts.persist.onFinishHydration(cb),
-    () => useDemoAccounts.persist.hasHydrated(),
-    () => false,
-  );
+  const ready = useStoreHydrated(useDemoAccounts);
   const account = useDemoAccounts((s) => (phone ? s.byPhone[phone] : undefined));
   return { ready, account: ready ? account : undefined };
+}
+
+/** Every account signed up on this device, live — empty until loaded (Ops Users list). */
+export function useDemoAccountList() {
+  const ready = useStoreHydrated(useDemoAccounts);
+  const byPhone = useDemoAccounts((s) => s.byPhone);
+  return ready ? Object.entries(byPhone) : [];
 }
 
 export function findAccount(phone: string | undefined) {

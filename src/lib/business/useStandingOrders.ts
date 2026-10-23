@@ -1,9 +1,9 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { OrderLine } from '@/types/order.types';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export const WEEKDAYS = [
   'Monday',
@@ -84,11 +84,7 @@ export const useStandingOrders = create<StandingOrdersState>()(
 
 /** The user's standing orders — undefined until loaded (keeps server and first client render identical). */
 export function useUserStandingOrders(userId: string) {
-  const hydrated = useSyncExternalStore(
-    (cb) => useStandingOrders.persist.onFinishHydration(cb),
-    () => useStandingOrders.persist.hasHydrated(),
-    () => false,
-  );
+  const hydrated = useStoreHydrated(useStandingOrders);
   const list = useStandingOrders((s) => s.byUser[userId]);
   return hydrated ? (list ?? SEED) : undefined;
 }

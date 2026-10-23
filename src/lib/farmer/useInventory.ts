@@ -1,9 +1,9 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Product, StockStatus } from '@/types/catalogue.types';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export interface ListingChange {
   available?: boolean;
@@ -46,11 +46,7 @@ export const useInventory = create<InventoryState>()(
 );
 
 export function useInventoryHydrated() {
-  return useSyncExternalStore(
-    (cb) => useInventory.persist.onFinishHydration(cb),
-    () => useInventory.persist.hasHydrated(),
-    () => false,
-  );
+  return useStoreHydrated(useInventory);
 }
 
 /** A product with the farmer's changes applied. */

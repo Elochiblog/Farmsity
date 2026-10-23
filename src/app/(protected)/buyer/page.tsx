@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppCalloutBanner from '@/components/AppCalloutBanner';
-import AppOrderList from '@/components/AppOrderList';
+import AppList from '@/components/AppList';
 import AppOrderRow from '@/components/AppOrderRow';
 import AppPageHeader from '@/components/AppPageHeader';
 import AppProfileName from '@/components/AppProfileName';
@@ -203,11 +203,11 @@ export default async function BuyerHomePage() {
                 </AppButton>
               }
             />
-            <AppOrderList>
+            <AppList>
               {buyerOrders.map((o) => (
                 <AppOrderRow key={o.id} order={o} href={`/buyer/orders/${o.id}`} />
               ))}
-            </AppOrderList>
+            </AppList>
           </section>
         </>
       )}

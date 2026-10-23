@@ -7,6 +7,8 @@ export interface Farmer {
   slug: string;
   name: string;
   location: string; // "Abeokuta, Ogun State"
+  /** E.164 — Ops contact (WhatsApp); never shown to buyers */
+  phone?: string;
   yearsFarming: number;
   rating: number;
   ordersCount: number;

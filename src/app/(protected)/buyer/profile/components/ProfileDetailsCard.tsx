@@ -10,6 +10,7 @@ import AppInput from '@/components/AppInput';
 import AppSelect from '@/components/AppSelect';
 import AppPill from '@/components/AppPill';
 import { useToast } from '@/components/ToastProvider';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { BUSINESS_TYPES } from '@/lib/constants';
 import { useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
 import { formatPhone, initials } from '@/lib/utils';
@@ -70,7 +71,7 @@ export default function ProfileDetailsCard({
 
   const onSubmit = form.handleSubmit(async (values) => {
     // TODO(Phase 3): PATCH /me
-    await new Promise((r) => setTimeout(r, 500));
+    await mockLatency(500);
     saveEdit(userId, values); // also updates the top-bar avatar menu
     setEditing(false);
     showSuccess('Profile updated');

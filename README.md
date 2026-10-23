@@ -46,12 +46,16 @@ src/
 │  │  │  └─ browse/ planner/ basket/ checkout/ orders/ profile/
 │  │  ├─ farmer/                #   components/ (IncomingOrderCard, PayoutList…) + dashboard,
 │  │  │                         #   orders, earnings, inventory, profile
-│  │  └─ admin/                 #   dashboard, farmers, orders, quality-flags, catalogue, payouts, users,
-│  │                            #   settings (placeholders — built later)
+│  │  └─ admin/                 #   components/ (QualityFlagsPanel, ReviewFlagDialog…) + dashboard,
+│  │                            #   farmers, orders, orders/[orderId], quality-flags, users, settings,
+│  │                            #   catalogue + payouts (placeholders until their screens are designed)
 │  ├─ layout.tsx  provider.tsx  globals.css  favicon.ico
 ├─ assets/images/               # images imported in code: brand/ landing/ farmers/ produce/ icons/
 ├─ components/                  # reusable components (flat)
 │  ├─ AppButton.tsx AppCard.tsx AppPill.tsx AppInput.tsx AppSelect.tsx AppModal.tsx AppLogo.tsx …
+│  ├─ AppTable.tsx AppList.tsx AppPagination.tsx AppDetailList.tsx  # data lists, tables, label/value rows
+│  ├─ AppSearchInput.tsx AppSwitchRow.tsx AppTextarea.tsx AppSkeleton.tsx AppBackLink.tsx
+│  ├─ AppOrderItems.tsx AppOrderSummary.tsx AppRiderCard.tsx  # order detail pieces (buyer + Ops)
 │  ├─ AppHeader.tsx AppFooter.tsx  # public website header + footer
 │  ├─ AppToast.tsx ToastProvider.tsx  # global toasts (useToast)
 │  ├─ SectionWrapper.tsx        # frame for every landing/public page section
@@ -59,6 +63,9 @@ src/
 │  └─ ui/                       # shadcn primitives (managed by the shadcn CLI — don't import in pages)
 ├─ lib/
 │  ├─ api/client.ts             # fetch wrapper; add <domain>.api.ts files here
+│  │  └─ mockLatency.ts         # DEMO network delay — delete each call with its TODO when the API lands
+│  ├─ hooks/                    # usePagedList (URL paging), useStoreHydrated, useDialogTarget
+│  ├─ admin/ settings/          # Ops stores: flags, applicants, users, platform settings
 │  ├─ auth/                     # session.ts (mock), actions.ts, password.ts, demoAccounts.ts, sign-up draft
 │  ├─ basket/                   # useBasket, useBasketItems
 │  ├─ business/                 # plans.ts (plans, discounts, lead times), bulk + standing order stores
@@ -103,6 +110,22 @@ If a route component starts being used somewhere else, promote it to `src/compon
   ```
 - **Auth screens:** wrap them in `AuthWrapper` with `title` (green panel) and `formTitle` (form card), and put the form inside.
 - **Dashboard pages:** these are already framed by `DashboardShell` in each portal's `layout.tsx`. Start the page with `AppPageHeader`.
+- **Long lists:** page anything that grows forever (history: past orders, invoices, payouts, flags) with `AppPagination`, 10 or so per page. Sizes live in `PAGE_SIZES` (`lib/constants.ts`). Server pages call `paginate(items, Number(searchParams.page), size)`; client lists call `usePagedList(items, size, { anchor })`, which reads `?page=` and keeps the other query params. Show `pageSummary(paged, ['order', 'orders'])` above the list. Lists of things in progress (new orders, deliveries on the way) stay short and aren't paged.
+- **Tables:** use `AppTable` with column definitions — don't hand-write `<table>` markup. Pass `cards` (usually an `AppList` of rows) for the phone layout, and `stackBelow="xl"` when the sidebar leaves too little room for the columns:
+  ```tsx
+  <AppTable
+    caption="All orders"
+    rows={orders}
+    rowKey={(o) => o.id}
+    stackBelow="xl"
+    cards={<AppList>{orders.map((o) => <AppOrderRow key={o.id} order={o} />)}</AppList>}
+    columns={[
+      { header: 'Order', className: 'num b2-b text-text', cell: (o) => `#${o.id}` },
+      { header: 'Total', align: 'end', cell: (o) => formatNaira(o.totalKobo) },
+      { header: 'Actions', hideHeader: true, align: 'end', cell: (o) => <AppButton …>View</AppButton> },
+    ]}
+  />
+  ```
 
 ## Toasts
 
@@ -181,5 +204,13 @@ Also remove any `dark:` classes. Finally, wrap the primitive in an `AppX` compon
 
 - **Login:** `lib/auth/session.ts` is a cookie-based mock. Real phone + OTP login replaces it in Phase 2.
 - **Data:** `lib/data/mock.data.ts` holds sample data.
+- **Ops changes** (applicants, flag outcomes, offboarding, delivery settings) and **sign-ups** are saved in the browser (`lib/admin/*`, `lib/settings/*`, `lib/auth/demoAccounts.ts`). Each store has a `TODO(Phase 4)` for its API call.
+
+## Placeholders (screens to come)
+
+Ops tools that serve farmers, kept in the admin sidebar as placeholder pages (`AppPlaceholder`) until their Figma screens are ready. Build each one in place: same route, same nav entry.
+
+- **Catalogue & pricing** (`/admin/catalogue`): approve farmers' "Request new produce" submissions from Inventory, manage categories, units and price rules.
+- **Payouts** (`/admin/payouts`): weekly farmer payout runs via Paystack Transfers, released once buyers confirm delivery (farmers already see their payout history under Earnings).
 - **Images:** produce and farmer images are placeholders. Add real photos to `src/assets/images/`; the brand brief forbids stock imagery.
 - **Logo:** `AppLogo` draws a placeholder for concept 01 "The Joined Path". Swap in the final SVG when it's ready.

@@ -8,6 +8,7 @@ import AppInput from '@/components/AppInput';
 import AppModal from '@/components/AppModal';
 import AppRadioChips from '@/components/AppRadioChips';
 import { useToast } from '@/components/ToastProvider';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { type BusinessPlan, BUSINESS_WINDOWS, leadLabel } from '@/lib/business/plans';
 import { ADDRESS_HINT } from '@/lib/constants';
 import { usePlacedOrders } from '@/lib/orders/usePlacedOrders';
@@ -62,7 +63,7 @@ export default function PlaceBulkOrderDialog({
     }
     setPlacing(true);
     // TODO(Phase 5): POST /orders/bulk → Net-30 invoice line, or Paystack for pay-per-order plans
-    await new Promise((r) => setTimeout(r, 700));
+    await mockLatency(700);
     const id = newOrderId();
     addOrder({
       id,
@@ -93,14 +94,14 @@ export default function PlaceBulkOrderDialog({
       description={`${lines.length} items · ${formatNaira(totals.totalKobo)}${totals.discountKobo ? ` after ${formatNaira(totals.discountKobo)} discount` : ''}`}
       className="max-h-[90dvh] overflow-y-auto"
       footer={
-        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <>
           <AppButton variant="outline" onClick={() => onOpenChange(false)} disabled={placing}>
             Back
           </AppButton>
           <AppButton onClick={place} loading={placing}>
             Place order · {formatNaira(totals.totalKobo)}
           </AppButton>
-        </div>
+        </>
       }
     >
       <div className="space-y-5">

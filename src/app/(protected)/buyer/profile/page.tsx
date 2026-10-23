@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { ArrowRight } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppCard from '@/components/AppCard';
-import AppOrderList from '@/components/AppOrderList';
+import AppList from '@/components/AppList';
 import AppOrderRow from '@/components/AppOrderRow';
 import AppPageHeader from '@/components/AppPageHeader';
+import AppDetailList from '@/components/AppDetailList';
 import { getSession, isBusiness } from '@/lib/auth/session';
 import { buyerOrders, buyerStats } from '@/lib/data/mock.data';
 import { formatNaira } from '@/lib/utils';
@@ -74,11 +75,11 @@ export default async function ProfilePage() {
                   View all
                 </AppButton>
               </div>
-              <AppOrderList className="rounded-none border-x-0 border-b-0 shadow-none">
+              <AppList className="rounded-none border-x-0 border-b-0 shadow-none">
                 {buyerOrders.slice(0, 3).map((o) => (
                   <AppOrderRow key={o.id} order={o} href={`/buyer/orders/${o.id}`} />
                 ))}
-              </AppOrderList>
+              </AppList>
             </AppCard>
           )}
         </div>
@@ -92,19 +93,16 @@ export default async function ProfilePage() {
               <PaymentMethods />
               <section className="rounded-card border border-cream-stroke bg-cream p-5 sm:p-6">
                 <h2 className="b1-b text-text">Account Stats</h2>
-                <dl className="mt-4 space-y-3">
-                  {[
+                <AppDetailList
+                  numeric
+                  className="mt-4"
+                  items={[
                     ['Total Spent', formatNaira(stats.totalSpentKobo)],
                     ['Orders Placed', stats.ordersPlaced],
                     ['Farmers Supported', stats.farmersSupported],
                     ['Member Since', memberSince],
-                  ].map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-4">
-                      <dt className="b2-r text-ts">{label}</dt>
-                      <dd className="num b2-b text-text">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                  ]}
+                />
               </section>
             </>
           )}

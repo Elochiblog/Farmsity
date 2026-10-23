@@ -2,9 +2,11 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, CircleCheck } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
 import AppRating from '@/components/AppRating';
 import AppStockIndicator from '@/components/AppStockIndicator';
+import AppBackLink from '@/components/AppBackLink';
+import AppDetailList from '@/components/AppDetailList';
 import { siteConfig } from '@/lib/config/site.config';
 import { farmerById, productById, productDescription, products } from '@/lib/data/mock.data';
 import { formatNaira, initials } from '@/lib/utils';
@@ -40,13 +42,7 @@ export default async function ProductDetailPage({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/buyer/browse"
-        className="b2-m inline-flex items-center gap-2 text-ts transition-colors hover:text-primary"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        Back to Browse
-      </Link>
+      <AppBackLink href="/buyer/browse">Back to Browse</AppBackLink>
 
       <div className="grid gap-8 md:grid-cols-2 md:items-start md:gap-8 lg:gap-10">
         <ProductGallery photos={photos} alt={title} />
@@ -110,14 +106,11 @@ export default async function ProductDetailPage({
             />
           </div>
 
-          <dl className="mt-6 divide-y border-y">
-            {DETAILS.map((d) => (
-              <div key={d.label} className="flex items-center justify-between gap-4 py-3.5">
-                <dt className="b2-r text-ts">{d.label}</dt>
-                <dd className="b2-b text-right text-text">{d.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <AppDetailList
+            divided
+            className="mt-6"
+            items={DETAILS.map((d) => [d.label, d.value] as const)}
+          />
         </div>
       </div>
     </div>

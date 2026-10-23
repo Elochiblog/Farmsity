@@ -3,7 +3,7 @@
 import { ArrowRight, PackageSearch } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
-import { Skeleton } from '@/components/ui/skeleton';
+import AppSkeleton from '@/components/AppSkeleton';
 import { resolveOrder } from '@/lib/data/mock.data';
 import { usePlacedOrders, usePlacedOrdersHydrated } from '@/lib/orders/usePlacedOrders';
 import OrderTrackingView from './OrderTrackingView';
@@ -16,10 +16,10 @@ export default function PlacedOrderTracking({ orderId }: { orderId: string }) {
   if (!hydrated) {
     return (
       <div className="space-y-6" aria-busy>
-        <Skeleton className="h-10 w-64 rounded-lg" />
+        <AppSkeleton className="h-10 w-64 rounded-lg" />
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <Skeleton className="h-96 rounded-card" />
-          <Skeleton className="h-64 rounded-card" />
+          <AppSkeleton className="h-96 rounded-card" />
+          <AppSkeleton className="h-64 rounded-card" />
         </div>
       </div>
     );

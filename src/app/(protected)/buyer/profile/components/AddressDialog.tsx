@@ -6,7 +6,7 @@ import { Trash2 } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppInput from '@/components/AppInput';
 import AppModal from '@/components/AppModal';
-import { Switch } from '@/components/ui/switch';
+import AppSwitchRow from '@/components/AppSwitchRow';
 import type { SavedAddress } from '@/lib/profile/useSavedAddresses';
 import { ADDRESS_HINT, LANDMARK_HINT } from '@/lib/constants';
 import { addressSchema, type AddressValues } from '@/lib/validations/profile.schema';
@@ -94,18 +94,14 @@ export default function AddressDialog({
           control={form.control}
           name="primary"
           render={({ field }) => (
-            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-btn-radius border px-4 py-3">
-              <span>
-                <span className="b2-b block text-text">Primary address</span>
-                <span className="f1-r block text-ts">Suggested first at checkout</span>
-              </span>
-              <Switch
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                disabled={address?.primary}
-                aria-label="Primary address"
-              />
-            </label>
+            <AppSwitchRow
+              variant="boxed"
+              label="Primary address"
+              hint="Suggested first at checkout"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              disabled={address?.primary}
+            />
           )}
         />
         <button type="submit" hidden />

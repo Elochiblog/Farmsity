@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import AppAvailabilityToggle from '@/components/AppAvailabilityToggle';
+import AppList from '@/components/AppList';
 import { useToast } from '@/components/ToastProvider';
 import { useInventory, useInventoryHydrated, withChanges } from '@/lib/farmer/useInventory';
 import { formatNaira } from '@/lib/utils';
@@ -15,7 +16,7 @@ export default function ProduceAvailability({ products }: { products: Product[] 
   const { showSuccess } = useToast();
 
   return (
-    <ul className="divide-y overflow-hidden rounded-card border bg-surface shadow-xs">
+    <AppList>
       {products.map((p) => {
         // Price + availability as the farmer set them on Inventory
         const listing = withChanges(p, hydrated ? byProduct[p.id] : undefined);
@@ -53,6 +54,6 @@ export default function ProduceAvailability({ products }: { products: Product[] 
           </li>
         );
       })}
-    </ul>
+    </AppList>
   );
 }

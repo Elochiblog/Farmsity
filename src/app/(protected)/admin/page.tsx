@@ -1,81 +1,74 @@
-import { Flag, Package, TrendingUp, TriangleAlert, Users } from 'lucide-react';
+import type { Metadata } from 'next';
+import { ArrowRight, Flag, Package, TrendingUp } from 'lucide-react';
 import AppButton from '@/components/AppButton';
-import AppCalloutBanner from '@/components/AppCalloutBanner';
 import AppFarmerCard from '@/components/AppFarmerCard';
 import AppPageHeader from '@/components/AppPageHeader';
-import AppPill from '@/components/AppPill';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import AppStatCard from '@/components/AppStatCard';
-import { farmers } from '@/lib/data/mock.data';
+import AppList from '@/components/AppList';
+import { siteConfig } from '@/lib/config/site.config';
+import { adminStats, farmers } from '@/lib/data/mock.data';
 import { formatNairaCompact } from '@/lib/utils';
+import ActiveUsersCard from './components/ActiveUsersCard';
+import OrderPipeline from './components/OrderPipeline';
+import QualityFlagsPanel, { OpenFlagsCount } from './components/QualityFlagsPanel';
 
-const pipeline = [
-  { label: 'Pending Harvest', value: 14, className: 'text-gold' },
-  { label: 'In Transit', value: 8, className: 'text-primary' },
-  { label: 'Delivered Today', value: 23, className: 'text-secondary' },
-  { label: 'Issues', value: 2, className: 'text-error' },
-];
+export const metadata: Metadata = { title: 'Admin dashboard' };
 
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
-      <AppPageHeader overline="Farmsity Ops · Internal" title="Admin Dashboard" />
+      <AppPageHeader overline={`${siteConfig.name} Ops · Internal`} title="Admin Dashboard" />
+
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <AppStatCard tone="highlight" icon={Users} label="Active Users" value="3,812" />
-        <AppStatCard icon={Package} label="Orders Today" value="47" />
-        <AppStatCard icon={Flag} label="Quality Flags" value="2" />
+        <ActiveUsersCard />
+        <AppStatCard icon={Package} label="Orders Today" value={adminStats.ordersToday} />
+        <AppStatCard icon={Flag} label="Quality Flags" value={<OpenFlagsCount />} />
         <AppStatCard
           icon={TrendingUp}
           label="GMV This Month"
-          value={formatNairaCompact(2_460_000_000)}
+          value={formatNairaCompact(adminStats.gmvMonthKobo)}
         />
       </div>
-      <AppCalloutBanner
-        tone="alert"
-        icon={TriangleAlert}
-        title="Active quality flags"
-        description="Biodun Fashola — Unripe plantain batch · Chinyere Nwosu — Pepper weight discrepancy"
-        eyebrow={
-          <AppPill tone="error" caps>
-            2 pending
-          </AppPill>
-        }
-        action={
-          <AppButton variant="outline" href="/admin/quality-flags">
-            Review flags
-          </AppButton>
-        }
-      />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-4">
+
+      <QualityFlagsPanel />
+
+      <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
+        <section className="min-w-0 space-y-4">
           <AppSectionHeader
             title="Farmers"
+            className="items-center"
             action={
-              <AppButton variant="outline" size="sm" href="/admin/farmers">
-                Onboard new
+              <AppButton
+                variant="outline"
+                size="sm"
+                href="/admin/farmers?new=1"
+                endIcon={<ArrowRight />}
+              >
+                Onboard New
               </AppButton>
             }
           />
-          <div className="space-y-3">
+          <AppList>
             {farmers.slice(0, 4).map((f) => (
-              <AppFarmerCard key={f.id} farmer={f} compact />
+              <li key={f.id}>
+                <AppFarmerCard farmer={f} variant="row" />
+              </li>
             ))}
-          </div>
+          </AppList>
         </section>
-        <section className="space-y-4">
-          <AppSectionHeader title="Order pipeline" />
-          <div className="grid grid-cols-2 gap-3">
-            {pipeline.map((p) => (
-              <div
-                key={p.label}
-                className="rounded-card border bg-surface p-5 text-center shadow-xs"
-              >
-                <p className={`num h2-b ${p.className}`}>{p.value}</p>
-                <p className="b2-m text-ts">{p.label}</p>
-              </div>
-            ))}
-          </div>
-          {/* Phase 4: weekly order volume chart (Recharts) */}
+
+        <section className="min-w-0 space-y-4">
+          <AppSectionHeader
+            title="Order Pipeline"
+            className="items-center"
+            action={
+              <AppButton variant="outline" size="sm" href="/admin/orders" endIcon={<ArrowRight />}>
+                View all
+              </AppButton>
+            }
+          />
+          <OrderPipeline />
         </section>
       </div>
     </div>

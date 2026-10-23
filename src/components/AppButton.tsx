@@ -8,6 +8,8 @@ type ButtonVariant =
 type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg';
 
 export interface AppButtonProps extends Omit<React.ComponentProps<'button'>, 'children'> {
+  /** With `href`: "_blank" opens a new tab (WhatsApp, external sites) */
+  target?: '_blank';
   children?: React.ReactNode;
   /** primary = solid green · secondary = light green · outline · gold = accent CTA · inverse = on dark/green bg */
   variant?: ButtonVariant;
@@ -63,7 +65,13 @@ export default function AppButton({
   if (href && !disabled) {
     return (
       <Button asChild {...shared}>
-        <Link href={href} aria-label={props['aria-label']}>
+        <Link
+          href={href}
+          aria-label={props['aria-label']}
+          target={props.target}
+          // New tabs never get a handle back to this page
+          rel={props.target === '_blank' ? 'noopener noreferrer' : undefined}
+        >
           {content}
         </Link>
       </Button>

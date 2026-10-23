@@ -13,6 +13,7 @@ import AppModal from '@/components/AppModal';
 import AppPill from '@/components/AppPill';
 import AppSelect from '@/components/AppSelect';
 import { useToast } from '@/components/ToastProvider';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { NIGERIAN_BANKS } from '@/lib/constants';
 import { useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
 import { initials } from '@/lib/utils';
@@ -43,7 +44,7 @@ export default function PayoutAccountCard({ userId }: { userId: string }) {
   };
   const submit = form.handleSubmit(async (v) => {
     // TODO(Phase 4): PUT /farmer/payout-account (OTP-confirmed; resolve the account name via Paystack)
-    await new Promise((r) => setTimeout(r, 500));
+    await mockLatency(500);
     saveEdit(userId, {
       payout: {
         bank: v.bank,
@@ -62,12 +63,8 @@ export default function PayoutAccountCard({ userId }: { userId: string }) {
   return (
     <AppCard
       as="section"
-      aria-labelledby="payout-heading"
-      title={
-        <span id="payout-heading" className="flex items-center gap-2">
-          <Landmark className="size-5 text-primary" aria-hidden /> Payout account
-        </span>
-      }
+      icon={Landmark}
+      title="Payout account"
       action={
         <AppButton variant="outline" size="sm" onClick={() => setOpen(true)}>
           Change
@@ -103,14 +100,14 @@ export default function PayoutAccountCard({ userId }: { userId: string }) {
         description="New payouts go here. We confirm the account name with your bank first."
         className="max-h-[90dvh] overflow-y-auto"
         footer={
-          <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <>
             <AppButton variant="outline" onClick={close}>
               Cancel
             </AppButton>
             <AppButton onClick={submit} loading={isSubmitting}>
               Save account
             </AppButton>
-          </div>
+          </>
         }
       >
         <form onSubmit={submit} noValidate className="space-y-4">

@@ -5,6 +5,7 @@ import { Bell, CircleCheck, PackageCheck } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppPill from '@/components/AppPill';
 import { useToast } from '@/components/ToastProvider';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { type FarmerIncomingOrder, productById } from '@/lib/data/mock.data';
 import { stageOf, useFarmerOrders, useFarmerOrderStatus } from '@/lib/farmer/useFarmerOrders';
 import { formatNaira, formatQuantity } from '@/lib/utils';
@@ -32,7 +33,7 @@ export function useOrderActions(onDecline?: (order: FarmerIncomingOrder) => void
   const run = async (id: string, fn: () => void) => {
     setBusy(id);
     // TODO(Phase 4): POST /farmer/orders/:id/{accept|ready}
-    await new Promise((r) => setTimeout(r, 450));
+    await mockLatency();
     fn();
     setBusy(null);
   };

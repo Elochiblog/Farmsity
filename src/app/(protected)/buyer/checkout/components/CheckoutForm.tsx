@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -21,13 +22,15 @@ import AppOrderSummary from '@/components/AppOrderSummary';
 import AppRadioCards, { type AppRadioCardOption } from '@/components/AppRadioCards';
 import AppRadioChips from '@/components/AppRadioChips';
 import { useToast } from '@/components/ToastProvider';
-import { Skeleton } from '@/components/ui/skeleton';
+import AppSkeleton from '@/components/AppSkeleton';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { useBasket } from '@/lib/basket/useBasket';
 import { useBasketItems } from '@/lib/basket/useBasketItems';
 import { usePlacedOrders } from '@/lib/orders/usePlacedOrders';
 import { useSavedAddresses, useSavedAddressesHydrated } from '@/lib/profile/useSavedAddresses';
+import { useDeliverySettings } from '@/lib/settings/usePlatformSettings';
 import { siteConfig } from '@/lib/config/site.config';
-import { ADDRESS_HINT, DELIVERY_WINDOWS, LANDMARK_HINT } from '@/lib/constants';
+import { ADDRESS_HINT, LANDMARK_HINT } from '@/lib/constants';
 import {
   checkoutSchema,
   type CheckoutValues,
@@ -99,6 +102,11 @@ export default function CheckoutForm() {
   });
   const { errors, isSubmitting } = form.formState;
   const deliveryWindow = useWatch({ control: form.control, name: 'window' });
+  // Only the windows Ops has open (Settings); a closed choice moves to the first open window
+  const { windows } = useDeliverySettings();
+  useEffect(() => {
+    if (!windows.includes(deliveryWindow)) form.setValue('window', windows[0]);
+  }, [windows, deliveryWindow, form]);
   const payment = useWatch({ control: form.control, name: 'payment' });
   const typedAddress = useWatch({ control: form.control, name: 'address' });
   const savedHydrated = useSavedAddressesHydrated();
@@ -114,10 +122,14 @@ export default function CheckoutForm() {
   };
 
   const onSubmit = form.handleSubmit(async (values) => {
+    if (!windows.includes(values.window)) {
+      form.setError('window', { message: 'That window just closed. Choose another one.' });
+      return;
+    }
     try {
       // TODO(Phase 3): POST /orders → open Paystack Popup with { email, amount: totalKobo, reference: orderId,
       // channels: PAYSTACK_CHANNELS[values.payment] } → verify on the server (webhook) before confirming.
-      await new Promise((r) => setTimeout(r, 900));
+      await mockLatency(900);
       const orderId = newOrderId();
       const address = values.address;
       // TEMPORARY: keep the order in this browser so "Track Order" works until the orders API exists.
@@ -145,10 +157,10 @@ export default function CheckoutForm() {
     return (
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]" aria-busy>
         <div className="space-y-6">
-          <Skeleton className="h-72 rounded-card" />
-          <Skeleton className="h-44 rounded-card" />
+          <AppSkeleton className="h-72 rounded-card" />
+          <AppSkeleton className="h-44 rounded-card" />
         </div>
-        <Skeleton className="h-96 rounded-card" />
+        <AppSkeleton className="h-96 rounded-card" />
       </div>
     );
   }
@@ -218,7 +230,7 @@ export default function CheckoutForm() {
             render={({ field }) => (
               <AppRadioChips
                 ariaLabel="Delivery window"
-                options={DELIVERY_WINDOWS}
+                options={windows}
                 value={field.value}
                 onChange={field.onChange}
                 error={errors.window?.message}

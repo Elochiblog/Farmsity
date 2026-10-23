@@ -1,9 +1,9 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { OrderDetail } from '@/types/order.types';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 /** Snapshot of an order placed at checkout (no images — products are re-resolved by ID). */
 export type PlacedOrder = Omit<OrderDetail, 'thumbnail'>;
@@ -32,9 +32,5 @@ export const usePlacedOrders = create<PlacedOrdersState>()(
 
 /** False until the persisted orders have loaded from localStorage (server render is always empty). */
 export function usePlacedOrdersHydrated() {
-  return useSyncExternalStore(
-    (cb) => usePlacedOrders.persist.onFinishHydration(cb),
-    () => usePlacedOrders.persist.hasHydrated(),
-    () => false,
-  );
+  return useStoreHydrated(usePlacedOrders);
 }

@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 
 export interface AppModalProps {
   open: boolean;
@@ -32,7 +33,8 @@ export default function AppModal({
 }: AppModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={className}>
+      {/* Tall content scrolls inside the dialog instead of running off short phone screens */}
+      <DialogContent className={cn('max-h-[calc(100dvh-2rem)] overflow-y-auto', className)}>
         <DialogHeader>
           <DialogTitle className="h6-b">{title}</DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}

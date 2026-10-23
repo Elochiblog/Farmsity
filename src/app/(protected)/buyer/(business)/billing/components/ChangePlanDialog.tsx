@@ -40,7 +40,7 @@ export default function ChangePlanDialog({
       description="Changes apply from your next billing cycle. First 3 orders are free on any plan."
       className="max-h-[90dvh] overflow-y-auto sm:max-w-xl"
       footer={
-        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <>
           <AppButton variant="outline" onClick={close}>
             Cancel
           </AppButton>
@@ -57,7 +57,7 @@ export default function ChangePlanDialog({
               ? 'Current plan'
               : `Switch to ${plan.name}${plan.priceKobo ? ` · ${formatNaira(plan.priceKobo)}/mo` : ''}`}
           </AppButton>
-        </div>
+        </>
       }
     >
       <AppPlanPicker value={selected} onChange={setPicked} current={current} />

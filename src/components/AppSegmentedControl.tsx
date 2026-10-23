@@ -34,7 +34,8 @@ export default function AppSegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        'rounded-btn-radius bg-muted p-1',
+        // Labels never wrap; if they can't fit, the control scrolls sideways instead
+        'max-w-full overflow-x-auto rounded-btn-radius bg-muted p-1',
         fullWidth ? 'flex w-full' : 'inline-flex',
         disabled && 'opacity-60',
         className,
@@ -51,7 +52,7 @@ export default function AppSegmentedControl<T extends string>({
           className={cn(
             'inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30',
             // One look everywhere (matches sign-up); fullWidth only stretches it
-            'b2-b min-h-10 justify-center px-4 py-2 [&_svg]:size-4',
+            'b2-b min-h-10 shrink-0 justify-center px-4 py-2 whitespace-nowrap [&_svg]:size-4',
             fullWidth && 'flex-1 px-2',
             value === o.value
               ? 'bg-primary text-white shadow-xs'

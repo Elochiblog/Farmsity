@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { ArrowRight, Loader2, Search, ShoppingBasket, Sparkles, X } from 'lucide-react';
 import AppButton from '@/components/AppButton';
+import AppInput from '@/components/AppInput';
 import AppPrice from '@/components/AppPrice';
 import { useToast } from '@/components/ToastProvider';
-import { Input } from '@/components/ui/input';
 import { useBasket } from '@/lib/basket/useBasket';
 import { farmerById, products } from '@/lib/data/mock.data';
 import { generatePlan, plannerSuggestions, type Plan } from '@/lib/planner/mockPlanner';
@@ -73,27 +73,28 @@ export default function MealPlanner() {
           What are you cooking?
         </label>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Input
-              ref={inputRef}
-              id="planner-prompt"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              placeholder="e.g. Egusi and Jollof for 4…"
-              autoComplete="off"
-              className="h-12 pr-10"
-            />
-            {prompt && (
-              <button
-                type="button"
-                onClick={reset}
-                aria-label="Clear"
-                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-ts hover:bg-muted hover:text-text"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
+          <AppInput
+            ref={inputRef}
+            id="planner-prompt"
+            value={prompt}
+            onChange={(e) => setPrompt(e.target.value)}
+            placeholder="e.g. Egusi and Jollof for 4…"
+            autoComplete="off"
+            className="h-12"
+            containerClassName="flex-1"
+            endAdornment={
+              prompt ? (
+                <button
+                  type="button"
+                  onClick={reset}
+                  aria-label="Clear"
+                  className="mr-2 rounded-full p-1 text-ts hover:bg-muted hover:text-text"
+                >
+                  <X className="size-4" />
+                </button>
+              ) : undefined
+            }
+          />
           <AppButton
             type="submit"
             size="lg"

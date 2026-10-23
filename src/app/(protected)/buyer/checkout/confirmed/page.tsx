@@ -7,6 +7,7 @@ import AppSuccessState from '@/components/AppSuccessState';
 import AppTimeline from '@/components/AppTimeline';
 import { siteConfig } from '@/lib/config/site.config';
 import { DELIVERY_WINDOWS } from '@/lib/constants';
+import { firstParam } from '@/lib/utils';
 
 export const metadata: Metadata = { title: 'Order confirmed' };
 
@@ -27,13 +28,12 @@ export default async function OrderConfirmedPage({
   searchParams,
 }: PageProps<'/buyer/checkout/confirmed'>) {
   const sp = await searchParams;
-  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-  const order = one(sp.order);
+  const order = firstParam(sp.order);
   if (!order) redirect('/buyer/orders');
-  const deliveryWindow = one(sp.window) ?? DELIVERY_WINDOWS[1];
-  const address = one(sp.address);
+  const deliveryWindow = firstParam(sp.window) || DELIVERY_WINDOWS[1];
+  const address = firstParam(sp.address);
   // Business bulk orders pass their lead time ("Tomorrow" / "In 2 days")
-  const day = one(sp.day) === 'In 2 days' ? 'In 2 days' : 'Tomorrow';
+  const day = firstParam(sp.day) === 'In 2 days' ? 'In 2 days' : 'Tomorrow';
   const { harvest, pickup } = scheduleFor(deliveryWindow);
 
   return (

@@ -113,11 +113,8 @@ export default function BillingView({
 
       <AppCard
         as="section"
-        title={
-          <span className="flex items-center gap-2">
-            <CreditCard className="size-5 text-primary" aria-hidden /> Payment Method
-          </span>
-        }
+        icon={CreditCard}
+        title="Payment Method"
         action={
           <AppButton variant="outline" size="sm" onClick={() => setChangingPayment(true)}>
             Change
@@ -140,9 +137,9 @@ export default function BillingView({
       </AppCard>
 
       {plan.netThirty ? (
-        <section className="space-y-4">
+        <section id="invoices" className="scroll-mt-24 space-y-4">
           <AppSectionHeader eyebrow="Invoice history" />
-          <InvoiceTable invoices={businessInvoices} />
+          <InvoiceTable invoices={businessInvoices} anchor="invoices" />
         </section>
       ) : (
         <AppCalloutBanner
@@ -166,7 +163,7 @@ export default function BillingView({
         title="Change payment method"
         description="You'll authorise a new card or bank account on Paystack's secure page. Farmsity never sees your card details."
         footer={
-          <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <>
             <AppButton variant="outline" onClick={() => setChangingPayment(false)}>
               Cancel
             </AppButton>
@@ -180,7 +177,7 @@ export default function BillingView({
             >
               Continue to Paystack
             </AppButton>
-          </div>
+          </>
         }
       />
     </div>

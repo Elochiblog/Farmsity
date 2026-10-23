@@ -58,12 +58,12 @@ export default function RequestProduceDialog({
       title="Request new produce"
       description="Our field team checks new produce within 24 hours, then it goes live for buyers."
       footer={
-        <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <>
           <AppButton variant="outline" onClick={close}>
             Cancel
           </AppButton>
           <AppButton onClick={submit}>Send for review</AppButton>
-        </div>
+        </>
       }
     >
       <form onSubmit={submit} noValidate className="space-y-4">

@@ -7,6 +7,7 @@ import AppPageHeader from '@/components/AppPageHeader';
 import AppPill from '@/components/AppPill';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import AppStatCard from '@/components/AppStatCard';
+import AppList from '@/components/AppList';
 import { useToast } from '@/components/ToastProvider';
 import { useInventory, useInventoryHydrated, withChanges } from '@/lib/farmer/useInventory';
 import { formatDate, formatNaira } from '@/lib/utils';
@@ -75,7 +76,7 @@ export default function InventoryManager({ products }: { products: Product[] }) 
       {hydrated && requests.length > 0 && (
         <section className="space-y-3">
           <AppSectionHeader eyebrow="Waiting for review" />
-          <ul className="divide-y overflow-hidden rounded-card border bg-surface shadow-xs">
+          <AppList>
             {requests.map((r) => (
               <li
                 key={r.id}
@@ -93,7 +94,7 @@ export default function InventoryManager({ products }: { products: Product[] }) 
                 </AppPill>
               </li>
             ))}
-          </ul>
+          </AppList>
         </section>
       )}
 

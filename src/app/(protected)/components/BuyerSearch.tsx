@@ -3,8 +3,8 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useId, useMemo, useState } from 'react';
-import { ArrowRight, Search, User, X } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { ArrowRight, User } from 'lucide-react';
+import AppSearchInput from '@/components/AppSearchInput';
 import { farmerById, farmers, products } from '@/lib/data/mock.data';
 import { cn, formatNaira } from '@/lib/utils';
 
@@ -105,14 +105,10 @@ export default function BuyerSearch({
           else if (q.trim()) go(browseHref(q));
         }}
       >
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ts"
-          aria-hidden
-        />
-        <Input
-          type="search"
+        <AppSearchInput
+          variant="pill"
           role="combobox"
-          aria-label="Search produce and farmers"
+          ariaLabel="Search produce and farmers"
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -121,8 +117,8 @@ export default function BuyerSearch({
           autoComplete="off"
           value={q}
           placeholder="Search produce and farmers…"
-          onChange={(e) => {
-            setQ(e.target.value);
+          onChange={(v) => {
+            setQ(v);
             setOpen(true);
             setActive(-1);
           }}
@@ -142,18 +138,7 @@ export default function BuyerSearch({
               setOpen(false);
             }
           }}
-          className="h-10 rounded-full border-transparent bg-muted pr-9 pl-10 focus-visible:border-primary focus-visible:bg-white [&::-webkit-search-cancel-button]:hidden"
         />
-        {q && (
-          <button
-            type="button"
-            aria-label="Clear search"
-            onClick={() => setQ('')}
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-ts hover:bg-white hover:text-text"
-          >
-            <X className="size-3.5" />
-          </button>
-        )}
       </form>
 
       {showList && (

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  ArrowLeft,
   ArrowRight,
   CalendarDays,
   CircleCheck,
@@ -16,6 +14,7 @@ import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppRating from '@/components/AppRating';
 import AppVerifiedPill from '@/components/AppVerifiedPill';
+import AppBackLink from '@/components/AppBackLink';
 import { siteConfig } from '@/lib/config/site.config';
 import { farmers, products } from '@/lib/data/mock.data';
 import FarmerProduceGrid from './components/FarmerProduceGrid';
@@ -55,12 +54,9 @@ export default async function FarmerProfilePage({ params }: PageProps<'/farmers/
       {/* Green band the header card overlaps */}
       <div className="bg-primary">
         <div className="container-site pt-6 pb-28 sm:pt-8 sm:pb-32">
-          <Link
-            href="/farmers"
-            className="b2-m inline-flex items-center gap-2 rounded-lg py-1 text-white/85 transition-colors hover:text-white focus-visible:ring-[3px] focus-visible:ring-white/40 focus-visible:outline-none"
-          >
-            <ArrowLeft className="size-4" aria-hidden /> All Farmers
-          </Link>
+          <AppBackLink href="/farmers" tone="inverse">
+            All Farmers
+          </AppBackLink>
         </div>
       </div>
 

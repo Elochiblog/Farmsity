@@ -1,10 +1,14 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import { DELIVERY_FEE_KOBO, FREE_DELIVERY_MIN_KOBO } from '@/lib/constants';
 import { farmerById, productById } from '@/lib/data/mock.data';
+import {
+  DEFAULT_DELIVERY,
+  type DeliverySettings,
+  useDeliverySettings,
+} from '@/lib/settings/usePlatformSettings';
 import type { Farmer, Product } from '@/types/catalogue.types';
 import { useBasket } from './useBasket';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export interface BasketItem {
   product: Product;
@@ -13,17 +17,20 @@ export interface BasketItem {
   lineTotalKobo: number;
 }
 
-/** Delivery fee + totals for a subtotal — the single source of the delivery rule. */
-export function basketTotals(subtotalKobo: number) {
-  const freeDelivery = subtotalKobo >= FREE_DELIVERY_MIN_KOBO;
-  const deliveryKobo = subtotalKobo === 0 || freeDelivery ? 0 : DELIVERY_FEE_KOBO;
+/** Delivery fee + totals for a subtotal — the single source of the delivery rule (Ops sets the prices). */
+export function basketTotals(
+  subtotalKobo: number,
+  { feeKobo, freeMinKobo }: Pick<DeliverySettings, 'feeKobo' | 'freeMinKobo'> = DEFAULT_DELIVERY,
+) {
+  const freeDelivery = subtotalKobo >= freeMinKobo;
+  const deliveryKobo = subtotalKobo === 0 || freeDelivery ? 0 : feeKobo;
   return {
     subtotalKobo,
     deliveryKobo,
     totalKobo: subtotalKobo + deliveryKobo,
     freeDelivery,
     /** How much more to spend for free delivery (0 when already free) */
-    toFreeDeliveryKobo: Math.max(0, FREE_DELIVERY_MIN_KOBO - subtotalKobo),
+    toFreeDeliveryKobo: Math.max(0, freeMinKobo - subtotalKobo),
   };
 }
 
@@ -34,11 +41,8 @@ export function basketTotals(subtotalKobo: number) {
  */
 export function useBasketItems() {
   const lines = useBasket((s) => s.lines);
-  const hydrated = useSyncExternalStore(
-    (cb) => useBasket.persist.onFinishHydration(cb),
-    () => useBasket.persist.hasHydrated(),
-    () => false,
-  );
+  const delivery = useDeliverySettings();
+  const hydrated = useStoreHydrated(useBasket);
 
   const items: BasketItem[] = lines.flatMap((l) => {
     const product = productById(l.productId);
@@ -55,5 +59,5 @@ export function useBasketItems() {
   const subtotal = items.reduce((sum, i) => sum + i.lineTotalKobo, 0);
   const unitCount = items.reduce((sum, i) => sum + i.quantity, 0);
 
-  return { hydrated, items, unitCount, ...basketTotals(subtotal) };
+  return { hydrated, items, unitCount, ...basketTotals(subtotal, delivery) };
 }

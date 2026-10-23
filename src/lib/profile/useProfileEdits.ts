@@ -1,9 +1,9 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { BusinessPlanId } from '@/types/auth.types';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 /** Everything optional: each screen saves only what it edits (Billing saves just `plan`). */
 export interface ProfileEdit {
@@ -53,11 +53,7 @@ export const useProfileEdits = create<ProfileEditsState>()(
 
 /** The user's saved edit — undefined until hydrated (keeps server and first client render identical). */
 export function useProfileEdit(userId: string) {
-  const hydrated = useSyncExternalStore(
-    (cb) => useProfileEdits.persist.onFinishHydration(cb),
-    () => useProfileEdits.persist.hasHydrated(),
-    () => false,
-  );
+  const hydrated = useStoreHydrated(useProfileEdits);
   const edit = useProfileEdits((s) => s.byUser[userId]);
   return hydrated ? edit : undefined;
 }

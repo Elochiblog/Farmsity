@@ -1,14 +1,38 @@
-import { MessageCircle, Phone, Star } from 'lucide-react';
+import { Clock, MessageCircle, Phone, Star } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppCard from '@/components/AppCard';
 import { initials } from '@/lib/utils';
 import type { Rider } from '@/types/order.types';
 
-/** "Your Rider" — avatar, rating, Call (tel:) and Chat (WhatsApp). */
-export default function RiderCard({ rider, className }: { rider: Rider; className?: string }) {
+/**
+ * The delivery rider — avatar, rating, Call (tel:) and Chat (WhatsApp). Before one is assigned it
+ * shows `pendingText` (buyer tracking, Ops order view).
+ */
+export default function AppRiderCard({
+  rider,
+  title = 'Your Rider',
+  pendingText = 'A rider is assigned on the morning of delivery.',
+  className,
+}: {
+  rider?: Rider;
+  title?: string;
+  pendingText?: string;
+  className?: string;
+}) {
+  if (!rider) {
+    return (
+      <AppCard as="section" title={title} className={className}>
+        <p className="b2-r flex items-start gap-2.5 text-ts">
+          <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          {pendingText}
+        </p>
+      </AppCard>
+    );
+  }
+
   const digits = rider.phone.replace(/\D/g, '');
   return (
-    <AppCard as="section" title="Your Rider" className={className}>
+    <AppCard as="section" title={title} className={className}>
       <div className="flex items-center gap-3">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-soil text-base font-bold text-white">
           {initials(rider.name)}
@@ -36,6 +60,7 @@ export default function RiderCard({ rider, className }: { rider: Rider; classNam
           variant="secondary"
           size="lg"
           href={`https://wa.me/${digits}`}
+          target="_blank"
           startIcon={<MessageCircle />}
           aria-label={`Chat with ${rider.name} on WhatsApp`}
         >

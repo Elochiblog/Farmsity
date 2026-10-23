@@ -8,7 +8,7 @@ import { z } from 'zod';
 import AppButton from '@/components/AppButton';
 import AppPasswordInput from '@/components/AppPasswordInput';
 import { useToast } from '@/components/ToastProvider';
-import { Skeleton } from '@/components/ui/skeleton';
+import AppSkeleton from '@/components/AppSkeleton';
 import { saveAccount, setAccountPassword, useDemoAccount } from '@/lib/auth/demoAccounts';
 import { hashPassword, PASSWORD_HINT, passwordSchema, verifyPassword } from '@/lib/auth/password';
 import { useProfileEdit } from '@/lib/profile/useProfileEdits';
@@ -87,7 +87,7 @@ export default function PasswordSection({
               Password
             </h3>
             {!ready ? (
-              <Skeleton className="mt-1 h-4 w-32" />
+              <AppSkeleton className="mt-1 h-4 w-32" />
             ) : (
               <p className="f1-r text-ts">
                 {hasPassword ? (

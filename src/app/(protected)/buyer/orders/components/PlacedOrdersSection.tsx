@@ -1,6 +1,6 @@
 'use client';
 
-import AppOrderList from '@/components/AppOrderList';
+import AppList from '@/components/AppList';
 import AppOrderRow from '@/components/AppOrderRow';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import { resolveOrder } from '@/lib/data/mock.data';
@@ -15,11 +15,11 @@ export default function PlacedOrdersSection() {
   return (
     <section className="space-y-4">
       <AppSectionHeader eyebrow="Just placed" />
-      <AppOrderList>
+      <AppList>
         {orders.map((o) => (
           <AppOrderRow key={o.id} order={resolveOrder(o)} href={`/buyer/orders/${o.id}`} />
         ))}
-      </AppOrderList>
+      </AppList>
     </section>
   );
 }

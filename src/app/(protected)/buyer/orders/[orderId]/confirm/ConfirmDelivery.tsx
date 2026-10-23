@@ -8,8 +8,9 @@ import AppModal from '@/components/AppModal';
 import AppRadioChips from '@/components/AppRadioChips';
 import AppStarRating from '@/components/AppStarRating';
 import AppSuccessState from '@/components/AppSuccessState';
+import AppTextarea from '@/components/AppTextarea';
 import { useToast } from '@/components/ToastProvider';
-import { Textarea } from '@/components/ui/textarea';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { cn } from '@/lib/utils';
 import { ISSUE_TYPES, type IssueType } from '@/types/order.types';
 
@@ -67,7 +68,7 @@ export default function ConfirmDelivery({
     }
     setSubmitting(true);
     // TODO(Phase 3): POST /orders/:id/confirm { ratings, issues } — issues open quality flags for admin.
-    await new Promise((r) => setTimeout(r, 800));
+    await mockLatency(800);
     setSubmitting(false);
     hideToast(); // drop any leftover "Rate N more items" error
     setDone(true);
@@ -192,7 +193,7 @@ export default function ConfirmDelivery({
         title="Report an issue"
         description={reporting ? `What was wrong with the ${reporting.name}?` : undefined}
         footer={
-          <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <>
             <AppButton variant="outline" onClick={() => setReporting(null)}>
               Cancel
             </AppButton>
@@ -206,7 +207,7 @@ export default function ConfirmDelivery({
             >
               Report issue
             </AppButton>
-          </div>
+          </>
         }
       >
         <div className="space-y-4">
@@ -216,19 +217,14 @@ export default function ConfirmDelivery({
             value={draft.type}
             onChange={(type) => setDraft((d) => ({ ...d, type }))}
           />
-          <div className="space-y-1.5">
-            <label htmlFor="issue-note" className="b2-b block text-text">
-              Details (optional)
-            </label>
-            <Textarea
-              id="issue-note"
-              value={draft.note}
-              onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-              placeholder="e.g. 2 of the 3 kg were soft and bruised"
-              maxLength={300}
-              rows={3}
-            />
-          </div>
+          <AppTextarea
+            label="Details (optional)"
+            value={draft.note}
+            onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
+            placeholder="e.g. 2 of the 3 kg were soft and bruised"
+            maxLength={300}
+            rows={3}
+          />
         </div>
       </AppModal>
     </div>

@@ -10,6 +10,9 @@ import romaTomatoes from '@/assets/images/produce/roma-tomatoes.webp';
 import ugu from '@/assets/images/produce/ugu.webp';
 import whiteOnions from '@/assets/images/produce/white-onions.webp';
 import yellowPlantain from '@/assets/images/produce/yellow-plantain.webp';
+import type { FlagOutcome } from '@/lib/admin/useQualityFlags';
+import { paginate } from '@/lib/utils/paginate';
+import type { AccountType, Role } from '@/types/auth.types';
 import type { Farmer, Product } from '@/types/catalogue.types';
 import type { OrderDetail, OrderLine, OrderSummary } from '@/types/order.types';
 
@@ -19,6 +22,7 @@ export const farmers: Farmer[] = [
     slug: 'mama-toyin-adeyemi',
     name: 'Mama Toyin Adeyemi',
     location: 'Abeokuta, Ogun State',
+    phone: '+2348010000001',
     yearsFarming: 14,
     rating: 4.9,
     ordersCount: 312,
@@ -32,6 +36,7 @@ export const farmers: Farmer[] = [
     slug: 'kamsi-obi',
     name: 'Kamsi Obi',
     location: 'Ijebu-Ode, Ogun State',
+    phone: '+2348031230002',
     yearsFarming: 11,
     rating: 4.8,
     ordersCount: 248,
@@ -45,6 +50,7 @@ export const farmers: Farmer[] = [
     slug: 'biodun-fashola',
     name: 'Biodun Fashola',
     location: 'Ibadan, Oyo State',
+    phone: '+2348031230003',
     yearsFarming: 9,
     rating: 4.7,
     ordersCount: 195,
@@ -58,6 +64,7 @@ export const farmers: Farmer[] = [
     slug: 'chinyere-nwosu',
     name: 'Chinyere Nwosu',
     location: 'Osogbo, Osun State',
+    phone: '+2348031230004',
     yearsFarming: 7,
     rating: 4.9,
     ordersCount: 287,
@@ -71,6 +78,7 @@ export const farmers: Farmer[] = [
     slug: 'aminu-bello',
     name: 'Aminu Bello',
     location: 'Ilorin, Kwara State',
+    phone: '+2348031230005',
     yearsFarming: 16,
     rating: 4.8,
     ordersCount: 231,
@@ -84,6 +92,7 @@ export const farmers: Farmer[] = [
     slug: 'ngozi-eze',
     name: 'Ngozi Eze',
     location: 'Ikorodu, Lagos State',
+    phone: '+2348031230006',
     yearsFarming: 6,
     rating: 4.9,
     ordersCount: 176,
@@ -97,6 +106,7 @@ export const farmers: Farmer[] = [
     slug: 'segun-akinola',
     name: 'Segun Akinola',
     location: 'Ogbomoso, Oyo State',
+    phone: '+2348031230007',
     yearsFarming: 12,
     rating: 4.7,
     ordersCount: 158,
@@ -110,6 +120,7 @@ export const farmers: Farmer[] = [
     slug: 'halima-yusuf',
     name: 'Halima Yusuf',
     location: 'Zaria, Kaduna State',
+    phone: '+2348031230008',
     yearsFarming: 10,
     rating: 4.8,
     ordersCount: 142,
@@ -123,6 +134,7 @@ export const farmers: Farmer[] = [
     slug: 'emeka-okafor',
     name: 'Emeka Okafor',
     location: 'Abakaliki, Ebonyi State',
+    phone: '+2348031230009',
     yearsFarming: 8,
     rating: 4.6,
     ordersCount: 119,
@@ -136,6 +148,7 @@ export const farmers: Farmer[] = [
     slug: 'folake-adebayo',
     name: 'Folake Adebayo',
     location: 'Epe, Lagos State',
+    phone: '+2348031230010',
     yearsFarming: 5,
     rating: 4.8,
     ordersCount: 97,
@@ -606,6 +619,244 @@ export const farmerMonthSummary = {
   partnerSince: '2024-01-15',
 };
 
+/* ── Admin / Farmsity Ops ───────────────────────────────────────── */
+
+export const adminStats = {
+  ordersToday: 47,
+  gmvMonthKobo: 2_460_000_000,
+};
+
+export type FlagSeverity = 'high' | 'medium' | 'low';
+
+export interface QualityFlag {
+  id: string;
+  farmerId: string;
+  orderId: string;
+  buyer: string;
+  /** "Plantain" */
+  product: string;
+  /** "Unripe batch" */
+  issue: string;
+  /** What the buyer said when they reported it */
+  note: string;
+  reported: string;
+  severity: FlagSeverity;
+  /** Order value in kobo, for refund decisions */
+  orderKobo: number;
+  /** Already closed before this session (the API will return the outcome) */
+  outcome?: FlagOutcome;
+}
+
+/** "Plantain — Unripe batch" */
+export const flagTitle = (f: Pick<QualityFlag, 'product' | 'issue'>) => `${f.product} — ${f.issue}`;
+
+/** Flags raised by buyers at delivery confirmation (open and recently resolved). */
+export const qualityFlags: QualityFlag[] = [
+  {
+    id: 'QF-118',
+    farmerId: 'f_3',
+    orderId: 'FMS-00851',
+    buyer: 'Mama Caro Catering',
+    product: 'Plantain',
+    issue: 'Unripe batch',
+    note: '3 of the 5 hands were still green and hard — not usable for today’s menu.',
+    reported: 'Today 09:14',
+    severity: 'medium',
+    orderKobo: 1_250_000,
+  },
+  {
+    id: 'QF-117',
+    farmerId: 'f_4',
+    orderId: 'FMS-00846',
+    buyer: 'Adaeze Okonkwo',
+    product: 'Fresh Tatashe',
+    issue: 'Weight discrepancy',
+    note: 'Ordered 2 kg of tatashe, scale shows about 1.7 kg.',
+    reported: 'Yesterday',
+    severity: 'low',
+    orderKobo: 640_000,
+  },
+  {
+    id: 'QF-112',
+    farmerId: 'f_1',
+    orderId: 'FMS-00815',
+    buyer: 'Tunde Bakare',
+    product: 'Roma Tomatoes',
+    issue: 'Off smell',
+    note: 'Strong fermentation smell on arrival. The full batch was affected.',
+    reported: '8 Jul 2026',
+    severity: 'high',
+    orderKobo: 1_080_000,
+    outcome: { resolution: 'full_refund', refundKobo: 1_080_000 },
+  },
+];
+
+/** Everyone with an account: buyers (household + business), farmers and Ops. */
+export interface PlatformUser {
+  id: string;
+  /** The person (for business accounts, the contact) */
+  name: string;
+  businessName?: string;
+  role: Role;
+  accountType?: AccountType; // buyers only
+  phone?: string;
+  location?: string;
+  /** ISO date; missing for sign-ups made before dates were recorded */
+  joinedAt?: string;
+  /** Farmers: false until the field visit + quality check are done */
+  verified?: boolean;
+}
+
+const FARMER_JOINED: Record<string, string> = {
+  f_1: '2024-01-15',
+  f_2: '2024-02-03',
+  f_3: '2024-03-11',
+  f_4: '2024-03-28',
+  f_5: '2024-05-06',
+  f_6: '2024-06-19',
+  f_7: '2024-08-02',
+  f_8: '2024-10-14',
+  f_9: '2025-01-21',
+  f_10: '2025-04-09',
+};
+
+/**
+ * Seed accounts — the people the rest of the mock data refers to (orders, flags, sessions).
+ * TODO(Phase 4): GET /admin/users replaces this list (see lib/admin/useUsers).
+ */
+export const platformUsers: PlatformUser[] = [
+  ...farmers.map((f) => ({
+    id: f.id,
+    name: f.name,
+    role: 'farmer' as const,
+    phone: f.phone,
+    location: f.location,
+    joinedAt: FARMER_JOINED[f.id],
+    verified: f.verified,
+  })),
+  {
+    id: 'c_1',
+    name: 'Adaeze Okonkwo',
+    role: 'buyer',
+    accountType: 'household',
+    phone: '+2348012345678',
+    location: 'Lekki Phase 1',
+    joinedAt: '2024-01-15',
+  },
+  {
+    id: 'b_1',
+    name: 'Caroline Eze',
+    businessName: 'Mama Caro Catering',
+    role: 'buyer',
+    accountType: 'business',
+    phone: '+2348010000003',
+    location: 'Ikeja, Lagos',
+    joinedAt: '2024-03-02',
+  },
+  {
+    id: 'c_2',
+    name: 'Tunde Bakare',
+    role: 'buyer',
+    accountType: 'household',
+    phone: '+2348025550142',
+    location: 'Surulere',
+    joinedAt: '2024-06-08',
+  },
+  {
+    id: 'c_3',
+    name: 'Bola Kareem',
+    role: 'buyer',
+    accountType: 'household',
+    phone: '+2348095550187',
+    location: 'Yaba',
+    joinedAt: '2025-02-17',
+  },
+  {
+    id: 'a_1',
+    name: 'Farmsity Ops',
+    role: 'admin',
+    phone: '+2348010000002',
+    location: 'Lagos',
+    joinedAt: '2023-11-01',
+  },
+];
+
+/** Every buyer order, household and business, as Ops sees it (newest first). */
+export type AdminOrder = OrderSummary & { customer: string; accountType: AccountType };
+
+export const adminOrders: AdminOrder[] = [
+  ...buyerOrders.map((o) => ({
+    ...o,
+    customer: 'Adaeze Okonkwo',
+    accountType: 'household' as const,
+  })),
+  ...businessOrders.map((o) => ({
+    ...o,
+    customer: 'Mama Caro Catering',
+    accountType: 'business' as const,
+  })),
+].sort((a, b) => b.placedAt.localeCompare(a.placedAt));
+
+export const adminOrderById = (id: string) => adminOrders.find((o) => o.id === id);
+
+/** Onboarding: documents checked → field visit → Farmsity Verified. */
+export type ApplicantStage = 'doc_review' | 'field_visit' | 'approved';
+
+export interface FarmerApplicant {
+  id: string;
+  name: string;
+  location: string;
+  specialty: string;
+  phone: string; // E.164
+  yearsFarming: number;
+  acreage: string;
+  appliedAt: string; // ISO date
+  stage: ApplicantStage;
+}
+
+export const farmerApplicants: FarmerApplicant[] = [
+  {
+    id: 'APP-031',
+    name: 'Emeka Okafor',
+    location: 'Sango-Otta, Ogun',
+    specialty: 'Cassava & Yam',
+    phone: '+2348031112233',
+    yearsFarming: 12,
+    acreage: '4 hectares',
+    appliedAt: '2026-07-02',
+    stage: 'field_visit',
+  },
+  {
+    id: 'APP-030',
+    name: 'Ngozi Adamma',
+    location: 'Ede, Osun',
+    specialty: 'Leafy Greens',
+    phone: '+2348052223344',
+    yearsFarming: 6,
+    acreage: '1.5 hectares',
+    appliedAt: '2026-06-28',
+    stage: 'doc_review',
+  },
+  {
+    id: 'APP-027',
+    name: 'Fola Adeyemi',
+    location: 'Sagamu, Ogun',
+    specialty: 'Tomatoes',
+    phone: '+2348073334455',
+    yearsFarming: 9,
+    acreage: '2.5 hectares',
+    appliedAt: '2026-06-20',
+    stage: 'approved',
+  },
+];
+
+/** Today's orders by stage. "Issues" is the open quality flags count. */
+export const orderPipeline = {
+  pendingHarvest: 14,
+  inTransit: 8,
+  deliveredToday: 23,
+};
+
 /** Attach products (and a thumbnail) to an order's lines — used for mock and browser-placed orders. */
 export function resolveOrder(order: OrderDetail) {
   const items = order.lines.flatMap((l) => {
@@ -651,9 +902,5 @@ export function productDescription(product: Product) {
 
 /** Paged farmer list — same shape the API will return (`GET /farmers?page=&pageSize=`). */
 export function getFarmersPage(page: number, pageSize: number) {
-  const total = farmers.length;
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
-  const current = Math.min(Math.max(1, Math.floor(page) || 1), pageCount);
-  const start = (current - 1) * pageSize;
-  return { items: farmers.slice(start, start + pageSize), total, page: current, pageCount };
+  return paginate(farmers, page, pageSize);
 }

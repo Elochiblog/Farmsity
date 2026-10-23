@@ -2,8 +2,8 @@
 
 import { Bell } from 'lucide-react';
 import AppCard from '@/components/AppCard';
+import AppSwitchRow from '@/components/AppSwitchRow';
 import { useToast } from '@/components/ToastProvider';
-import { Switch } from '@/components/ui/switch';
 import { useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
 
 interface Pref {
@@ -88,53 +88,72 @@ const HOUSEHOLD: Pref[] = [
   },
 ];
 
+const ADMIN: Pref[] = [
+  {
+    id: 'flags',
+    label: 'New quality flags',
+    hint: 'The moment a buyer reports an issue · always on',
+    default: true,
+    locked: true,
+  },
+  {
+    id: 'applications',
+    label: 'New farmer applications',
+    hint: 'When a farmer signs up or is added to the pipeline',
+    default: true,
+  },
+  {
+    id: 'large-orders',
+    label: 'Large orders',
+    hint: 'Business orders over ₦100,000',
+    default: true,
+  },
+  {
+    id: 'daily-summary',
+    label: 'Daily ops summary',
+    hint: 'Orders, deliveries and open flags at 7pm',
+    default: false,
+  },
+];
+
+const PREFS = {
+  farmer: FARMER,
+  admin: ADMIN,
+  business: [...COMMON, ...BUSINESS],
+  household: [...COMMON, ...HOUSEHOLD],
+};
+
 /** On-page notification toggles; each change saves straight away (WhatsApp & SMS). */
 export default function NotificationSettings({
   userId,
   kind,
 }: {
   userId: string;
-  kind: 'household' | 'business' | 'farmer';
+  kind: keyof typeof PREFS;
 }) {
   const saved = useProfileEdit(userId)?.notifications;
   const saveEdit = useProfileEdits((s) => s.saveEdit);
   const { showSuccess } = useToast();
-  const prefs =
-    kind === 'farmer' ? FARMER : [...COMMON, ...(kind === 'business' ? BUSINESS : HOUSEHOLD)];
+  const prefs = PREFS[kind];
 
   return (
-    <AppCard
-      as="section"
-      aria-labelledby="notifications-heading"
-      title={
-        <span id="notifications-heading" className="flex items-center gap-2">
-          <Bell className="size-5 text-primary" aria-hidden /> Notifications
-        </span>
-      }
-    >
+    <AppCard as="section" icon={Bell} title="Notifications">
       <ul className="-my-1 divide-y">
         {prefs.map((p) => {
           const on = p.locked || (saved?.[p.id] ?? p.default);
           return (
             <li key={p.id}>
-              <label
-                className={`flex items-center justify-between gap-4 py-3 ${p.locked ? '' : 'cursor-pointer'}`}
-              >
-                <span className="min-w-0">
-                  <span className="b2-b block text-text">{p.label}</span>
-                  <span className="f1-r block text-ts">{p.hint}</span>
-                </span>
-                <Switch
-                  checked={on}
-                  disabled={p.locked}
-                  aria-label={p.label}
-                  onCheckedChange={(v) => {
-                    // TODO(Phase 3): PATCH /me/notification-preferences
-                    saveEdit(userId, { notifications: { ...saved, [p.id]: v } });
-                    showSuccess(`${p.label} ${v ? 'on' : 'off'}`);
-                  }}
-                />
-              </label>
+              <AppSwitchRow
+                label={p.label}
+                hint={p.hint}
+                checked={on}
+                disabled={p.locked}
+                onCheckedChange={(v) => {
+                  // TODO(Phase 3): PATCH /me/notification-preferences
+                  saveEdit(userId, { notifications: { ...saved, [p.id]: v } });
+                  showSuccess(`${p.label} ${v ? 'on' : 'off'}`);
+                }}
+              />
             </li>
           );
         })}

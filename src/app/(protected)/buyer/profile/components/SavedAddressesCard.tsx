@@ -6,7 +6,7 @@ import AppButton from '@/components/AppButton';
 import AppCard from '@/components/AppCard';
 import AppPill from '@/components/AppPill';
 import { useToast } from '@/components/ToastProvider';
-import { Skeleton } from '@/components/ui/skeleton';
+import AppSkeleton from '@/components/AppSkeleton';
 import {
   useSavedAddresses,
   useSavedAddressesHydrated,
@@ -23,12 +23,8 @@ export default function SavedAddressesCard() {
   return (
     <AppCard
       as="section"
-      title={
-        <span className="flex items-center gap-2.5">
-          <MapPin className="size-5 text-primary" aria-hidden />
-          Saved Addresses
-        </span>
-      }
+      icon={MapPin}
+      title="Saved Addresses"
       action={
         <AppButton
           variant="outline"
@@ -42,8 +38,8 @@ export default function SavedAddressesCard() {
     >
       {!hydrated ? (
         <div className="space-y-3">
-          <Skeleton className="h-14 rounded-lg" />
-          <Skeleton className="h-14 rounded-lg" />
+          <AppSkeleton className="h-14 rounded-lg" />
+          <AppSkeleton className="h-14 rounded-lg" />
         </div>
       ) : addresses.length === 0 ? (
         <p className="b2-r rounded-btn-radius border border-dashed px-4 py-6 text-center text-ts">

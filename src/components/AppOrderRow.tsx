@@ -5,8 +5,17 @@ import AppStatusPill from '@/components/AppStatusPill';
 import { formatDate, formatNaira } from '@/lib/utils';
 import type { OrderSummary } from '@/types/order.types';
 
-/** One order in an order-history list. Use inside <AppOrderList>. */
-export default function AppOrderRow({ order, href }: { order: OrderSummary; href?: string }) {
+/** One order in an order-history list. Use inside <AppList>. */
+export default function AppOrderRow({
+  order,
+  href,
+  meta,
+}: {
+  order: OrderSummary;
+  href?: string;
+  /** Replaces the "4 items · 10 Jul 2026" line, e.g. with the customer (Ops view) */
+  meta?: React.ReactNode;
+}) {
   return (
     <li className="relative flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted sm:gap-4 sm:px-5">
       <span className="relative flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary-light text-primary">
@@ -27,7 +36,7 @@ export default function AppOrderRow({ order, href }: { order: OrderSummary; href
           )}
         </p>
         <p className="f1-r text-ts">
-          {order.itemsCount} items · {formatDate(order.placedAt)}
+          {meta ?? `${order.itemsCount} items · ${formatDate(order.placedAt)}`}
         </p>
       </div>
       <div className="flex flex-col items-end gap-1">

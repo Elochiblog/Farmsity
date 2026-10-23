@@ -1,8 +1,8 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export type FarmerOrderStatus = 'accepted' | 'ready' | 'declined';
 export const DECLINE_REASONS = [
@@ -38,11 +38,7 @@ export const useFarmerOrders = create<FarmerOrdersState>()(
 
 /** Status changes — empty until loaded (keeps server and first client render identical). */
 export function useFarmerOrderStatus() {
-  const hydrated = useSyncExternalStore(
-    (cb) => useFarmerOrders.persist.onFinishHydration(cb),
-    () => useFarmerOrders.persist.hasHydrated(),
-    () => false,
-  );
+  const hydrated = useStoreHydrated(useFarmerOrders);
   const status = useFarmerOrders((s) => s.status);
   return hydrated ? status : {};
 }

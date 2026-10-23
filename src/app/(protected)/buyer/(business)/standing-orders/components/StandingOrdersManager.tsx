@@ -7,7 +7,7 @@ import AppEmptyState from '@/components/AppEmptyState';
 import AppModal from '@/components/AppModal';
 import AppPageHeader from '@/components/AppPageHeader';
 import { useToast } from '@/components/ToastProvider';
-import { Skeleton } from '@/components/ui/skeleton';
+import AppSkeleton from '@/components/AppSkeleton';
 import { usePlan } from '@/lib/business/usePlan';
 import { useStandingOrders, useUserStandingOrders } from '@/lib/business/useStandingOrders';
 import { productById } from '@/lib/data/mock.data';
@@ -71,8 +71,8 @@ export default function StandingOrdersManager({
 
       {!orders ? (
         <div className="space-y-4" aria-busy aria-label="Loading">
-          <Skeleton className="h-36 w-full rounded-card" />
-          <Skeleton className="h-36 w-full rounded-card" />
+          <AppSkeleton className="h-36 w-full rounded-card" />
+          <AppSkeleton className="h-36 w-full rounded-card" />
         </div>
       ) : orders.length === 0 && editing !== 'new' ? (
         <AppEmptyState
@@ -124,7 +124,7 @@ export default function StandingOrdersManager({
             : undefined
         }
         footer={
-          <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <>
             <AppButton variant="outline" onClick={() => setDeleting(null)}>
               Keep it
             </AppButton>
@@ -139,7 +139,7 @@ export default function StandingOrdersManager({
             >
               Delete
             </AppButton>
-          </div>
+          </>
         }
       />
     </div>

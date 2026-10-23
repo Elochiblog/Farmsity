@@ -4,8 +4,9 @@ import { ArrowLeft, ArrowRight, ShoppingBasket, Truck } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppOrderSummary from '@/components/AppOrderSummary';
+import AppList from '@/components/AppList';
 import { useToast } from '@/components/ToastProvider';
-import { Skeleton } from '@/components/ui/skeleton';
+import AppSkeleton from '@/components/AppSkeleton';
 import { useBasket } from '@/lib/basket/useBasket';
 import { useBasketItems } from '@/lib/basket/useBasketItems';
 import { formatNaira } from '@/lib/utils';
@@ -35,8 +36,8 @@ export default function BasketView() {
       <div className="space-y-6" aria-busy>
         {header}
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
-          <Skeleton className="h-80 rounded-card" />
-          <Skeleton className="h-56 rounded-card" />
+          <AppSkeleton className="h-80 rounded-card" />
+          <AppSkeleton className="h-56 rounded-card" />
         </div>
       </div>
     );
@@ -83,7 +84,7 @@ export default function BasketView() {
             )}
           </p>
 
-          <ul className="divide-y overflow-hidden rounded-card border bg-surface shadow-xs">
+          <AppList>
             {basket.items.map((item) => (
               <BasketLineItem
                 key={item.product.id}
@@ -100,7 +101,7 @@ export default function BasketView() {
                 }}
               />
             ))}
-          </ul>
+          </AppList>
 
           <AppButton
             variant="outline"

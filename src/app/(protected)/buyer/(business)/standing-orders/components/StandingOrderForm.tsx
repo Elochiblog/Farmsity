@@ -8,7 +8,7 @@ import AppButton from '@/components/AppButton';
 import AppCheckboxChips from '@/components/AppCheckboxChips';
 import AppInput from '@/components/AppInput';
 import AppProduceQuantityList from '@/components/AppProduceQuantityList';
-import { Switch } from '@/components/ui/switch';
+import AppSwitchRow from '@/components/AppSwitchRow';
 import { toLines, useBulkOrder } from '@/lib/business/useBulkOrder';
 import { WEEKDAYS } from '@/lib/business/useStandingOrders';
 import { businessOrders, farmerById, getOrder, products } from '@/lib/data/mock.data';
@@ -146,15 +146,13 @@ export default function StandingOrderForm({
           control={form.control}
           name="active"
           render={({ field }) => (
-            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-btn-radius border px-4 py-3">
-              <span>
-                <span className="b2-b block text-text">Active</span>
-                <span className="f1-r block text-ts">
-                  Pause to skip deliveries until you turn it back on
-                </span>
-              </span>
-              <Switch checked={field.value} onCheckedChange={field.onChange} />
-            </label>
+            <AppSwitchRow
+              variant="boxed"
+              label="Active"
+              hint="Pause to skip deliveries until you turn it back on"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
           )}
         />
       )}

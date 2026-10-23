@@ -12,6 +12,7 @@ import AppMultiCombobox from '@/components/AppMultiCombobox';
 import AppProfileAvatar from '@/components/AppProfileAvatar';
 import AppSelect from '@/components/AppSelect';
 import { useToast } from '@/components/ToastProvider';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { FARM_PRODUCE_GROUPS, MAX_FARM_PRODUCE, YEARS_FARMING } from '@/lib/constants';
 import { fullName, useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
 import { formatPhone } from '@/lib/utils';
@@ -58,7 +59,7 @@ export default function FarmProfileCard({
 
   const onSubmit = form.handleSubmit(async (v) => {
     // TODO(Phase 4): PATCH /farmer/profile
-    await new Promise((r) => setTimeout(r, 400));
+    await mockLatency(400);
     const [firstName, ...rest] = v.fullName.trim().split(/\s+/);
     saveEdit(userId, {
       firstName,

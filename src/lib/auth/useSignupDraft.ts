@@ -1,6 +1,5 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { applyAccount, saveAccount, type DemoAccount } from '@/lib/auth/demoAccounts';
@@ -15,6 +14,7 @@ import type {
   FarmerFarmValues,
 } from '@/lib/validations/signup.schema';
 import type { AccountType, BusinessPlanId } from '@/types/auth.types';
+import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export type SignupPath = 'buyer' | 'farmer';
 
@@ -69,11 +69,7 @@ export const useSignupDraft = create<SignupDraftState>()(
 );
 
 export function useSignupDraftHydrated() {
-  return useSyncExternalStore(
-    (cb) => useSignupDraft.persist.onFinishHydration(cb),
-    () => useSignupDraft.persist.hasHydrated(),
-    () => false,
-  );
+  return useStoreHydrated(useSignupDraft);
 }
 
 /**
@@ -91,6 +87,7 @@ export async function completeSignup(path: SignupPath): Promise<{
   clear(path);
   if (!account || !phone) return {};
   account.profile.phone = phone;
+  account.createdAt = new Date().toISOString();
   if (password) account.password = await hashPassword(password);
   saveAccount(phone, account);
   applyAccount(account);

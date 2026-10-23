@@ -5,6 +5,7 @@ import AppProfileAvatar from '@/components/AppProfileAvatar';
 import AppProfileName from '@/components/AppProfileName';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import AppStatCard from '@/components/AppStatCard';
+import AppDetailList from '@/components/AppDetailList';
 import { getSession } from '@/lib/auth/session';
 import {
   farmerById,
@@ -134,19 +135,16 @@ export default async function FarmerDashboardPage() {
             <h2 id="month" className="b1-b text-text">
               {month.label}
             </h2>
-            <dl className="mt-4 space-y-3">
-              {[
+            <AppDetailList
+              numeric
+              className="mt-4"
+              items={[
                 ['Orders fulfilled', month.ordersFulfilled],
                 ['Total earnings', formatNaira(month.earningsKobo)],
                 ['Pending payout', formatNaira(pending.reduce((s, p) => s + p.amountKobo, 0))],
                 ['Avg rating this month', `${month.rating} ★`],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4">
-                  <dt className="b2-r text-ts">{label}</dt>
-                  <dd className="num b2-b text-text">{value}</dd>
-                </div>
-              ))}
-            </dl>
+              ]}
+            />
           </section>
         </aside>
       </div>
