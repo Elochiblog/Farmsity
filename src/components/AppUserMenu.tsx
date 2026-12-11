@@ -38,21 +38,25 @@ export default function AppUserMenu({ user: account, links, className }: AppUser
           type="button"
           aria-label={`Account menu for ${user.name}`}
           className={cn(
-            'group flex cursor-pointer items-center gap-2.5 rounded-full p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-primary/30 data-[state=open]:bg-muted md:pr-3',
+            'group flex cursor-pointer items-center gap-2.5 rounded-full p-1 transition-colors outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-primary/30 data-[state=open]:bg-muted',
+            'md:pr-3',
             className,
           )}
         >
           <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
             {initials(user.name)}
           </span>
-          <span className="hidden min-w-0 text-left md:block">
+          <span className={'hidden min-w-0 text-left md:block'}>
             <span className="b2-b block max-w-40 truncate text-text">{user.name}</span>
             {user.subtitle && (
               <span className="f1-r block max-w-40 truncate text-ts">{user.subtitle}</span>
             )}
           </span>
           <ChevronDown
-            className="hidden size-4 text-ts transition-transform group-data-[state=open]:rotate-180 md:block"
+            className={cn(
+              'hidden size-4 text-ts transition-transform group-data-[state=open]:rotate-180',
+              'md:block',
+            )}
             aria-hidden
           />
         </button>

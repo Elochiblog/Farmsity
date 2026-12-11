@@ -72,9 +72,11 @@ function search(q: string): Option[] {
 export default function BuyerSearch({
   autoFocus,
   onDone,
+  placeholder = 'Search produce and farmers…',
   className,
 }: {
   autoFocus?: boolean;
+  placeholder?: string;
   /** Called after navigating (closes the mobile search row) */
   onDone?: () => void;
   className?: string;
@@ -116,7 +118,7 @@ export default function BuyerSearch({
           autoFocus={autoFocus}
           autoComplete="off"
           value={q}
-          placeholder="Search produce and farmers…"
+          placeholder={placeholder}
           onChange={(v) => {
             setQ(v);
             setOpen(true);

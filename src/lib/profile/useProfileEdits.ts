@@ -20,7 +20,17 @@ export interface ProfileEdit {
   businessType?: string;
   plan?: BusinessPlanId;
   /** Farmers: farm details from sign-up / the farmer Profile page */
-  farm?: { farmName: string; farmSize: string; produce: string[]; yearsFarming: string };
+  farm?: {
+    farmName: string;
+    farmSize: string;
+    produce: string[];
+    /** Empty until the farm visit for farmers who signed up without it */
+    yearsFarming: string;
+    /** Sign-up: nearest market or landmark, for the field officer's visit */
+    landmark?: string;
+    /** Sign-up: language for calls and messages */
+    language?: string;
+  };
   /** Farmers: false until the field team's visit + quality check are done (new sign-ups) */
   verified?: boolean;
   /** Farmers: payout account, masked (the full number is never kept in the browser) */

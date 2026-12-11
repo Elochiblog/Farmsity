@@ -2,59 +2,57 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CircleCheck, Inbox, MessageCircle, Sprout } from 'lucide-react';
+import { ArrowRight, Inbox, MessageCircle, PackageCheck, Sprout } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
-import AppModal from '@/components/AppModal';
-import AppPageHeader from '@/components/AppPageHeader';
+import AppNote from '@/components/AppNote';
 import AppPagination from '@/components/AppPagination';
-import AppRadioChips from '@/components/AppRadioChips';
+import AppPill from '@/components/AppPill';
 import AppSegmentedControl from '@/components/AppSegmentedControl';
 import { useToast } from '@/components/ToastProvider';
+import { mockLatency } from '@/lib/api/mockLatency';
 import { PAGE_SIZES } from '@/lib/constants';
-import {
-  type FarmerIncomingOrder,
-  farmerIncomingOrders,
-  farmerOrderHistory,
-  productById,
-} from '@/lib/data/mock.data';
-import { DECLINE_REASONS, stageOf, useFarmerOrders } from '@/lib/farmer/useFarmerOrders';
+import { farmerOrderHistory, productById } from '@/lib/data/mock.data';
+import type { FarmerWeek } from '@/lib/delivery/schedule';
+import { buyerLabel } from '@/lib/farmer/money';
+import { useFarmerOrders, useFarmerRequests } from '@/lib/farmer/useFarmerOrders';
 import { usePagedList } from '@/lib/hooks/usePagedList';
 import { formatNaira } from '@/lib/utils';
-import IncomingOrderCard from '../../components/IncomingOrderCard';
-import { titleOf, useOrderActions } from '../../components/useOrderActions';
+import FarmerPageHeader from '../../components/FarmerPageHeader';
+import RequestRow from '../../components/RequestRow';
 import OrderHistoryList from './OrderHistoryList';
 
-export type OrdersTab = 'new' | 'harvest' | 'completed';
+export type OrdersTab = 'new' | 'accepted' | 'completed';
 
-/** My Orders: New (accept / decline) · To harvest (mark ready) · Completed (history). Tab is in the URL. */
-export default function FarmerOrdersView({ tab }: { tab: OrdersTab }) {
+/** Orders: New requests (Review) · Accepted (for the next drop-off) · Completed. Tab is in the URL. */
+export default function FarmerOrdersView({ tab, week }: { tab: OrdersTab; week: FarmerWeek }) {
   const router = useRouter();
-  const [declining, setDeclining] = useState<FarmerIncomingOrder | null>(null);
-  const { status, cardFor } = useOrderActions(setDeclining);
-
-  const fresh = farmerIncomingOrders.filter((o) => stageOf(o, status) === 'new');
-  const toHarvest = farmerIncomingOrders.filter((o) =>
-    ['accepted', 'ready'].includes(stageOf(o, status)),
-  );
+  const { fresh, accepted } = useFarmerRequests();
+  const markReady = useFarmerOrders((s) => s.markReady);
+  const { showSuccess } = useToast();
+  const [busy, setBusy] = useState<string | null>(null);
   const earned = farmerOrderHistory.reduce(
     (sum, o) =>
       sum + (productById(o.productId)?.priceKobo ?? 0) * o.quantity - (o.issue?.refundKobo ?? 0),
     0,
   );
-  const list = tab === 'new' ? fresh : toHarvest;
   const history = usePagedList(farmerOrderHistory, PAGE_SIZES.farmerHistory);
+  const list = tab === 'new' ? fresh : accepted;
+
+  const onPacked = async (id: string) => {
+    setBusy(id);
+    // TODO(Phase 4): POST /farmer/requests/:id/ready
+    await mockLatency();
+    markReady(id);
+    setBusy(null);
+    showSuccess('Marked packed', `Bring it to your cluster point by ${week.dropOff.time}.`);
+  };
 
   return (
     <div className="space-y-6">
-      <AppPageHeader
-        title="My Orders"
-        badge={
-          <p className="b2-r flex items-start gap-1.5 text-ts">
-            <MessageCircle className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            Accept new orders by 8pm the day before. We send the same alerts on WhatsApp.
-          </p>
-        }
+      <FarmerPageHeader
+        title="Orders"
+        subtitle={`Requests for ${week.delivery.long} · reply by ${week.replyBy.relative}`}
       />
 
       <AppSegmentedControl<OrdersTab>
@@ -68,7 +66,7 @@ export default function FarmerOrdersView({ tab }: { tab: OrdersTab }) {
         }
         options={[
           { value: 'new', label: `New (${fresh.length})` },
-          { value: 'harvest', label: `To harvest (${toHarvest.length})` },
+          { value: 'accepted', label: `Accepted (${accepted.length})` },
           { value: 'completed', label: 'Completed' },
         ]}
         className="sm:max-w-xl"
@@ -93,97 +91,69 @@ export default function FarmerOrdersView({ tab }: { tab: OrdersTab }) {
           {tab === 'new' ? (
             <AppEmptyState
               icon={Inbox}
-              title="No new orders right now"
-              description="We'll alert you on WhatsApp the moment a buyer orders your produce."
+              title="No new requests right now"
+              description="We'll text you and send a WhatsApp message the moment a kitchen orders your produce."
             />
           ) : (
             <AppEmptyState
               icon={Sprout}
-              title="Nothing to harvest"
-              description="Orders you accept appear here with their harvest time."
+              title="Nothing accepted yet"
+              description="Requests you accept appear here with their drop-off time."
             />
           )}
         </div>
       ) : (
-        <ul className="space-y-3" aria-label={tab === 'new' ? 'New orders' : 'Orders to harvest'}>
-          {list.map((o) => {
-            const { key, ...card } = cardFor(o);
-            return (
-              <li key={key}>
-                <IncomingOrderCard {...card} />
-              </li>
-            );
-          })}
+        <ul
+          aria-label={tab === 'new' ? 'New requests' : 'Accepted orders'}
+          className="divide-y overflow-hidden rounded-card border bg-surface"
+        >
+          {list.map((r) => (
+            <li key={r.id}>
+              <RequestRow
+                request={r}
+                weekday={week.delivery.weekday}
+                action={
+                  tab === 'new' ? undefined : (
+                    <div className="flex items-center gap-2">
+                      {r.stage === 'ready' ? (
+                        <AppPill tone="success" caps icon={<PackageCheck aria-hidden />}>
+                          Packed
+                        </AppPill>
+                      ) : (
+                        <AppButton
+                          variant="secondary"
+                          size="sm"
+                          loading={busy === r.id}
+                          startIcon={<PackageCheck />}
+                          onClick={() => onPacked(r.id)}
+                          aria-label={`Mark the order for ${buyerLabel(r)} packed`}
+                        >
+                          Mark packed
+                        </AppButton>
+                      )}
+                      <AppButton
+                        variant="ghost"
+                        size="icon-sm"
+                        href={`/farmer/orders/${r.id}`}
+                        aria-label={`View the order for ${buyerLabel(r)}`}
+                      >
+                        <ArrowRight />
+                      </AppButton>
+                    </div>
+                  )
+                }
+              />
+            </li>
+          ))}
         </ul>
       )}
 
-      <DeclineDialog order={declining} onClose={() => setDeclining(null)} />
+      {tab !== 'completed' && (
+        <AppNote icon={MessageCircle} tone="cream">
+          Drop off at your cluster point on {week.dropOff.weekday} by {week.dropOff.time}. We send
+          the same alerts by SMS and WhatsApp.
+        </AppNote>
+      )}
     </div>
-  );
-}
-
-function DeclineDialog({
-  order,
-  onClose,
-}: {
-  order: FarmerIncomingOrder | null;
-  onClose: () => void;
-}) {
-  const decline = useFarmerOrders((s) => s.decline);
-  const { showSuccess } = useToast();
-  const [reason, setReason] = useState<(typeof DECLINE_REASONS)[number]>();
-  const close = () => {
-    setReason(undefined);
-    onClose();
-  };
-
-  return (
-    <AppModal
-      open={!!order}
-      onOpenChange={(o) => !o && close()}
-      title="Decline this order?"
-      description={
-        order
-          ? `${titleOf(order)} for ${order.buyer}. We'll offer it to another verified farmer.`
-          : undefined
-      }
-      footer={
-        <>
-          <AppButton variant="outline" onClick={close}>
-            Keep order
-          </AppButton>
-          <AppButton
-            variant="danger"
-            disabled={!reason}
-            onClick={() => {
-              if (!order || !reason) return;
-              // TODO(Phase 4): POST /farmer/orders/:id/decline { reason }
-              decline(order.id);
-              showSuccess(
-                'Order declined',
-                "Thanks for letting us know early. We've passed it on.",
-              );
-              close();
-            }}
-          >
-            Decline order
-          </AppButton>
-        </>
-      }
-    >
-      <div className="space-y-2">
-        <p className="b2-b text-text">Why are you declining?</p>
-        <AppRadioChips
-          ariaLabel="Reason"
-          options={DECLINE_REASONS}
-          value={reason}
-          onChange={setReason}
-        />
-        <p className="f1-r flex items-start gap-1.5 pt-1 text-ts">
-          <CircleCheck className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
-          Declining sometimes is fine. It doesn&apos;t affect your rating.
-        </p>
-      </div>
-    </AppModal>
   );
 }

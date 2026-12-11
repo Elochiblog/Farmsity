@@ -10,7 +10,7 @@ const banner = cva(
       tone: {
         // tint is layered over white so the 10% primary-light stays clean on grey backgrounds
         tint: 'border-primary/20 bg-surface bg-linear-to-r from-primary-light to-primary-light', // "Order on the way"
-        dark: 'border-soil bg-soil text-white', // AI Planner promo
+        dark: 'border-soil bg-soil text-white', // dark promo banner
         alert: 'border-error/30 bg-error-light', // Active quality flags
         warm: 'border-cream-stroke bg-cream/60', // Standing order active
       },

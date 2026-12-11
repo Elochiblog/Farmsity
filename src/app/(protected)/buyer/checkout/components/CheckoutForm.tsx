@@ -1,24 +1,27 @@
 'use client';
 
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ArrowRight,
+  CalendarDays,
   Clock,
   CreditCard,
   Landmark,
-  Lock,
   MapPin,
+  ShieldCheck,
   ShoppingBasket,
-  Smartphone,
+  TriangleAlert,
 } from 'lucide-react';
 import AppButton from '@/components/AppButton';
-import AppCard from '@/components/AppCard';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppInput from '@/components/AppInput';
+import AppNote from '@/components/AppNote';
 import AppOrderSummary from '@/components/AppOrderSummary';
+import AppPill from '@/components/AppPill';
 import AppRadioCards, { type AppRadioCardOption } from '@/components/AppRadioCards';
 import AppRadioChips from '@/components/AppRadioChips';
 import { useToast } from '@/components/ToastProvider';
@@ -26,91 +29,100 @@ import AppSkeleton from '@/components/AppSkeleton';
 import { mockLatency } from '@/lib/api/mockLatency';
 import { useBasket } from '@/lib/basket/useBasket';
 import { useBasketItems } from '@/lib/basket/useBasketItems';
+import { useBusinessWeek } from '@/lib/business/useBusinessWeek';
+import { farmLabel, produceTitle } from '@/lib/catalogue/produce';
+import { buyerWeek } from '@/lib/delivery/schedule';
+import { HOME_MIN_BASKET_KOBO, zoneFor } from '@/lib/delivery/zones';
+import { BULK_KG, businessCharges, orderCharges, VAT_LABEL } from '@/lib/orders/pricing';
 import { usePlacedOrders } from '@/lib/orders/usePlacedOrders';
 import { useSavedAddresses, useSavedAddressesHydrated } from '@/lib/profile/useSavedAddresses';
 import { useDeliverySettings } from '@/lib/settings/usePlatformSettings';
-import { siteConfig } from '@/lib/config/site.config';
 import { ADDRESS_HINT, LANDMARK_HINT } from '@/lib/constants';
 import {
   checkoutSchema,
   type CheckoutValues,
   type PaymentMethod,
 } from '@/lib/validations/checkout.schema';
-import { formatNaira, newOrderId } from '@/lib/utils';
+import { cn, formatNaira, formatQuantity, newOrderId } from '@/lib/utils';
 
-const PAYMENT_OPTIONS: AppRadioCardOption<PaymentMethod>[] = [
+/** Kitchens pay with their saved card or by transfer (invoice terms come with the plan). */
+const BUSINESS_PAYMENT: AppRadioCardOption<PaymentMethod>[] = [
   {
     value: 'card',
-    label: 'Debit / Credit Card',
+    label: 'Saved card ending 4821',
     icon: CreditCard,
-    description: 'Visa, Mastercard or Verve',
+    description: 'Charged when you pay. Short lines are credited after delivery.',
   },
   {
     value: 'transfer',
-    label: 'Bank Transfer',
+    label: 'Bank transfer',
     icon: Landmark,
-    description: 'Pay into a one-time account number',
-  },
-  {
-    value: 'ussd',
-    label: 'USSD / Bank App',
-    icon: Smartphone,
-    description: 'Dial a code or approve in your bank app',
+    description: 'Paystack shows a one-time account number. Pay before the cut-off.',
   },
 ];
 
-/** What happens after "Place Order" for each method. */
-const PAYMENT_NOTES: Record<PaymentMethod, string> = {
-  card: "You'll enter your card details in Paystack's secure payment window.",
-  transfer:
-    'Paystack will show a one-time account number. Your order is confirmed as soon as the transfer lands.',
-  ussd: 'Paystack will show a USSD code to dial, or let you approve the payment in your bank app.',
-};
+const card = 'rounded-card border bg-white p-5 sm:p-6';
 
-/** Section heading with a green icon — matches the checkout cards in the design. */
-function SectionTitle({
-  icon: Icon,
-  children,
+/**
+ * Checkout (Figma: household + business). Delivery card (date, window, address and zone, with
+ * "Change"), the items, payment (kitchens), and the order summary with service fee and VAT.
+ * Delivery states: an address outside our zones blocks payment; a bulk order adds the second-van
+ * surcharge; past the cut-off the order moves to the next delivery day (shown in a note).
+ */
+export default function CheckoutForm({
+  business,
+  userId,
+  defaultAddress,
 }: {
-  icon?: typeof Clock;
-  children: React.ReactNode;
+  business: boolean;
+  userId: string;
+  /** Kitchens: their delivery address. Homes start from their primary saved address. */
+  defaultAddress?: string;
 }) {
-  return (
-    <h2 className="h6-b mb-5 flex items-center gap-2.5 text-text">
-      {Icon && <Icon className="size-5 shrink-0 text-primary" aria-hidden />}
-      {children}
-    </h2>
-  );
-}
-
-export default function CheckoutForm() {
   const router = useRouter();
   const basket = useBasketItems();
   const clear = useBasket((s) => s.clear);
   const addOrder = usePlacedOrders((s) => s.addOrder);
   const { showSuccess, showError } = useToast();
+  const businessPlan = useBusinessWeek(userId);
+  // Homes take the vans' days; worked out once the basket has loaded (client time, no SSR mismatch)
+  const week = useMemo(
+    () => (business ? businessPlan?.week : basket.hydrated ? buyerWeek() : undefined),
+    [business, businessPlan, basket.hydrated],
+  );
+
+  const { windows } = useDeliverySettings();
+  const savedHydrated = useSavedAddressesHydrated();
+  const savedAddresses = useSavedAddresses((s) => s.addresses);
+  const startAddress = defaultAddress ?? savedAddresses.find((a) => a.primary)?.address ?? '';
 
   const form = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      address: '',
+      address: defaultAddress ?? '',
       landmark: '',
       note: '',
-      window: '9am – 11am',
+      window: windows[0] ?? '7am – 9am',
       payment: 'card',
     },
   });
   const { errors, isSubmitting } = form.formState;
+  const [editing, setEditing] = useState(false);
+
+  // Homes: fill the primary saved address once it loads (unless they've typed one)
+  useEffect(() => {
+    if (!business && savedHydrated && !form.getValues('address') && startAddress) {
+      form.setValue('address', startAddress);
+    }
+  }, [business, savedHydrated, startAddress, form]);
+
   const deliveryWindow = useWatch({ control: form.control, name: 'window' });
   // Only the windows Ops has open (Settings); a closed choice moves to the first open window
-  const { windows } = useDeliverySettings();
   useEffect(() => {
     if (!windows.includes(deliveryWindow)) form.setValue('window', windows[0]);
   }, [windows, deliveryWindow, form]);
-  const payment = useWatch({ control: form.control, name: 'payment' });
   const typedAddress = useWatch({ control: form.control, name: 'address' });
-  const savedHydrated = useSavedAddressesHydrated();
-  const savedAddresses = useSavedAddresses((s) => s.addresses);
+  const zone = zoneFor(typedAddress);
   const selectedSaved = savedAddresses.find((a) => a.address === typedAddress.trim())?.id;
   const applySaved = (id: string) => {
     const a = savedAddresses.find((x) => x.id === id);
@@ -121,11 +133,21 @@ export default function CheckoutForm() {
     form.setValue('note', a.instructions ?? '', opts);
   };
 
+  const lines = basket.items.map((i) => ({ productId: i.product.id, quantity: i.quantity }));
+  const charges = business
+    ? businessCharges(basket.subtotalKobo, lines, zone)
+    : { bulk: false, ...orderCharges(basket.subtotalKobo, basket.deliveryKobo) };
+  const underMinimum = !business && basket.subtotalKobo < HOME_MIN_BASKET_KOBO;
+  const outOfZone = typedAddress.trim().length > 5 && !zone;
+  const blocked = outOfZone || underMinimum;
+  const showEditor = editing || !typedAddress.trim() || !!errors.address;
+
   const onSubmit = form.handleSubmit(async (values) => {
     if (!windows.includes(values.window)) {
       form.setError('window', { message: 'That window just closed. Choose another one.' });
       return;
     }
+    if (blocked || !week) return;
     try {
       // TODO(Phase 3): POST /orders → open Paystack Popup with { email, amount: totalKobo, reference: orderId,
       // channels: PAYSTACK_CHANNELS[values.payment] } → verify on the server (webhook) before confirming.
@@ -138,27 +160,32 @@ export default function CheckoutForm() {
         status: 'confirmed',
         placedAt: new Date().toISOString(),
         itemsCount: basket.items.length,
-        lines: basket.items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+        lines,
         address,
         deliveryWindow: values.window,
-        deliveryKobo: basket.deliveryKobo,
-        totalKobo: basket.totalKobo,
+        deliveryKobo: charges.deliveryKobo + charges.surchargeKobo,
+        totalKobo: charges.totalKobo,
       });
-      const params = new URLSearchParams({ order: orderId, window: values.window, address });
+      const params = new URLSearchParams({
+        order: orderId,
+        window: values.window,
+        address,
+        day: week.open.short,
+      });
       router.replace(`/buyer/checkout/confirmed?${params}`);
       clear();
-      showSuccess('Order placed', `${formatNaira(basket.totalKobo)} · ${values.window} tomorrow`);
+      showSuccess('Order placed', `${formatNaira(charges.totalKobo)} · ${week.open.long}`);
     } catch {
       showError("Couldn't place order", 'Nothing was charged. Please try again.');
     }
   });
 
-  if (!basket.hydrated) {
+  if (!basket.hydrated || !week) {
     return (
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]" aria-busy>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]" aria-busy>
         <div className="space-y-6">
-          <AppSkeleton className="h-72 rounded-card" />
           <AppSkeleton className="h-44 rounded-card" />
+          <AppSkeleton className="h-72 rounded-card" />
         </div>
         <AppSkeleton className="h-96 rounded-card" />
       </div>
@@ -170,10 +197,17 @@ export default function CheckoutForm() {
       <AppEmptyState
         icon={ShoppingBasket}
         title="Nothing to check out yet"
-        description="Your basket is empty. Add some fresh produce first."
+        description={
+          business
+            ? 'This week’s order is empty. Load your standing order or shop first.'
+            : 'Your basket is empty. Choose a starter basket or shop first.'
+        }
         action={
-          <AppButton href="/buyer/browse" endIcon={<ArrowRight />}>
-            Browse Produce
+          <AppButton
+            href={business ? '/buyer/basket' : '/buyer/starter-basket'}
+            endIcon={<ArrowRight />}
+          >
+            {business ? 'This week’s order' : 'Choose a starter basket'}
           </AppButton>
         }
       />
@@ -187,108 +221,216 @@ export default function CheckoutForm() {
       className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]"
     >
       <div className="min-w-0 space-y-6">
-        <AppCard as="section">
-          <SectionTitle icon={MapPin}>Delivery Address</SectionTitle>
-          {savedHydrated && savedAddresses.length > 0 && (
-            <div className="mb-5">
-              <p className="b2-b mb-2 text-text">Deliver to a saved address</p>
-              <AppRadioChips
-                ariaLabel="Saved addresses"
-                options={savedAddresses.map((a) => ({ value: a.id, label: a.label }))}
-                value={selectedSaved}
-                onChange={applySaved}
+        {/* Delivery */}
+        <section aria-labelledby="delivery-title" className={card}>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 id="delivery-title" className="h6-b text-text">
+              Delivery
+            </h2>
+            {!showEditor && (
+              <AppButton variant="link" size="sm" onClick={() => setEditing(true)}>
+                Change
+              </AppButton>
+            )}
+          </div>
+
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3">
+              <CalendarDays className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+              <span className="b2-r text-text sm:text-base">
+                <span className="font-bold">{week.open.long}</span>, {deliveryWindow}
+              </span>
+            </li>
+            {!showEditor && (
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                <span className="b2-r min-w-0 text-text sm:text-base">
+                  {typedAddress}
+                  {zone && <span className="text-ts"> · {zone.name}</span>}
+                </span>
+              </li>
+            )}
+          </ul>
+          {business && zone && !showEditor && (
+            <AppPill tone="neutral" className="mt-3">
+              Flat fee for your zone · {formatNaira(zone.feeKobo)}
+            </AppPill>
+          )}
+
+          {week.rolled && (
+            <AppNote tone="gold" icon={Clock} className="mt-4">
+              {week.rolled.from.weekday}&rsquo;s orders closed {week.rolled.closedAt}, so this order
+              goes on <span className="font-bold">{week.open.long}</span>.
+            </AppNote>
+          )}
+
+          {showEditor && (
+            <div className="mt-5 space-y-4 border-t pt-5">
+              {savedHydrated && !business && savedAddresses.length > 0 && (
+                <div>
+                  <p className="b2-b mb-2 text-text">Deliver to a saved address</p>
+                  <AppRadioChips
+                    ariaLabel="Saved addresses"
+                    options={savedAddresses.map((a) => ({ value: a.id, label: a.label }))}
+                    value={selectedSaved}
+                    onChange={applySaved}
+                  />
+                </div>
+              )}
+              <AppInput
+                label="Delivery address"
+                autoComplete="street-address"
+                hint={ADDRESS_HINT}
+                error={errors.address?.message}
+                {...form.register('address')}
               />
+              <AppInput
+                label="Landmark (optional)"
+                hint={LANDMARK_HINT}
+                {...form.register('landmark')}
+              />
+              <AppInput
+                label="Note for the rider (optional)"
+                hint={
+                  business
+                    ? 'For example, who receives the crates and which entrance to use.'
+                    : 'For example, leave at the gate or call on arrival.'
+                }
+                error={errors.note?.message}
+                {...form.register('note')}
+              />
+              <Controller
+                control={form.control}
+                name="window"
+                render={({ field }) => (
+                  <div>
+                    <p className="b2-b mb-2 text-text">Delivery window</p>
+                    <AppRadioChips
+                      ariaLabel="Delivery window"
+                      options={windows}
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={errors.window?.message}
+                    />
+                  </div>
+                )}
+              />
+              {editing && typedAddress.trim() && (
+                <AppButton variant="outline" size="sm" onClick={() => setEditing(false)}>
+                  Done
+                </AppButton>
+              )}
             </div>
           )}
-          <div className="space-y-4">
-            <AppInput
-              label="Full Address"
-              autoComplete="street-address"
-              hint={ADDRESS_HINT}
-              error={errors.address?.message}
-              {...form.register('address')}
-            />
-            <AppInput
-              label="Landmark (optional)"
-              hint={LANDMARK_HINT}
-              {...form.register('landmark')}
-            />
-            <AppInput
-              label="Delivery Note (optional)"
-              hint="For example, leave at the gate or call on arrival."
-              error={errors.note?.message}
-              {...form.register('note')}
-            />
+
+          {outOfZone && (
+            <AppNote tone="cream" icon={TriangleAlert} className="mt-4">
+              We don&rsquo;t deliver to this address yet. Vans run to Lekki to Victoria Island,
+              Ikeja, and Yaba and Surulere. Use an address in one of these areas to pay.
+            </AppNote>
+          )}
+        </section>
+
+        {/* Items */}
+        <section aria-labelledby="items-title" className={card}>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 id="items-title" className="h6-b text-text">
+              {business ? 'This week’s order' : 'Your basket'}{' '}
+              <span className="num b2-r text-ts">({basket.items.length})</span>
+            </h2>
+            <AppButton variant="link" size="sm" href="/buyer/basket">
+              Edit
+            </AppButton>
           </div>
-        </AppCard>
+          <ul className="divide-y">
+            {basket.items.map((i) => (
+              <li key={i.product.id} className="flex items-center gap-3 py-3 last:pb-0">
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-primary-light">
+                  {i.product.image && (
+                    <Image
+                      src={i.product.image}
+                      alt=""
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  )}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="b2-b block truncate text-text">{produceTitle(i.product)}</span>
+                  <span className="f1-r block truncate text-ts">{farmLabel(i.farmer)}</span>
+                </span>
+                <span className="text-right">
+                  <span className="num b2-b block text-text">{formatNaira(i.lineTotalKobo)}</span>
+                  <span className="num f1-r block text-ts">
+                    {formatQuantity(i.quantity, i.product.unit)}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {charges.bulk && (
+            <AppNote tone="cream" className="mt-4">
+              Over {BULK_KG} kg, so this order goes on a second van. A flat bulk surcharge of{' '}
+              {formatNaira(charges.surchargeKobo)} is added to delivery.
+            </AppNote>
+          )}
+        </section>
 
-        <AppCard as="section">
-          <SectionTitle icon={Clock}>Delivery Window · Tomorrow</SectionTitle>
-          <Controller
-            control={form.control}
-            name="window"
-            render={({ field }) => (
-              <AppRadioChips
-                ariaLabel="Delivery window"
-                options={windows}
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.window?.message}
-              />
-            )}
-          />
-          <p className="f1-r mt-3 text-ts">
-            Your farmer harvests the morning of delivery — earlier windows mean fresher produce.
-          </p>
-        </AppCard>
-
-        <AppCard as="section">
-          <SectionTitle icon={CreditCard}>Payment Method</SectionTitle>
-          <Controller
-            control={form.control}
-            name="payment"
-            render={({ field }) => (
-              <AppRadioCards
-                ariaLabel="Payment method"
-                options={PAYMENT_OPTIONS}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
-
-          <p className="b2-r mt-4 rounded-btn-radius bg-muted px-4 py-3 text-ts">
-            {PAYMENT_NOTES[payment]}
-          </p>
-          <p className="f1-r mt-4 flex items-center gap-1.5 text-ts">
-            <Lock className="size-3.5 shrink-0" aria-hidden />
-            Payments are processed securely by Paystack. {siteConfig.name} never sees or stores your
-            card details.
-          </p>
-        </AppCard>
+        {/* Payment (kitchens choose; homes pay in Paystack's window) */}
+        {business && (
+          <section aria-labelledby="payment-title" className={card}>
+            <h2 id="payment-title" className="h6-b mb-4 text-text">
+              Payment
+            </h2>
+            <Controller
+              control={form.control}
+              name="payment"
+              render={({ field }) => (
+                <AppRadioCards
+                  ariaLabel="Payment method"
+                  options={BUSINESS_PAYMENT}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </section>
+        )}
       </div>
 
       <AppOrderSummary
-        lines={basket.items.map((i) => ({
-          id: i.product.id,
-          name: i.product.localName ? `${i.product.name} (${i.product.localName})` : i.product.name,
-          quantity: i.quantity,
-          amountKobo: i.lineTotalKobo,
-          image: i.product.image,
-        }))}
-        subtotalKobo={basket.subtotalKobo}
-        deliveryKobo={basket.deliveryKobo}
-        totalKobo={basket.totalKobo}
+        subtotalLabel="Produce"
+        subtotalKobo={charges.subtotalKobo}
+        serviceKobo={charges.serviceKobo}
+        serviceHint={business && 'Covers farmer verification, quality checks and support.'}
+        deliveryLabel={`Delivery${zone ? ` · ${zone.name}` : ''}`}
+        deliveryKobo={charges.deliveryKobo}
+        surchargeKobo={charges.surchargeKobo}
+        vat={{
+          label: `VAT (${VAT_LABEL} on service fee and delivery)`,
+          amountKobo: charges.vatKobo,
+        }}
+        totalKobo={charges.totalKobo}
         note={
-          <p className="f1-r rounded-btn-radius bg-cream px-3.5 py-2.5 text-ts">
-            Delivery window: <span className="font-bold text-text">{deliveryWindow}</span> ·
-            Tomorrow
-          </p>
+          underMinimum && (
+            <p className="f1-r rounded-btn-radius bg-gold-light px-3.5 py-2.5 text-text">
+              The minimum basket is {formatNaira(HOME_MIN_BASKET_KOBO)}. Add{' '}
+              <span className="num font-bold">
+                {formatNaira(HOME_MIN_BASKET_KOBO - basket.subtotalKobo)}
+              </span>{' '}
+              more to pay.
+            </p>
+          )
         }
       >
-        <AppButton type="submit" size="lg" fullWidth loading={isSubmitting}>
-          Place Order · <span className="num">{formatNaira(basket.totalKobo)}</span>
+        <AppButton type="submit" size="lg" fullWidth loading={isSubmitting} disabled={blocked}>
+          Pay <span className="num">{formatNaira(charges.totalKobo)}</span>
         </AppButton>
+        <p className={cn('f1-r flex items-start gap-2 pt-1 text-ts')}>
+          <ShieldCheck className="mt-px size-4 shrink-0 text-primary" aria-hidden />
+          Secured by Paystack. Your money is held until the delivery is confirmed.
+        </p>
       </AppOrderSummary>
     </form>
   );

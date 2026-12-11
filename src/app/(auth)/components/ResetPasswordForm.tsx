@@ -11,7 +11,8 @@ import { setAccountPassword } from '@/lib/auth/demoAccounts';
 import { hashPassword, PASSWORD_HINT, passwordSchema } from '@/lib/auth/password';
 import { useFinishSignIn } from '@/lib/auth/useFinishSignIn';
 import { useSignupDraft } from '@/lib/auth/useSignupDraft';
-import { formatPhone } from '@/lib/utils';
+import { formatPhoneLocal } from '@/lib/utils';
+import StepActions from './StepActions';
 
 const resetSchema = z.object({ password: passwordSchema });
 type ResetValues = z.infer<typeof resetSchema>;
@@ -58,9 +59,13 @@ export default function ResetPasswordForm({ next }: { next: string }) {
   });
 
   return (
-    <form onSubmit={(e) => void onSubmit(e).catch(() => {})} noValidate className="space-y-5">
+    <form
+      onSubmit={(e) => void onSubmit(e).catch(() => {})}
+      noValidate
+      className="space-y-5 sm:space-y-6"
+    >
       <p className="b2-r rounded-xl bg-muted px-4 py-3 text-ts">
-        For <span className="num font-bold text-text">{formatPhone(phone)}</span>
+        For <span className="num font-bold text-text">{formatPhoneLocal(phone)}</span>
       </p>
       {errors.root && (
         <p
@@ -74,13 +79,12 @@ export default function ResetPasswordForm({ next }: { next: string }) {
       <AppPasswordInput
         label="New password"
         autoComplete="new-password"
+        inputSize="lg"
         hint={PASSWORD_HINT}
         error={errors.password?.message}
         {...form.register('password')}
       />
-      <AppButton type="submit" size="lg" fullWidth loading={isSubmitting || isSubmitSuccessful}>
-        Save and sign in
-      </AppButton>
+      <StepActions submitLabel="Save and sign in" loading={isSubmitting || isSubmitSuccessful} />
     </form>
   );
 }

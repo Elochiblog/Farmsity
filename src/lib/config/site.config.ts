@@ -8,8 +8,26 @@ export const siteConfig = {
   orderIdPrefix: 'FMS',
   verifiedLabel: 'Farmsity Verified',
   launchCity: 'Lagos',
+  /** Short brand line — hero footer and site footer */
+  slogan: 'From the farm. For the city.',
   support: {
     email: 'hello@farmsity.com',
     whatsapp: '+234 800 000 0000',
   },
+  /**
+   * Founding 100 launch offer (homepage + footer banner).
+   * TODO before launch: set the real fee-free period, e.g. "3 months".
+   */
+  founding: { period: '[period]' },
+  /** Footer social pills. TODO: add each profile URL — a null href renders as plain text. */
+  social: [
+    { label: 'Instagram', href: null },
+    { label: 'X', href: null },
+    { label: 'Facebook', href: null },
+    { label: 'TikTok', href: null },
+    { label: 'LinkedIn', href: null },
+  ] as { label: string; href: string | null }[],
 } as const;
+
+/** wa.me link for the support WhatsApp number */
+export const whatsappUrl = `https://wa.me/${siteConfig.support.whatsapp.replace(/\D/g, '')}`;

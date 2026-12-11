@@ -75,9 +75,9 @@ const FARMER: Pref[] = [
 ];
 const HOUSEHOLD: Pref[] = [
   {
-    id: 'planner',
-    label: 'Weekly planner reminder',
-    hint: 'A Sunday nudge to plan next week',
+    id: 'basket-reminder',
+    label: 'Weekly basket reminder',
+    hint: 'A nudge the day before the cut-off to check your basket',
     default: false,
   },
   {

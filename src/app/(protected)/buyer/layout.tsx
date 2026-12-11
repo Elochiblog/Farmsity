@@ -9,8 +9,9 @@ export default async function BuyerLayout({ children }: LayoutProps<'/buyer'>) {
   return (
     <DashboardShell
       portal="buyer"
+      topbar="desktop"
       showBusinessTools={business}
-      badge={business ? 'Business account' : undefined}
+      badge={business ? 'Business account' : 'Household account'}
       user={{
         id: user.id,
         nameFromProfile: !business,

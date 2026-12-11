@@ -1,16 +1,19 @@
 'use client';
 
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { ArrowRight, CircleCheck, Leaf, ShieldCheck, Truck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import AppButton from '@/components/AppButton';
+import AppPhotoSlot from '@/components/AppPhotoSlot';
 import { siteConfig } from '@/lib/config/site.config';
 import { cn } from '@/lib/utils';
-import { heroSlides, heroStats, trustPoints } from '../data/landing.data';
+import { heroSlides } from '../data/landing.data';
 
-const INTERVAL_MS = 3000;
-const TRUST_ICONS = [ShieldCheck, CircleCheck, Truck];
+const INTERVAL_MS = 7000;
+const COUNT = heroSlides.length;
+/** Horizontal finger travel (px) that counts as a swipe */
+const SWIPE_PX = 50;
 
+/** Rotating hero — one slide per audience (food businesses, households, farmers). */
 export default function HeroSection() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -18,194 +21,175 @@ export default function HeroSection() {
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (paused || reduceMotion) return;
-    const t = setInterval(() => setIndex((i) => (i + 1) % heroSlides.length), INTERVAL_MS);
+    const t = setInterval(() => setIndex((i) => (i + 1) % COUNT), INTERVAL_MS);
     return () => clearInterval(t);
-  }, [paused]);
+    // Restart the timer after a manual change so the new slide gets its full time
+  }, [paused, index]);
 
-  const slide = heroSlides[index];
+  const go = (step: number) => setIndex((i) => (i + step + COUNT) % COUNT);
+
+  // Swipe between slides on touch screens (the arrow buttons are hidden on phones)
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    // Ignore mostly-vertical moves so page scrolling never changes the slide
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(t.clientY - start.y)) return;
+    go(dx < 0 ? 1 : -1);
+  };
 
   return (
-    <section className="overflow-hidden bg-primary">
-      <div
-        className="container-site grid gap-10 py-10 sm:py-14 lg:grid-cols-2 lg:items-stretch lg:gap-12 lg:py-20"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
-      >
-        <div className="flex flex-col justify-center">
-          <div className="grid">
-            {heroSlides.map((s, i) => (
-              <p
-                key={s.audience}
-                aria-hidden={i !== index}
-                className={cn(
-                  'f1-b col-start-1 row-start-1 inline-flex w-fit items-center gap-1.5 self-start rounded-full bg-cream px-3 py-1 tracking-wide text-text uppercase',
-                  i === index ? 'animate-in duration-500 fade-in' : 'invisible',
-                )}
-              >
-                <Leaf className="size-3.5 shrink-0 text-primary" aria-hidden />
-                {s.tag}
-              </p>
-            ))}
-          </div>
+    <section
+      aria-roledescription="carousel"
+      aria-label="Farmsity for each audience"
+      className="overflow-hidden bg-primary-dark text-white"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      <div className="container-site py-8 sm:py-12 lg:py-14">
+        <div
+          role="tablist"
+          aria-label="Choose your audience"
+          className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:gap-3 sm:px-0"
+        >
+          {heroSlides.map((s, i) => (
+            <button
+              key={s.audience}
+              type="button"
+              role="tab"
+              id={`hero-tab-${i}`}
+              aria-selected={i === index}
+              aria-controls={`hero-panel-${i}`}
+              onClick={() => setIndex(i)}
+              className={cn(
+                'b2-m shrink-0 cursor-pointer rounded-full border px-4 py-2 whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-white/40 sm:px-5 sm:py-2.5 sm:text-base',
+                i === index
+                  ? 'border-white bg-white text-primary-dark'
+                  : 'border-secondary/50 text-white hover:border-secondary hover:bg-white/5',
+              )}
+            >
+              {s.audience}
+            </button>
+          ))}
+        </div>
 
-          <div
-            role="tablist"
-            aria-label="Choose your audience"
-            className="mt-4 flex flex-wrap gap-1.5 sm:gap-2"
-          >
-            {heroSlides.map((s, i) => (
-              <button
-                key={s.audience}
-                type="button"
-                role="tab"
-                id={`hero-tab-${i}`}
-                aria-selected={i === index}
-                aria-controls="hero-panel"
-                onClick={() => setIndex(i)}
-                className={cn(
-                  'f1-m shrink-0 rounded-full px-3 py-1.5 transition-colors sm:px-3.5 sm:text-sm',
-                  i === index
-                    ? 'bg-white/20 text-white'
-                    : 'bg-white/10 text-white/60 hover:bg-white/15 hover:text-white/80',
-                )}
-              >
-                {s.audience}
-              </button>
-            ))}
-          </div>
-
-          <div
-            id="hero-panel"
-            role="tabpanel"
-            aria-labelledby={`hero-tab-${index}`}
-            aria-live="polite"
-            className="mt-6 grid"
-          >
-            {heroSlides.map((s, i) => (
+        {/* All slides share one grid cell, so the hero keeps the height of the tallest slide */}
+        <div
+          className="mt-6 grid sm:mt-8 lg:mt-10"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          {heroSlides.map((s, i) => {
+            const active = i === index;
+            const Heading = active ? 'h1' : 'p';
+            return (
               <div
                 key={s.audience}
-                aria-hidden={i !== index}
+                id={`hero-panel-${i}`}
+                role="tabpanel"
+                aria-labelledby={`hero-tab-${i}`}
+                aria-hidden={!active}
+                inert={!active}
                 className={cn(
-                  'col-start-1 row-start-1 space-y-5',
-                  i === index
-                    ? 'animate-in duration-500 fade-in slide-in-from-bottom-3'
-                    : 'invisible',
+                  'col-start-1 row-start-1 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:gap-12',
+                  // opacity-0 too: buttons transition `visibility`, which would flash them on exit
+                  active ? 'animate-in duration-500 fade-in' : 'invisible opacity-0',
                 )}
               >
-                {i === index ? (
-                  <h1 className="h1-b max-w-xl tracking-tight text-white">{s.title}</h1>
-                ) : (
-                  <p className="h1-b max-w-xl tracking-tight text-white">{s.title}</p>
-                )}
-                <p className="b1-r max-w-md text-white/75 sm:text-[17px] sm:leading-7">{s.body}</p>
+                <div className={cn(active && 'animate-in duration-500 slide-in-from-bottom-3')}>
+                  <p className="b2-m tracking-wide text-secondary uppercase">{s.eyebrow}</p>
+                  <Heading className="h1-b mt-4 max-w-2xl tracking-tight text-balance sm:mt-5 lg:text-[3.5rem]">
+                    {s.title}
+                  </Heading>
+                  <p className="b1-r mt-5 max-w-xl text-white/85 sm:text-lg sm:leading-8">
+                    {s.body}
+                  </p>
+                  <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap">
+                    <AppButton
+                      variant="gold"
+                      size="lg"
+                      href={s.cta.href}
+                      endIcon={<ArrowRight />}
+                      className="sm:h-14 sm:px-7 sm:text-lg"
+                    >
+                      {s.cta.label}
+                    </AppButton>
+                    {s.secondaryCta && (
+                      <AppButton
+                        variant="outline"
+                        size="lg"
+                        href={s.secondaryCta.href}
+                        className="hidden border-white text-primary-dark hover:bg-cream sm:inline-flex sm:h-14 sm:px-7 sm:text-lg"
+                      >
+                        {s.secondaryCta.label}
+                      </AppButton>
+                    )}
+                  </div>
+                </div>
+
+                <AppPhotoSlot
+                  src={s.photo.src}
+                  label={s.photo.label}
+                  position={s.photo.position}
+                  preload={i === 0}
+                  eager
+                  quality={90}
+                  sizes="(min-width: 1280px) 600px, (min-width: 1024px) 46vw, 100vw"
+                  className="order-first aspect-[5/3] w-full rounded-sm sm:aspect-[16/9] lg:order-last lg:aspect-[7/5]"
+                />
               </div>
-            ))}
-          </div>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <AppButton
-              variant="gold"
-              size="lg"
-              href={slide.cta.href}
-              endIcon={<ArrowRight />}
-              className="h-14 px-7 text-[17px]"
-            >
-              {slide.cta.label}
-            </AppButton>
-            <AppButton
-              variant="inverse"
-              size="lg"
-              href="/how-it-works"
-              className="h-14 border-white/30 px-7 text-[17px]"
-            >
-              How It Works
-            </AppButton>
-          </div>
-
-          <div className="mt-8 flex items-center gap-1.5" aria-hidden>
-            {heroSlides.map((s, i) => (
-              <button
-                key={s.audience}
-                type="button"
-                tabIndex={-1}
-                onClick={() => setIndex(i)}
-                className={cn(
-                  'h-1.5 rounded-full transition-all duration-300',
-                  i === index ? 'w-7 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/60',
-                )}
-              />
-            ))}
-          </div>
-
-          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-            {heroStats.map((s) => (
-              <div key={s.label}>
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="num h4-b text-white">{s.value}</dd>
-                <dd className="f1-r text-white/60">{s.label}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        <div className="relative aspect-[4/5] w-full overflow-hidden rounded-app-radius bg-primary-dark sm:aspect-[5/4] lg:aspect-auto lg:min-h-[640px]">
-          {heroSlides.map((s, i) => (
-            <Image
-              key={s.audience}
-              src={s.photo.src}
-              alt={s.photo.alt}
-              fill
-              preload={i === 0}
-              loading="eager"
-              quality={90}
-              sizes="(min-width: 1280px) 600px, (min-width: 1024px) 46vw, 100vw"
-              style={{ objectPosition: s.photo.position }}
-              aria-hidden={i !== index}
-              className={cn(
-                'object-cover transition-opacity duration-700 ease-out',
-                i === index ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-          ))}
-
-          <span className="f1-b absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 tracking-wide text-primary uppercase shadow-xs backdrop-blur">
-            <ShieldCheck className="size-3.5" aria-hidden />
-            {siteConfig.verifiedLabel}
-          </span>
-
-          <div
-            key={`farmer-${index}`}
-            className="absolute bottom-4 left-4 inline-flex max-w-[calc(100%-2rem)] animate-in items-center gap-2.5 rounded-full bg-white/95 py-1.5 pr-4 pl-1.5 shadow-sm backdrop-blur duration-500 fade-in slide-in-from-bottom-2"
-          >
-            <Image
-              src={slide.farmer.avatar}
-              alt=""
-              width={36}
-              height={36}
-              className="size-9 shrink-0 rounded-full object-cover"
-            />
-            <div className="min-w-0">
-              <p className="b2-b truncate text-text">{slide.farmer.name}</p>
-              <p className="f1-r truncate text-ts">{slide.farmer.location}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-soil">
-        <ul className="container-site mx-auto flex w-fit flex-col gap-2.5 py-4 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-10 sm:gap-y-3">
-          {trustPoints.map((label, i) => {
-            const Icon = TRUST_ICONS[i];
-            return (
-              <li key={label} className="b2-m flex items-center gap-2.5 text-white/75">
-                <Icon className="size-4 shrink-0 text-secondary" aria-hidden />
-                {label}
-              </li>
             );
           })}
-        </ul>
+        </div>
+
+        <div className="mt-8 flex items-center justify-between gap-4 lg:mt-10">
+          <div className="flex items-center gap-4 sm:gap-5">
+            <div className="flex items-center gap-1.5" aria-hidden>
+              {heroSlides.map((s, i) => (
+                <button
+                  key={s.audience}
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => setIndex(i)}
+                  className={cn(
+                    'h-2 cursor-pointer rounded-full bg-secondary transition-all duration-300',
+                    i === index ? 'w-6 sm:w-7' : 'w-2 opacity-60 hover:opacity-90',
+                  )}
+                />
+              ))}
+            </div>
+            <div className="hidden items-center gap-3 sm:flex">
+              <AppButton
+                variant="ghost"
+                size="icon"
+                aria-label="Previous slide"
+                onClick={() => go(-1)}
+                className="rounded-full border border-secondary/50 text-white hover:bg-white/10 sm:size-12 [&_svg]:size-5"
+              >
+                <ChevronLeft />
+              </AppButton>
+              <AppButton
+                variant="ghost"
+                size="icon"
+                aria-label="Next slide"
+                onClick={() => go(1)}
+                className="rounded-full border border-secondary/50 text-white hover:bg-white/10 sm:size-12 [&_svg]:size-5"
+              >
+                <ChevronRight />
+              </AppButton>
+            </div>
+          </div>
+          <p className="b2-m text-right sm:text-base">{siteConfig.slogan}</p>
+        </div>
       </div>
     </section>
   );

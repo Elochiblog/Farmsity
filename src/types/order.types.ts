@@ -40,6 +40,8 @@ export interface OrderDetail extends OrderSummary {
   deliveryWindow: string;
   deliveryKobo: number;
   rider?: Rider;
+  /** ISO time the rider handed it over (delivered orders) */
+  deliveredAt?: string;
 }
 
 /** Buyer's verdict on one delivered item. */

@@ -5,7 +5,9 @@ export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
   return (
     <DashboardShell
       portal="admin"
-      badge="Admin panel"
+      topbar="mobile"
+      wide
+      badge="Operations console"
       user={{ id: 'a_1', name: 'Farmsity Ops', subtitle: 'Internal dashboard' }}
     >
       {children}

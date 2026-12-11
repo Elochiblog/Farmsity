@@ -50,6 +50,12 @@ export function formatPhone(e164: string) {
   return m ? `+234 ${m[1]} ${m[2]} ${m[3]}` : e164;
 }
 
+/** "+2348034127781" → "0803 412 7781" (how people write their own number) */
+export function formatPhoneLocal(e164: string) {
+  const m = e164.match(/^\+234(\d{3})(\d{3})(\d{4})$/);
+  return m ? `0${m[1]} ${m[2]} ${m[3]}` : e164;
+}
+
 /** 12 + "kg" → "12 kg", 6 + "bunch" → "6 bunches", 1 + "hand" → "1 hand" */
 export function formatQuantity(quantity: number, unit: string) {
   const plural =

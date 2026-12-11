@@ -10,6 +10,9 @@ import AppSkeleton from '@/components/AppSkeleton';
 import { useBasket } from '@/lib/basket/useBasket';
 import { useBasketItems } from '@/lib/basket/useBasketItems';
 import { formatNaira } from '@/lib/utils';
+import { HOME_MIN_BASKET_KOBO } from '@/lib/delivery/zones';
+import { orderCharges, VAT_LABEL } from '@/lib/orders/pricing';
+import AppPageHeader from '@/components/AppPageHeader';
 import BasketLineItem from './BasketLineItem';
 
 export default function BasketView() {
@@ -19,16 +22,21 @@ export default function BasketView() {
   const add = useBasket((s) => s.add);
   const { showToast } = useToast();
 
+  const charges = orderCharges(basket.subtotalKobo, basket.deliveryKobo);
   const header = (
-    <h1 className="h3-b flex items-center gap-3 text-text">
-      <ShoppingBasket className="size-7 shrink-0 text-primary" aria-hidden />
-      Your Basket
-      {basket.hydrated && basket.items.length > 0 && (
-        <span className="b1-r text-ts">
-          ({basket.items.length} {basket.items.length === 1 ? 'item' : 'items'})
-        </span>
-      )}
-    </h1>
+    <AppPageHeader
+      title="Your basket"
+      subtitle={
+        basket.hydrated && basket.items.length > 0
+          ? `${basket.items.length} ${basket.items.length === 1 ? 'item' : 'items'} from named farms`
+          : 'Fresh produce from named farms near Lagos.'
+      }
+      actions={
+        <AppButton variant="outline" href="/buyer/starter-basket" className="hidden sm:inline-flex">
+          Choose a starter basket
+        </AppButton>
+      }
+    />
   );
 
   if (!basket.hydrated) {
@@ -50,14 +58,14 @@ export default function BasketView() {
         <AppEmptyState
           icon={ShoppingBasket}
           title="Your basket is empty"
-          description="Browse fresh produce from verified farmers, or let the AI Planner build a list for you."
+          description="Start from a ready-made basket, or shop this week's harvest from named farms."
           action={
             <div className="flex flex-col gap-2 sm:flex-row">
-              <AppButton href="/buyer/browse" endIcon={<ArrowRight />}>
-                Browse Produce
+              <AppButton href="/buyer/starter-basket" endIcon={<ArrowRight />}>
+                Choose a starter basket
               </AppButton>
-              <AppButton variant="outline" href="/buyer/planner">
-                Try AI Planner
+              <AppButton variant="outline" href="/buyer/browse">
+                Shop
               </AppButton>
             </div>
           }
@@ -109,17 +117,37 @@ export default function BasketView() {
             startIcon={<ArrowLeft />}
             className="hidden lg:inline-flex"
           >
-            Continue Shopping
+            Keep shopping
           </AppButton>
         </div>
 
         <AppOrderSummary
-          subtotalKobo={basket.subtotalKobo}
-          deliveryKobo={basket.deliveryKobo}
-          totalKobo={basket.totalKobo}
+          subtotalLabel="Produce"
+          subtotalKobo={charges.subtotalKobo}
+          serviceKobo={charges.serviceKobo}
+          deliveryKobo={charges.deliveryKobo}
+          vat={{ label: `VAT (${VAT_LABEL} on fee and delivery)`, amountKobo: charges.vatKobo }}
+          totalKobo={charges.totalKobo}
+          note={
+            basket.subtotalKobo < HOME_MIN_BASKET_KOBO && (
+              <p className="f1-r rounded-btn-radius bg-gold-light px-3.5 py-2.5 text-text">
+                Add{' '}
+                <span className="num font-bold">
+                  {formatNaira(HOME_MIN_BASKET_KOBO - basket.subtotalKobo)}
+                </span>{' '}
+                more to reach the {formatNaira(HOME_MIN_BASKET_KOBO)} minimum basket.
+              </p>
+            )
+          }
         >
-          <AppButton size="lg" fullWidth href="/buyer/checkout" endIcon={<ArrowRight />}>
-            Proceed to Checkout
+          <AppButton
+            size="lg"
+            fullWidth
+            href={basket.subtotalKobo < HOME_MIN_BASKET_KOBO ? undefined : '/buyer/checkout'}
+            disabled={basket.subtotalKobo < HOME_MIN_BASKET_KOBO}
+            endIcon={<ArrowRight />}
+          >
+            Continue to checkout
           </AppButton>
           <AppButton
             variant="ghost"
@@ -128,7 +156,7 @@ export default function BasketView() {
             startIcon={<ArrowLeft />}
             className="lg:hidden"
           >
-            Continue Shopping
+            Keep shopping
           </AppButton>
         </AppOrderSummary>
       </div>

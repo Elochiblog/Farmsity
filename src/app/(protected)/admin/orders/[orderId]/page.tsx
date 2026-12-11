@@ -37,10 +37,10 @@ export default async function AdminOrderPage({ params }: PageProps<'/admin/order
       <AppBackLink href="/admin/orders">All orders</AppBackLink>
       <AppPageHeader
         title={<span className="num">#{order.id}</span>}
-        badge={
-          <p className="b2-r text-ts">
+        subtitle={
+          <>
             {summary.customer} · Placed {formatDate(order.placedAt)}
-          </p>
+          </>
         }
         actions={<AppStatusPill status={order.status} />}
       />

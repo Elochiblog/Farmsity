@@ -11,6 +11,11 @@ export interface AppCheckboxChipsProps<T extends string> {
   label: string;
   hint?: string;
   error?: string;
+  /** Larger, taller chips (sign-up) */
+  size?: 'md' | 'lg';
+  legendClassName?: string;
+  /** Visible chip text, e.g. "Monday" → "Mon" (the full option is read to screen readers) */
+  formatLabel?: (option: T) => string;
   className?: string;
 }
 
@@ -22,6 +27,9 @@ export default function AppCheckboxChips<T extends string>({
   label,
   hint,
   error,
+  size = 'md',
+  legendClassName,
+  formatLabel,
   className,
 }: AppCheckboxChipsProps<T>) {
   const toggle = (o: T) =>
@@ -30,7 +38,7 @@ export default function AppCheckboxChips<T extends string>({
 
   return (
     <fieldset className={cn('space-y-2', className)} aria-invalid={!!error || undefined}>
-      <legend className="b2-b mb-1.5 text-text">{label}</legend>
+      <legend className={cn('b2-b mb-1.5 text-text', legendClassName)}>{label}</legend>
       {hint && <p className="f1-r -mt-1 text-ts">{hint}</p>}
       <div className="flex flex-wrap gap-2">
         {options.map((o) => {
@@ -39,7 +47,9 @@ export default function AppCheckboxChips<T extends string>({
             <label
               key={o}
               className={cn(
-                'b2-m inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border-2 px-4 py-1.5 transition-colors select-none has-focus-visible:ring-[3px] has-focus-visible:ring-primary/30',
+                'b2-m inline-flex cursor-pointer',
+                size === 'lg' ? 'min-h-11 sm:text-base' : 'min-h-10',
+                'items-center gap-1.5 rounded-full border-2 px-4 py-1.5 transition-colors select-none has-focus-visible:ring-[3px] has-focus-visible:ring-primary/30',
                 checked
                   ? 'border-primary bg-primary-light text-primary'
                   : 'border-stroke bg-white text-text hover:border-primary/30',
@@ -49,10 +59,17 @@ export default function AppCheckboxChips<T extends string>({
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggle(o)}
+                aria-label={formatLabel ? o : undefined}
                 className="sr-only"
               />
-              {checked && <Check className="size-3.5" strokeWidth={3} aria-hidden />}
-              {o}
+              {checked && (
+                <Check
+                  className={size === 'lg' ? 'size-4' : 'size-3.5'}
+                  strokeWidth={3}
+                  aria-hidden
+                />
+              )}
+              {formatLabel ? <span aria-hidden>{formatLabel(o)}</span> : o}
             </label>
           );
         })}

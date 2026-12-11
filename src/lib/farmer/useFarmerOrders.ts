@@ -2,18 +2,20 @@
 
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { farmerOrderRequests } from '@/lib/data/mock.data';
 import { useStoreHydrated } from '@/lib/hooks/useStoreHydrated';
 
 export type FarmerOrderStatus = 'accepted' | 'ready' | 'declined';
 export const DECLINE_REASONS = [
   'Not enough stock',
   'Not ready to harvest',
-  'Can’t meet the pickup time',
+  'Can’t make the drop-off time',
+  'Price has changed',
   'Other',
 ] as const;
 
 interface FarmerOrdersState {
-  /** Changes the farmer made to incoming orders (missing = as received) */
+  /** Changes the farmer made to order requests (missing = as received) */
   status: Record<string, FarmerOrderStatus>;
   accept: (id: string) => void;
   markReady: (id: string) => void;
@@ -21,8 +23,8 @@ interface FarmerOrdersState {
 }
 
 /**
- * Farmer actions on incoming orders — TEMPORARY until /farmer/orders/:id/{accept,decline,ready} exist.
- * Shared by the dashboard and My Orders.
+ * Farmer answers to order requests — TEMPORARY until /farmer/requests/:id/{accept,decline,ready}
+ * exist. Shared by Today, Orders, the request page and Payouts.
  */
 export const useFarmerOrders = create<FarmerOrdersState>()(
   persist(
@@ -32,7 +34,7 @@ export const useFarmerOrders = create<FarmerOrdersState>()(
       markReady: (id) => set((s) => ({ status: { ...s.status, [id]: 'ready' } })),
       decline: (id) => set((s) => ({ status: { ...s.status, [id]: 'declined' } })),
     }),
-    { name: 'farmsity-farmer-orders-v2' },
+    { name: 'farmsity-farmer-orders-v3' },
   ),
 );
 
@@ -43,10 +45,22 @@ export function useFarmerOrderStatus() {
   return hydrated ? status : {};
 }
 
-/** Where an incoming order stands now: 'new' (needs accepting), 'accepted', 'ready' or 'declined'. */
+/** Where a request stands now: 'new' (needs an answer), 'accepted', 'ready' or 'declined'. */
 export function stageOf(
   order: { id: string; isNew?: boolean },
   status: Record<string, FarmerOrderStatus>,
 ): 'new' | FarmerOrderStatus {
   return status[order.id] ?? (order.isNew ? 'new' : 'accepted');
+}
+
+/** Requests grouped by stage, with the farmer's answers applied. */
+export function useFarmerRequests() {
+  const status = useFarmerOrderStatus();
+  const withStage = farmerOrderRequests.map((r) => ({ ...r, stage: stageOf(r, status) }));
+  return {
+    status,
+    fresh: withStage.filter((r) => r.stage === 'new'),
+    /** Accepted or packed: on the next drop-off */
+    accepted: withStage.filter((r) => r.stage === 'accepted' || r.stage === 'ready'),
+  };
 }

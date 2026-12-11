@@ -8,36 +8,38 @@ export interface AppChoiceCardProps {
   icon: LucideIcon;
   title: string;
   description: string;
-  selected?: boolean;
+  /** The suggested path: tinted card, green border, solid icon */
+  highlight?: boolean;
   className?: string;
 }
 
-/** Big tappable option — "Order Fresh Produce" / "Join as a Farmer", account-type selector. */
+/** Big tappable path — "Order fresh produce" / "Join as a farmer" on Get started. */
 export default function AppChoiceCard({
   href,
   icon,
   title,
   description,
-  selected,
+  highlight,
   className,
 }: AppChoiceCardProps) {
   return (
     <Link
       href={href}
-      aria-current={selected || undefined}
       className={cn(
-        'group flex items-center gap-4 rounded-card border-2 bg-white p-4 transition-colors hover:border-primary/20 hover:bg-primary-light focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:outline-none sm:p-5',
-        selected ? 'border-primary' : 'border-stroke',
+        'group flex items-center gap-4 rounded-card border-2 p-4 transition-colors focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:outline-none sm:gap-5 sm:p-5',
+        highlight
+          ? 'border-primary bg-primary-light hover:bg-primary/15'
+          : 'border-stroke bg-white hover:border-primary/30 hover:bg-primary-light',
         className,
       )}
     >
-      <AppIconTile icon={icon} />
+      <AppIconTile icon={icon} tone={highlight ? 'solid' : 'green'} size="lg" />
       <div className="min-w-0 flex-1">
-        <h3 className="b1-b">{title}</h3>
-        <p className="b2-r text-ts">{description}</p>
+        <h2 className="b1-b text-text sm:text-lg">{title}</h2>
+        <p className="b2-r mt-1 text-ts">{description}</p>
       </div>
       <ArrowRight
-        className="size-4 shrink-0 text-ts transition-transform group-hover:translate-x-0.5"
+        className="size-5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
         aria-hidden
       />
     </Link>

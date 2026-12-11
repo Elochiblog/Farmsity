@@ -8,6 +8,10 @@ export interface AppInputProps extends React.ComponentProps<'input'> {
   hint?: string;
   /** Fixed prefix box, e.g. "+234" */
   startAddon?: React.ReactNode;
+  /** Prefix inside the field (auth screens' "+234") — `startAddon` is the boxed version */
+  prefix?: string;
+  /** lg = the taller field used on sign-in / sign-up */
+  inputSize?: 'md' | 'lg';
   /** Button/icon inside the right edge of the input, e.g. show/hide password */
   endAdornment?: React.ReactNode;
   containerClassName?: string;
@@ -19,6 +23,8 @@ export default function AppInput({
   error,
   hint,
   startAddon,
+  prefix,
+  inputSize = 'md',
   endAdornment,
   id,
   containerClassName,
@@ -43,11 +49,27 @@ export default function AppInput({
           </span>
         )}
         <div className="relative min-w-0 flex-1">
+          {prefix && (
+            <span
+              aria-hidden
+              className={cn(
+                'pointer-events-none absolute inset-y-0 left-0 flex items-center text-text',
+                inputSize === 'lg' ? 'pl-4 text-base' : 'pl-3.5 text-base md:text-sm',
+              )}
+            >
+              {prefix}
+            </span>
+          )}
           <Input
             id={inputId}
             aria-invalid={!!error || undefined}
             aria-describedby={describedBy}
-            className={cn(endAdornment && 'pr-12', className)}
+            className={cn(
+              inputSize === 'lg' && 'h-13 rounded-xl px-4 text-base md:text-base',
+              prefix && (inputSize === 'lg' ? 'pl-16' : 'pl-14'),
+              endAdornment && 'pr-12',
+              className,
+            )}
             {...props}
           />
           {endAdornment && (

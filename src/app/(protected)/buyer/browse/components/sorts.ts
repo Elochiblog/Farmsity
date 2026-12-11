@@ -1,3 +1,7 @@
+/** Shop filters — shared by the server page (URL parsing) and the client browser. */
+export const GRADES = ['A', 'B'] as const;
+export type Grade = (typeof GRADES)[number];
+
 /** Browse sort options — shared by the server page (URL parsing) and the client browser. */
 export const SORTS = {
   default: 'Sort: Default',

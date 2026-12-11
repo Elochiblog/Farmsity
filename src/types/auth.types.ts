@@ -13,6 +13,7 @@ export interface SessionUser {
   role: Role;
   accountType?: AccountType; // only for role === "buyer"
   businessName?: string; // business accounts
+  businessType?: string; // business accounts: Restaurant, Hotel, Caterer…
   plan?: BusinessPlanId; // business accounts
   location?: string;
   avatarUrl?: string;
@@ -21,5 +22,5 @@ export interface SessionUser {
   memberSince?: string;
 }
 
-/** Which auth path the user is on — carried to /verify so the next step and toast fit. */
-export type AuthFlow = 'signin' | 'signup' | 'reset';
+/** Which path opened /verify — so the next step and toast fit. (Sign-up verifies on its own step.) */
+export type AuthFlow = 'signin' | 'reset';

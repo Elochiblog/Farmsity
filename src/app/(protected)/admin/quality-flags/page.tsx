@@ -14,11 +14,9 @@ export default async function QualityFlagsPage({
   return (
     <div className="space-y-6">
       <AppPageHeader
-        title="Quality Flags"
-        badge={
-          <p className="b2-r text-ts">
-            Customer-reported produce quality issues. Investigate and escalate to the farmer.
-          </p>
+        title="Quality flags"
+        subtitle={
+          <>Customer-reported produce quality issues. Investigate and escalate to the farmer.</>
         }
         actions={<OpenFlagsPill />}
       />

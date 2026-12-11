@@ -18,7 +18,7 @@ import { standingOrderSchema, type StandingOrderValues } from '@/lib/validations
 const ROWS = products.map((p) => ({ product: p, farmer: farmerById(p.farmerId) }));
 const LAST_ORDER = getOrder(businessOrders[0].id);
 
-/** Create / edit a standing order inline (Figma "New Standing Order" card). */
+/** Create / edit a standing order inline (Figma "New standing order" card). */
 export default function StandingOrderForm({
   initial,
   discount,
@@ -65,7 +65,7 @@ export default function StandingOrderForm({
       aria-label={editing ? 'Edit standing order' : 'New standing order'}
       className="scroll-mt-24 space-y-5 rounded-card border-2 border-primary bg-surface p-4 shadow-xs sm:p-6"
     >
-      <h2 className="h6-b text-text">{editing ? 'Edit Standing Order' : 'New Standing Order'}</h2>
+      <h2 className="h6-b text-text">{editing ? 'Edit Standing Order' : 'New standing order'}</h2>
 
       <AppInput
         label="Order name"

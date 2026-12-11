@@ -1,222 +1,244 @@
-import { ChartColumn, Sprout, Truck } from 'lucide-react';
+import { CalendarDays, ReceiptText, Sprout } from 'lucide-react';
+import type { StaticImageData } from 'next/image';
 import heroFarmers from '@/assets/images/landing/hero-farmers.webp';
 import heroHouseholds from '@/assets/images/landing/hero-households.webp';
 import heroVendors from '@/assets/images/landing/hero-vendors.webp';
-import avatarFarmers from '@/assets/images/landing/avatar-farmers.webp';
-import avatarHouseholds from '@/assets/images/landing/avatar-households.webp';
-import avatarVendors from '@/assets/images/landing/avatar-vendors.webp';
+import efoTete from '@/assets/images/produce/efo-tete.webp';
+import freshTatashe from '@/assets/images/produce/fresh-tatashe.webp';
+import rodo from '@/assets/images/produce/rodo.webp';
+import romaTomatoes from '@/assets/images/produce/roma-tomatoes.webp';
+import ugu from '@/assets/images/produce/ugu.webp';
+import whiteOnions from '@/assets/images/produce/white-onions.webp';
+import { siteConfig } from '@/lib/config/site.config';
 
 /**
- * Rotating hero — one slide per audience (correction brief §1). Each slide swaps its photo too.
- * `photo.position` keeps faces in frame when the photo is cropped (object-position).
- * TODO before launch: replace the caption names with the real farmers pictured (brand: real, named farmers).
+ * Homepage content (Figma: Homepage v2).
+ * Photos: `label` names the real Farmsity shot each slot needs (brand brief: no stock imagery) — it's
+ * the alt text, and the placeholder caption if `src` is removed. `position` = CSS object-position.
+ * TODO before launch: swap in real photos of the named farms, kitchens and produce.
  */
-export const heroSlides = [
+type Photo = { src?: StaticImageData; label: string; position?: string };
+
+/** Rotating hero — one slide per audience. Each slide has its own primary CTA. */
+export const heroSlides: {
+  audience: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  cta: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
+  photo: Photo;
+}[] = [
   {
-    audience: 'For Consumers',
-    tag: 'For households · Starting in Lagos',
-    title: 'Fresh produce, straight to your door.',
-    body: 'No more market runs. Farmsity delivers verified, same-morning harvest produce from Nigerian smallholder farmers directly to your home.',
-    cta: { label: 'Order Fresh Produce', href: '/sign-up/buyer' },
-    photo: {
-      src: heroHouseholds,
-      alt: 'A farmer harvesting ripe tomatoes into a woven basket',
-      position: '50% 50%',
-    },
-    farmer: { name: 'Ibrahim Musa', location: 'Abeokuta, Ogun State', avatar: avatarHouseholds },
-  },
-  {
-    audience: 'For Food Businesses',
-    tag: 'For food businesses · Starting in Lagos',
-    title: 'Reliable supply. Stable prices. Never run short again.',
-    body: 'Standing orders, bulk pricing, and guaranteed quality every week. Build your catering business on a supply chain you can trust.',
-    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=business' },
+    audience: 'Food businesses',
+    eyebrow: 'For restaurants, caterers and food vendors',
+    title: 'Your kitchens, stocked from farms you know by name.',
+    body: 'Weekly orders for every branch, delivered in a confirmed window, with prices you see before you order.',
+    cta: { label: 'Book a trial week', href: '/sign-up/buyer?type=business' },
+    secondaryCta: { label: "See this week's produce", href: '#this-week' },
     photo: {
       src: heroVendors,
-      alt: 'A buyer inspecting fresh yams with the farmer who grew them',
-      position: '50% 45%',
+      label: 'A food buyer checking fresh yams with the farmer who grew them',
+      position: '50% 40%',
     },
-    farmer: { name: 'Biodun Fashola', location: 'Ibadan, Oyo State', avatar: avatarVendors },
   },
   {
-    audience: 'For Farmers',
-    tag: 'For smallholder farmers · Starting in Lagos',
-    title: 'Sell your harvest faster. Get paid fairly.',
-    body: 'Grow your reach beyond the middleman. Farmsity connects you directly to thousands of buyers across Nigeria — transparent pricing, guaranteed payment.',
-    cta: { label: 'Join as a Farmer', href: '/sign-up/farmer' },
+    audience: 'Households',
+    eyebrow: `For ${siteConfig.launchCity} homes`,
+    title: 'Fresh from named farms. No market run.',
+    body: 'Tomatoes, peppers and greens from Ogun and Oyo farms, delivered in a window that suits you, with the delivery cost shown before you pay.',
+    cta: { label: 'Order your first basket', href: '/sign-up/buyer' },
+    photo: {
+      src: heroHouseholds,
+      label: 'A farmer picking ripe tomatoes into a woven basket',
+      position: '50% 55%',
+    },
+  },
+  {
+    audience: 'Farmers',
+    eyebrow: 'For farmers in Ogun and Oyo',
+    title: `Sell straight to ${siteConfig.launchCity} kitchens. Get paid on time.`,
+    body: `We bring you restaurants and caterers in ${siteConfig.launchCity}. Bring your harvest to your cluster point, and you're paid on a set day.`,
+    cta: { label: 'Register your farm', href: '/sign-up/farmer' },
     photo: {
       src: heroFarmers,
-      alt: 'A farmer pulling a fresh cassava harvest from the soil',
-      position: '50% 30%',
+      label: 'A farmer pulling a fresh cassava harvest on her own farm',
+      position: '50% 35%',
     },
-    farmer: { name: 'Mama Funke Alabi', location: 'Ogbomoso, Oyo State', avatar: avatarFarmers },
   },
-] as const;
+];
 
-/** "Why Farmsity" — three equal columns; `tone` sets each card's accent colour. */
-export const audienceColumns = [
-  {
-    tone: 'green',
-    icon: Sprout,
-    eyebrow: 'For Farmers',
-    title: 'Grow your reach. Get paid fairly.',
-    points: [
-      'Sell produce within days, not weeks',
-      'Transparent pricing — no middleman cut',
-      'Escrow-backed, guaranteed bank payment',
-      'Simple order tracking from your phone',
-      'Access buyers across Nigeria, not just your local market',
-    ],
-    cta: { label: 'Join as a Farmer', href: '/sign-up/farmer' },
-  },
-  {
-    tone: 'blue',
-    icon: Truck,
-    eyebrow: 'For Consumers',
-    title: 'Fresh food. Zero hassle.',
-    points: [
-      'Verified fresh produce, harvested to order',
-      'AI meal planner builds your shopping list',
-      'Doorstep delivery in 2-hour windows',
-      'Full traceability — know your farmer',
-      'Quality guarantee or same-day replacement',
-    ],
-    cta: { label: 'Order Fresh Produce', href: '/sign-up/buyer' },
-  },
-  {
-    tone: 'gold',
-    icon: ChartColumn,
-    eyebrow: 'For Food Businesses',
-    title: 'Supply your kitchen. Reliably.',
-    points: [
-      'Guaranteed delivery windows for every event',
-      'Stable, transparent pricing — no surprises',
-      'Standing orders, set and forget',
-      'Bulk pricing on all categories',
-      'Net-30 invoicing on Premium plan',
-    ],
-    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=business' },
-  },
-] as const;
-
-/** Hero stats — replace with live numbers once the API exists. */
+/** Hero stats — used on How It Works. Replace with live numbers once the API exists. */
 export const heroStats = [
   { value: '3,800+', label: 'Households served' },
   { value: '89', label: 'Verified farmers' },
   { value: '96%', label: 'Fulfilment rate' },
 ] as const;
 
-export const trustPoints = [
-  'Every farmer verified',
-  'Quality guaranteed on every order',
-  'Same-day harvest-to-door delivery',
+/** The three promises under the hero */
+export const valueProps = [
+  { icon: Sprout, title: 'Know your farm', body: 'A named, verified farm behind every item.' },
+  {
+    icon: CalendarDays,
+    title: 'Plan your week',
+    body: 'A delivery window confirmed before you pay.',
+  },
+  {
+    icon: ReceiptText,
+    title: 'Pay a fair price',
+    body: 'Farm prices, with every fee on its own line.',
+  },
 ] as const;
+
+/** "Every item has a named farm" — a sample order showing where each line came from */
+export const sampleOrder = {
+  title: 'Wednesday order · Ewa Kitchen & Grill',
+  lines: [
+    { item: 'Fresh tomatoes', quantity: '20 kg', farm: "Mama Toyin's Farm, Abeokuta" },
+    { item: 'Tatashe', quantity: '8 kg', farm: 'Adeyemi Farm, Odeda' },
+    { item: 'Ugu', quantity: '4 bunches', farm: 'Ifo Greens, Ifo' },
+  ],
+  harvestDay: 'Tuesday',
+} as const;
 
 /**
- * "Trusted by all sides" — three quotes per audience tab.
- * TODO before launch: replace vendor + farmer quotes with real, approved testimonials.
+ * "This week from our farms". `productId` links the + button to the catalogue item it adds to the
+ * basket; items without one send the buyer to Browse instead.
  */
-export const testimonialTabs = [
+export const weeklyProduce: {
+  id: string;
+  name: string;
+  farm: string;
+  priceKobo: number;
+  unit: string;
+  harvestDay: string;
+  productId?: string;
+  photo: Photo;
+}[] = [
   {
-    value: 'consumers',
-    label: 'Consumers',
-    quotes: [
-      {
-        quote:
-          "My Jollof tomatoes come from the same farm every week. I know Mama Toyin's name. That's trust I never got from the market.",
-        name: 'Adaeze O.',
-        location: 'Lekki Phase 1, Lagos',
-      },
-      {
-        quote:
-          'The AI Planner saved me 45 minutes of planning on Sunday. I typed "Egusi and Jollof for 4" and got the full shopping list instantly.',
-        name: 'Tunde B.',
-        location: 'Surulere, Lagos',
-      },
-      {
-        quote:
-          "The quality is consistently excellent. If anything is off, they replace it same-day — no argument. I've been ordering every week for six months.",
-        name: 'Funmi A.',
-        location: 'Ikeja, Lagos',
-      },
-    ],
+    id: 'tomatoes',
+    name: 'Fresh tomatoes',
+    farm: "Mama Toyin's Farm, Abeokuta",
+    priceKobo: 180_000,
+    unit: 'kg',
+    harvestDay: 'Tuesday',
+    productId: 'p_1',
+    photo: { src: romaTomatoes, label: 'Fresh tomatoes' },
   },
   {
-    value: 'vendors',
-    label: 'Food Businesses',
-    quotes: [
-      {
-        quote:
-          "We cater three weddings most weekends. Farmsity's delivery windows mean I'm never short on peppers an hour before service.",
-        name: 'Chef Emeka N.',
-        location: 'Victoria Island, Lagos',
-      },
-      {
-        quote:
-          'Standing orders changed everything. My restaurant gets the same quality every Monday without me making a single call.',
-        name: 'Bisi K.',
-        location: 'Yaba, Lagos',
-      },
-      {
-        quote:
-          'Prices are stable and clear. I can finally quote clients a month ahead without worrying the market will move.',
-        name: 'Aisha M.',
-        location: 'Ikoyi, Lagos',
-      },
-    ],
+    id: 'tatashe',
+    name: 'Tatashe',
+    farm: 'Adeyemi Farm, Odeda',
+    priceKobo: 220_000,
+    unit: 'kg',
+    harvestDay: 'Tuesday',
+    productId: 'p_2',
+    photo: { src: freshTatashe, label: 'Tatashe peppers' },
   },
   {
-    value: 'farmers',
-    label: 'Farmers',
-    quotes: [
-      {
-        quote:
-          'Before Farmsity, half my tomatoes spoiled waiting for middlemen. Now I sell within days and the money is in my account.',
-        name: 'Mama Toyin A.',
-        location: 'Abeokuta, Ogun State',
-      },
-      {
-        quote:
-          'I see exactly what buyers pay and what I receive. No more guessing, no more someone taking a cut in the dark.',
-        name: 'Kamsi O.',
-        location: 'Ijebu-Ode, Ogun State',
-      },
-      {
-        quote:
-          'My vegetables now reach households in Lagos I could never have reached from my village. My income has nearly doubled.',
-        name: 'Chinyere N.',
-        location: 'Osogbo, Osun State',
-      },
-    ],
+    id: 'ata-rodo',
+    name: 'Ata rodo',
+    farm: 'Adeyemi Farm, Odeda',
+    priceKobo: 350_000,
+    unit: 'kg',
+    harvestDay: 'Tuesday',
+    productId: 'p_4',
+    photo: { src: rodo, label: 'Ata rodo peppers' },
   },
-] as const;
+  {
+    id: 'ugu',
+    name: 'Ugu',
+    farm: 'Ifo Greens, Ifo',
+    priceKobo: 80_000,
+    unit: 'bunch',
+    harvestDay: 'Tuesday',
+    productId: 'p_7',
+    photo: { src: ugu, label: 'Ugu and fresh vegetables' },
+  },
+  {
+    id: 'onions',
+    name: 'Onions',
+    farm: 'Owode Growers, Obafemi Owode',
+    priceKobo: 120_000,
+    unit: 'kg',
+    harvestDay: 'Tuesday',
+    productId: 'p_6',
+    photo: { src: whiteOnions, label: 'Onions' },
+  },
+  {
+    id: 'yam',
+    name: 'Yam',
+    farm: 'Owode Growers, Obafemi Owode',
+    priceKobo: 150_000,
+    unit: 'tuber',
+    harvestDay: 'Tuesday',
+    // Cropped to the yam baskets in the market photo until we have a yam shot
+    photo: { src: heroVendors, label: 'Yam tubers in woven baskets', position: '45% 72%' },
+  },
+];
 
-export type TestimonialTab = (typeof testimonialTabs)[number]['value'];
+/**
+ * "The farms behind your orders" — example profiles until farmers give consent.
+ * Never add phone numbers or exact locations here.
+ */
+export const featuredFarms: {
+  name: string;
+  crop: string;
+  town: string;
+  years: number;
+  rating: number;
+  verified: boolean;
+  photo: Photo;
+}[] = [
+  {
+    name: "Mama Toyin's Farm",
+    crop: 'Tomatoes',
+    town: 'Abeokuta',
+    years: 14,
+    rating: 4.8,
+    verified: true,
+    photo: {
+      src: heroFarmers,
+      label: "A farmer at work on Mama Toyin's Farm",
+      position: '50% 30%',
+    },
+  },
+  {
+    name: 'Kamsi, Ifo Greens',
+    crop: 'Leafy greens',
+    town: 'Ifo',
+    years: 11,
+    rating: 4.8,
+    verified: true,
+    photo: { src: efoTete, label: 'Leafy greens growing at Ifo Greens' },
+  },
+  {
+    name: 'Adeyemi Farm',
+    crop: 'Peppers',
+    town: 'Odeda',
+    years: 9,
+    rating: 4.8,
+    verified: true,
+    photo: {
+      src: heroHouseholds,
+      label: 'A farmer harvesting at Adeyemi Farm',
+      position: '50% 25%',
+    },
+  },
+];
 
-/** Closing CTA cards — one per audience. */
-export const ctaCards = [
+/** Founding 100 launch offer — one card per side of the market */
+export const foundingOffers = [
   {
-    tone: 'cream',
-    eyebrow: 'For Consumers',
-    title: 'No more market stress. Fresh at your door.',
-    description:
-      'Browse verified produce, plan meals with AI, and get farm-direct delivery to your home.',
-    cta: { label: 'Order Fresh Produce', href: '/sign-up/buyer' },
+    title: 'Founding 100 restaurants',
+    body: `No service fee for your first ${siteConfig.founding.period}. Produce, delivery and VAT are charged as normal.`,
+    cta: { label: 'Join as a founding restaurant', href: '/sign-up/buyer?type=business' },
+    variant: 'primary',
   },
   {
-    tone: 'soil',
-    eyebrow: 'For Food Businesses',
-    title: 'Your business depends on reliable supply.',
-    description:
-      'Standing orders, bulk pricing, guaranteed quality. First 3 orders free on any plan.',
-    cta: { label: 'Supply Your Business', href: '/sign-up/buyer?type=business' },
-  },
-  {
-    tone: 'green',
-    eyebrow: 'For Farmers',
-    title: 'Join the platform that pays you fairly.',
-    description:
-      'Starting in Lagos, rolling out city by city across Nigeria. Be an early partner farmer.',
-    cta: { label: 'Join as a Farmer', href: '/sign-up/farmer' },
+    title: 'Founding 100 farmers',
+    body: `No commission for your first ${siteConfig.founding.period}. Bring your harvest to your cluster point as usual.`,
+    cta: { label: 'Register as a founding farmer', href: '/sign-up/farmer' },
+    variant: 'outline',
   },
 ] as const;

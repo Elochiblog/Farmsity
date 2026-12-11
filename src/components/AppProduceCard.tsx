@@ -6,6 +6,7 @@ import AppPrice from '@/components/AppPrice';
 import AppRating from '@/components/AppRating';
 import AppStockIndicator from '@/components/AppStockIndicator';
 import AppVerifiedPill from '@/components/AppVerifiedPill';
+import { farmLabel } from '@/lib/catalogue/produce';
 import { cn } from '@/lib/utils';
 import type { Farmer, Product } from '@/types/catalogue.types';
 
@@ -16,9 +17,12 @@ export interface AppProduceCardProps {
   /**
    * app    → compact: farmer name + price + "+" button (buyer home)
    * public → farmer location + rating, no button (landing page)
-   * browse → farmer location, rating row, price per unit + "Add" button (Browse page)
+   * browse → farmer location, rating row, price per unit + "Add" button
+   * shop   → status line (`meta`), "farm · town", price per unit + round "+" (buyer Shop + home)
    */
-  variant?: 'app' | 'public' | 'browse';
+  variant?: 'app' | 'public' | 'browse' | 'shop';
+  /** shop: line above the name, e.g. "Grade A · harvest Tue" or "Picked Friday" */
+  meta?: string;
   onAdd?: () => void;
   /** Above the fold (first row): load the photo straight away instead of lazily */
   eager?: boolean;
@@ -33,9 +37,77 @@ export default function AppProduceCard({
   variant = 'app',
   onAdd,
   eager,
+  meta,
   className,
 }: AppProduceCardProps) {
   const title = product.localName ? `${product.name} (${product.localName})` : product.name;
+  if (variant === 'shop') {
+    const out = product.stock === 'out_of_stock';
+    return (
+      <article
+        className={cn(
+          'group relative flex flex-col overflow-hidden rounded-card border bg-white transition-shadow duration-300 hover:shadow-md',
+          className,
+        )}
+      >
+        <div className="relative aspect-[4/3] overflow-hidden bg-primary-light">
+          {product.image ? (
+            <Image
+              src={product.image}
+              alt={title}
+              fill
+              sizes="(min-width: 1280px) 280px, (min-width: 1024px) 22vw, 50vw"
+              loading={eager ? 'eager' : undefined}
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-primary/30">
+              <Leaf className="size-10" aria-hidden />
+            </div>
+          )}
+        </div>
+        <div className="flex flex-1 flex-col gap-1 p-3.5 sm:p-4">
+          {(meta || product.stock !== 'in_stock') && (
+            <p
+              className={cn(
+                'f1-m',
+                product.stock === 'in_stock'
+                  ? 'text-primary'
+                  : out
+                    ? 'text-error'
+                    : 'text-gold-dark',
+              )}
+            >
+              {out ? 'Sold out this week' : product.stock === 'low_stock' ? 'Few left' : meta}
+              {product.stock === 'low_stock' && meta ? ` · ${meta}` : ''}
+            </p>
+          )}
+          <h3 className="b1-b leading-snug text-text">
+            {href ? (
+              <Link href={href} className="after:absolute after:inset-0 focus-visible:underline">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h3>
+          {farmer && <p className="f1-r line-clamp-1 text-ts">{farmLabel(farmer)}</p>}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+            <AppPrice kobo={product.priceKobo} unit={product.unit} className="text-text" />
+            <AppButton
+              size="icon-sm"
+              aria-label={`Add ${title} to basket`}
+              onClick={onAdd}
+              disabled={out}
+              className="relative z-10 shrink-0 rounded-full"
+            >
+              <Plus strokeWidth={2.5} />
+            </AppButton>
+          </div>
+        </div>
+      </article>
+    );
+  }
   return (
     <article
       className={cn(

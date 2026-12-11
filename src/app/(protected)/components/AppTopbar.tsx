@@ -9,6 +9,8 @@ import AppLogo from '@/components/AppLogo';
 import AppUserMenu, { type AppUserMenuProps } from '@/components/AppUserMenu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useBasketItems } from '@/lib/basket/useBasketItems';
+import { cn } from '@/lib/utils';
+import type { Role } from '@/types/auth.types';
 import AppSidebar, { type AppSidebarProps } from './AppSidebar';
 import BuyerSearch from './BuyerSearch';
 
@@ -33,24 +35,36 @@ function BasketButton() {
 }
 
 /**
- * Sticky top bar for every dashboard, on every screen size.
- * Phones/tablets: menu (opens the sidebar drawer) + logo. All sizes: basket (buyers) + avatar menu.
+ * Dashboard top bar (DashboardShell makes it sticky and picks the sizes it shows on).
+ * Below `lg`: menu (opens the sidebar drawer) + logo. Buyers: produce search + basket.
+ * Always: the avatar menu.
  */
 export default function AppTopbar({
+  portal,
   sidebar,
   userMenu,
+  wide = false,
 }: {
+  portal: Role;
   sidebar: Omit<AppSidebarProps, 'onNavigate'>;
   userMenu: AppUserMenuProps;
+  /** Match DashboardShell's wide content column */
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
   // Browse has its own search box — don't show two.
-  const showSearch = sidebar.portal === 'buyer' && pathname !== '/buyer/browse';
+  const buyer = portal === 'buyer';
+  const showSearch = buyer && pathname !== '/buyer/browse';
   return (
-    <header className="sticky top-0 z-30 border-b bg-white/90 backdrop-blur print:hidden">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6 lg:px-8">
+    <header className="border-b bg-white/90 backdrop-blur print:hidden">
+      <div
+        className={cn(
+          'mx-auto flex h-16 w-full items-center gap-2 px-4 sm:px-6 lg:px-8 xl:px-10',
+          wide ? 'max-w-[90rem]' : 'max-w-7xl',
+        )}
+      >
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <AppButton
@@ -71,7 +85,12 @@ export default function AppTopbar({
         </Sheet>
         <AppLogo href={null} className="lg:hidden" />
 
-        {showSearch && <BuyerSearch className="ml-4 hidden max-w-md md:block lg:ml-0" />}
+        {showSearch && (
+          <BuyerSearch
+            placeholder="Search tomatoes, efo, yam or a farmer"
+            className="ml-4 hidden max-w-lg flex-1 md:block lg:ml-0"
+          />
+        )}
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           {showSearch && (
@@ -86,7 +105,7 @@ export default function AppTopbar({
               {searchOpen ? <X /> : <Search />}
             </AppButton>
           )}
-          {sidebar.portal === 'buyer' && <BasketButton />}
+          {buyer && <BasketButton />}
           <AppUserMenu {...userMenu} />
         </div>
       </div>

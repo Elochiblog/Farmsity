@@ -1,127 +1,123 @@
 import Link from 'next/link';
-import { ArrowLeft, Leaf, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Check } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import { cn } from '@/lib/utils';
 
-export interface AuthWrapperProps {
-  /** Left (green) brand panel */
+export interface AuthPanel {
   title: React.ReactNode;
   description?: React.ReactNode;
-  points?: string[];
-  /** Right (form card) */
-  formTitle: string;
-  formSubtitle?: React.ReactNode;
-  /** Small pill above the form title, e.g. "Farmer registration" */
-  badge?: { label: string; icon?: LucideIcon };
-  /** Multi-step forms: "Step 1 of 3" + progress bar under the title */
-  step?: { current: number; total: number };
+  /** Ticked list under the title */
+  points?: readonly string[];
+  /** Extra content at the bottom of the panel (e.g. the next-delivery card on sign-in) */
+  children?: React.ReactNode;
+}
+
+export interface AuthWrapperProps {
+  /** Green brand panel — desktop only (phones go straight to the form) */
+  panel: AuthPanel;
+  /**
+   * Sign-up steps: phones show a round back button + this title instead of the logo; desktop shows a
+   * small "Back" link. Leave out on entry screens (sign-in, get started) to show the logo.
+   */
+  nav?: { title: string; backHref: string };
+  /** Green line above the title, e.g. "Step 1 of 4 · your phone" */
+  eyebrow?: React.ReactNode;
+  title?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  /** center = entry screens (vertically centred on desktop) · top = sign-up steps */
+  align?: 'center' | 'top';
   footerText?: string;
   footerLink?: { label: string; href: string };
-  /** Quiet link under the card content, e.g. "← Back to path selection" */
-  backLink?: { label: string; href: string };
   children: React.ReactNode;
   className?: string;
 }
 
 /**
- * Frame for every sign-in / sign-up / OTP screen (Figma: green brand panel + form card on cream).
- * Mobile: compact brand header (logo + headline) on top, form below. Desktop: 50/50 split.
+ * Frame for every sign-in / sign-up / code screen (Figma: green brand panel + form on the page
+ * background). Desktop: panel left (sticky), form right. Phones: form only.
  */
 export default function AuthWrapper({
+  panel,
+  nav,
+  eyebrow,
   title,
-  description,
-  points,
-  formTitle,
-  formSubtitle,
-  badge,
-  step,
+  subtitle,
+  align = 'top',
   footerText,
   footerLink,
-  backLink,
   children,
   className,
 }: AuthWrapperProps) {
   return (
-    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-2">
-      <aside className="bg-primary px-5 py-6 text-white sm:px-10 sm:py-8 lg:flex lg:flex-col lg:justify-center lg:px-14 xl:px-20">
-        <AppLogo tone="inverse" />
-        <div className="mt-5 space-y-4 sm:mt-6 lg:mt-12">
-          <h1 className="h2-b">{title}</h1>
-          {/* Phones: logo + headline only, so the form starts near the top */}
-          {description && (
-            <p className="b1-r hidden max-w-md text-white/75 sm:block">{description}</p>
+    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <aside className="hidden bg-primary text-white lg:block">
+        <div className="sticky top-0 flex max-h-dvh flex-col overflow-y-auto px-12 py-14 xl:px-16 xl:py-16">
+          <AppLogo tone="inverse" className="h-8" />
+          <h2 className="h2-b mt-8 max-w-lg text-balance xl:mt-10">{panel.title}</h2>
+          {panel.description && (
+            <p className="mt-6 max-w-lg text-lg leading-8 text-white/90">{panel.description}</p>
           )}
-          {points && (
-            <ul className="hidden space-y-3 pt-4 lg:block">
-              {points.map((p) => (
-                <li key={p} className="b2-r flex items-start gap-3 text-white/85">
-                  <span
-                    aria-hidden
-                    className="mt-px inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-white/15"
-                  >
-                    <Leaf className="size-3 text-white" />
-                  </span>
+          {panel.points && (
+            <ul className="mt-6 space-y-4">
+              {panel.points.map((p) => (
+                <li key={p} className="b1-r flex items-start gap-3 text-white/90 xl:text-lg">
+                  <Check className="mt-1 size-4 shrink-0 text-cream" strokeWidth={3} aria-hidden />
                   {p}
                 </li>
               ))}
             </ul>
           )}
+          {panel.children && <div className="mt-8 max-w-lg">{panel.children}</div>}
         </div>
       </aside>
 
       <main
         className={cn(
-          'flex items-start justify-center bg-cream px-4 py-8 sm:px-8 lg:items-center',
+          'flex flex-col px-5 pt-6 pb-12 sm:px-10 sm:pt-10 lg:min-h-dvh lg:px-16 lg:py-16 xl:px-28',
+          align === 'center' && 'lg:justify-center',
           className,
         )}
       >
-        <div className="w-full max-w-md rounded-app-radius bg-white p-5 shadow-lg min-[360px]:p-6 sm:p-8">
-          {badge && (
-            <p className="f1-b mb-3 inline-flex items-center gap-1.5 rounded-full bg-primary-light px-2.5 py-1 tracking-wide text-primary uppercase">
-              {badge.icon && <badge.icon className="size-3.5" aria-hidden />}
-              {badge.label}
-            </p>
-          )}
-          <h2 className="h4-b">{formTitle}</h2>
-          {step && (
-            <div className="mt-2 flex items-center gap-3">
-              <p className="f1-m shrink-0 text-ts">
-                Step <span className="num">{step.current}</span> of{' '}
-                <span className="num">{step.total}</span>
-              </p>
-              <div aria-hidden className="flex max-w-40 flex-1 gap-1.5">
-                {Array.from({ length: step.total }, (_, i) => (
-                  <span
-                    key={i}
-                    className={cn(
-                      'h-1.5 flex-1 rounded-full transition-colors duration-300',
-                      i < step.current ? 'bg-primary' : 'bg-muted',
-                    )}
-                  />
-                ))}
+        <div className="mx-auto w-full max-w-xl lg:mx-0 lg:max-w-[40rem]">
+          {nav ? (
+            <>
+              <div className="mb-6 flex items-center gap-4 lg:hidden">
+                <Link
+                  href={nav.backHref}
+                  aria-label="Back"
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full border bg-white text-text transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-primary/30 focus-visible:outline-none"
+                >
+                  <ArrowLeft className="size-5" aria-hidden />
+                </Link>
+                <p className="h5-b text-text">{nav.title}</p>
               </div>
-            </div>
-          )}
-          {formSubtitle && <p className="b2-r mt-2 text-ts">{formSubtitle}</p>}
-
-          <div className="mt-6">{children}</div>
-
-          {backLink && (
-            <p className="mt-5 text-center">
               <Link
-                href={backLink.href}
-                className="f1-m inline-flex items-center gap-1 text-ts underline underline-offset-4 transition-colors hover:text-primary"
+                href={nav.backHref}
+                className="f1-m mb-6 hidden items-center gap-1.5 text-ts transition-colors hover:text-primary lg:inline-flex"
               >
                 <ArrowLeft className="size-3.5" aria-hidden />
-                {backLink.label}
+                Back
               </Link>
-            </p>
+            </>
+          ) : (
+            <AppLogo className="mb-8 h-8 lg:hidden" />
           )}
 
+          {eyebrow && <p className="b2-m text-primary">{eyebrow}</p>}
+          {title && (
+            <h1 className={cn('h2-b text-balance text-text', eyebrow && 'mt-3')}>{title}</h1>
+          )}
+          {subtitle && <div className="b1-r mt-4 text-ts sm:text-lg sm:leading-8">{subtitle}</div>}
+
+          <div className={cn((title || subtitle) && 'mt-6 sm:mt-8')}>{children}</div>
+
           {footerText && footerLink && (
-            <p className="b2-r mt-6 text-center text-ts">
+            <p className="b2-r mt-6 text-center text-ts lg:text-left">
               {footerText}{' '}
-              <Link href={footerLink.href} className="font-bold text-primary hover:underline">
+              <Link
+                href={footerLink.href}
+                className="b2-b ml-1 text-primary underline-offset-4 hover:underline sm:text-base"
+              >
                 {footerLink.label}
               </Link>
             </p>

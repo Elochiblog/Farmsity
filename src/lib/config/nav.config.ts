@@ -1,22 +1,25 @@
 import type { LucideIcon } from 'lucide-react';
 import type { Role } from '@/types/auth.types';
 import {
+  ChartColumn,
+  CircleUser,
   Flag,
-  LayoutGrid,
-  Leaf,
+  House,
   Package,
   Receipt,
+  ReceiptText,
   RefreshCw,
-  Search,
   Settings,
   ShoppingBasket,
   ShoppingCart,
-  Sparkles,
-  ToggleLeft,
-  TrendingUp,
+  Store,
+  Sprout,
+  Sun,
+  Truck,
   User,
   Users,
   Wallet,
+  WalletCards,
 } from 'lucide-react';
 
 export interface NavItem {
@@ -27,6 +30,8 @@ export interface NavItem {
   description?: string;
   /** Only shown to buyer accounts with accountType === "business" */
   businessOnly?: boolean;
+  /** Only shown to household buyer accounts */
+  householdOnly?: boolean;
   /** Only listed while running `pnpm dev` */
   devOnly?: boolean;
   /** Show in the mobile bottom tab bar (max 5) */
@@ -36,59 +41,77 @@ export interface NavItem {
 }
 
 export const publicNav = [
-  { title: 'How It Works', href: '/how-it-works' },
-  { title: 'Our Farmers', href: '/farmers' },
-  { title: 'About', href: '/about' },
+  { title: 'Shop produce', href: '/buyer/browse' },
+  { title: 'How it works', href: '/how-it-works' },
+  { title: 'Our farmers', href: '/farmers' },
+  { title: 'For farmers', href: '/sign-up/farmer' },
 ] as const;
 
-/** ONE buyer app — business tools appear for business accounts only. */
+/**
+ * ONE buyer app — business tools appear for business accounts only.
+ * Desktop: the sidebar, plus search, basket and avatar in the top bar. Phones: the bottom tabs.
+ */
 export const buyerNav: NavItem[] = [
-  { title: 'Home', href: '/buyer', icon: LayoutGrid, mobileTab: true },
-  { title: 'Browse', href: '/buyer/browse', icon: Search, mobileTab: true },
-  { title: 'Planner', href: '/buyer/planner', icon: Sparkles, mobileTab: true },
+  { title: 'Home', href: '/buyer', icon: House, mobileTab: true },
+  { title: 'Shop', href: '/buyer/browse', icon: Store, mobileTab: true },
   { title: 'Basket', href: '/buyer/basket', icon: ShoppingBasket, mobileTab: true },
   { title: 'Orders', href: '/buyer/orders', icon: Package, mobileTab: true },
-  { title: 'Bulk Order', href: '/buyer/bulk-order', icon: ShoppingCart, businessOnly: true },
-  { title: 'Standing Orders', href: '/buyer/standing-orders', icon: RefreshCw, businessOnly: true },
-  { title: 'Billing', href: '/buyer/billing', icon: Receipt, businessOnly: true },
-  { title: 'Profile', href: '/buyer/profile', icon: User },
+  {
+    title: 'Standing orders',
+    href: '/buyer/standing-orders',
+    icon: RefreshCw,
+    businessOnly: true,
+  },
+  {
+    title: 'Account',
+    href: '/buyer/profile',
+    icon: CircleUser,
+    mobileTab: true,
+  },
 ];
 
 export const farmerNav: NavItem[] = [
-  { title: 'Dashboard', href: '/farmer', icon: LayoutGrid, mobileTab: true },
-  { title: 'My Orders', href: '/farmer/orders', icon: Package, mobileTab: true },
-  { title: 'Earnings', href: '/farmer/earnings', icon: TrendingUp, mobileTab: true },
-  { title: 'Inventory', href: '/farmer/inventory', icon: ToggleLeft, mobileTab: true },
-  { title: 'Profile', href: '/farmer/profile', icon: User, mobileTab: true },
+  { title: 'Today', href: '/farmer', icon: Sun, mobileTab: true },
+  { title: 'Orders', href: '/farmer/orders', icon: Package, mobileTab: true },
+  {
+    title: 'My produce',
+    href: '/farmer/produce',
+    icon: Sprout,
+    mobileTab: true,
+    tabLabel: 'Produce',
+  },
+  { title: 'Payouts', href: '/farmer/payouts', icon: WalletCards, mobileTab: true },
+  {
+    title: 'Settings',
+    href: '/farmer/settings',
+    icon: Settings,
+    mobileTab: true,
+    tabLabel: 'Account',
+  },
 ];
 
+/** Ops console. Catalogue and Users are linked from Settings. */
 export const adminNav: NavItem[] = [
-  { title: 'Dashboard', href: '/admin', icon: LayoutGrid, mobileTab: true },
+  { title: 'Operations', href: '/admin', icon: ChartColumn, mobileTab: true },
+  { title: 'Orders', href: '/admin/orders', icon: Package, mobileTab: true },
   {
-    title: 'Farmer Onboarding',
+    title: 'Farmer verification',
     href: '/admin/farmers',
     icon: Users,
     mobileTab: true,
     tabLabel: 'Farmers',
   },
   {
-    title: 'Order Management',
-    href: '/admin/orders',
-    icon: Package,
-    mobileTab: true,
-    tabLabel: 'Orders',
-  },
-  {
-    title: 'Quality Flags',
+    title: 'Quality flags',
     href: '/admin/quality-flags',
     icon: Flag,
     mobileTab: true,
     tabLabel: 'Flags',
   },
-  { title: 'Catalogue', href: '/admin/catalogue', icon: Leaf },
-  { title: 'Payouts', href: '/admin/payouts', icon: Wallet },
-  { title: 'Users', href: '/admin/users', icon: User },
-  { title: 'Settings', href: '/admin/settings', icon: Settings },
+  { title: 'Deliveries', href: '/admin/deliveries', icon: Truck },
+  { title: 'Payouts', href: '/admin/payouts', icon: WalletCards },
+  { title: 'Fees & pricing', href: '/admin/pricing', icon: ReceiptText },
+  { title: 'Settings', href: '/admin/settings', icon: Settings, mobileTab: true },
 ];
 
 /** Links in the top-bar avatar menu (Log out is appended by AppUserMenu). */
@@ -106,19 +129,33 @@ export const accountMenu: Record<Role, NavItem[]> = {
       icon: Package,
       description: 'Track and review deliveries',
     },
+    {
+      title: 'Bulk order',
+      href: '/buyer/bulk-order',
+      icon: ShoppingCart,
+      description: 'Order for a specific date',
+      businessOnly: true,
+    },
+    {
+      title: 'Billing',
+      href: '/buyer/billing',
+      icon: Receipt,
+      description: 'Invoices, VAT and your plan',
+      businessOnly: true,
+    },
   ],
   farmer: [
     {
-      title: 'My Profile',
-      href: '/farmer/profile',
-      icon: User,
-      description: 'Farm details & verification',
+      title: 'Settings',
+      href: '/farmer/settings',
+      icon: Settings,
+      description: 'Farm details, payout account & alerts',
     },
     {
-      title: 'Earnings',
-      href: '/farmer/earnings',
+      title: 'Payouts',
+      href: '/farmer/payouts',
       icon: Wallet,
-      description: 'Sales and payouts',
+      description: 'What you are paid and when',
     },
   ],
   admin: [
@@ -137,12 +174,20 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   admin: adminNav,
 };
 
+/** Drops business-only items for households, household-only items for businesses (buyers). */
+export function forAccount(items: NavItem[], business: boolean) {
+  const isDev = process.env.NODE_ENV !== 'production';
+  return items.filter(
+    (item) =>
+      (!item.businessOnly || business) &&
+      (!item.householdOnly || !business) &&
+      (!item.devOnly || isDev),
+  );
+}
+
 /** Nav for a portal; business-only items are included only when showBusinessTools is true. */
 export function getNav(portal: Role, showBusinessTools = false) {
-  const isDev = process.env.NODE_ENV !== 'production';
-  return NAV_BY_ROLE[portal].filter(
-    (item) => (!item.businessOnly || showBusinessTools) && (!item.devOnly || isDev),
-  );
+  return forAccount(NAV_BY_ROLE[portal], portal === 'buyer' && showBusinessTools);
 }
 
 /** "/buyer" only matches exactly; deeper links also match their sub-paths. */

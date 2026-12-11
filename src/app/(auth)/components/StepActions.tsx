@@ -1,38 +1,32 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import AppButton from '@/components/AppButton';
+import { cn } from '@/lib/utils';
 
-/** Bottom of a sign-up step: "Back" + primary submit (submit only on the first step). */
+/** Full-width primary button at the bottom of every auth form (Back lives in the page header). */
 export default function StepActions({
   submitLabel = 'Continue',
   submitIcon = <ArrowRight />,
-  onBack,
   loading,
+  disabled,
+  className,
 }: {
   submitLabel?: string;
   submitIcon?: React.ReactNode;
-  onBack?: () => void;
   loading?: boolean;
+  disabled?: boolean;
+  className?: string;
 }) {
-  const submit = (
-    <AppButton type="submit" size="lg" fullWidth loading={loading} endIcon={submitIcon}>
+  return (
+    <AppButton
+      type="submit"
+      size="lg"
+      fullWidth
+      loading={loading}
+      disabled={disabled}
+      endIcon={submitIcon}
+      className={cn('h-13 rounded-xl text-base sm:text-lg', className)}
+    >
       {submitLabel}
     </AppButton>
-  );
-  if (!onBack) return <div className="pt-1">{submit}</div>;
-  return (
-    // Narrow phones: full-width submit with Back under it; side by side from 400px
-    <div className="flex flex-col-reverse gap-3 pt-1 min-[400px]:grid min-[400px]:grid-cols-[auto_minmax(0,1fr)]">
-      <AppButton
-        type="button"
-        variant="secondary"
-        size="lg"
-        onClick={onBack}
-        startIcon={<ArrowLeft />}
-        disabled={loading}
-      >
-        Back
-      </AppButton>
-      {submit}
-    </div>
   );
 }

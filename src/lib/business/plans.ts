@@ -66,21 +66,6 @@ export const planById = (id: BusinessPlanId) => BUSINESS_PLANS.find((p) => p.id 
 /** "Growth plan" */
 export const planLabel = (id: BusinessPlanId) => `${planById(id).name} plan`;
 
-/** Monthly spend options at sign-up, each mapped to the plan that covers it. */
-export const MONTHLY_VOLUMES = [
-  'Below ₦50,000',
-  '₦50,000 – ₦200,000',
-  '₦200,000 – ₦500,000',
-  'Above ₦500,000',
-] as const;
-export type MonthlyVolume = (typeof MONTHLY_VOLUMES)[number];
-
-export function recommendedPlan(volume: MonthlyVolume | '' | undefined): BusinessPlanId {
-  if (volume === 'Below ₦50,000') return 'starter';
-  if (volume === '₦50,000 – ₦200,000') return 'growth';
-  return volume ? 'premium' : 'growth';
-}
-
 /** Bulk orders below this aren't accepted (Figma: "Minimum order ₦20,000"). */
 export const BULK_MIN_KOBO = 2_000_000;
 

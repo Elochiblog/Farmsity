@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { ArrowRight, Sparkles, Truck } from 'lucide-react';
+import { ArrowRight, Truck } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppIconTile from '@/components/AppIconTile';
 import AppSuccessState from '@/components/AppSuccessState';
@@ -32,8 +32,11 @@ export default async function OrderConfirmedPage({
   if (!order) redirect('/buyer/orders');
   const deliveryWindow = firstParam(sp.window) || DELIVERY_WINDOWS[1];
   const address = firstParam(sp.address);
-  // Business bulk orders pass their lead time ("Tomorrow" / "In 2 days")
-  const day = firstParam(sp.day) === 'In 2 days' ? 'In 2 days' : 'Tomorrow';
+  // Bulk orders pass their lead time ("Tomorrow" / "In 2 days"); checkout passes the delivery
+  // date ("Sat 12 Dec")
+  const dayParam = firstParam(sp.day);
+  const day = dayParam && dayParam.length <= 24 ? dayParam : 'Tomorrow';
+  const when = /^(Tomorrow|In 2 days)$/.test(day) ? day.toLowerCase() : `on ${day}`;
   const { harvest, pickup } = scheduleFor(deliveryWindow);
 
   return (
@@ -56,9 +59,6 @@ export default async function OrderConfirmedPage({
               Continue Shopping
             </AppButton>
           </div>
-          <AppButton variant="link" href="/buyer/planner" startIcon={<Sparkles />}>
-            Plan next week with AI Planner
-          </AppButton>
         </>
       }
     >
@@ -70,7 +70,7 @@ export default async function OrderConfirmedPage({
           <AppIconTile icon={Truck} />
           <div className="min-w-0">
             <p className="b1-b text-text">
-              Delivery {day.toLowerCase()} · {deliveryWindow}
+              Delivery {when} · {deliveryWindow}
             </p>
             {address && <p className="f1-r truncate text-ts">{address}</p>}
           </div>

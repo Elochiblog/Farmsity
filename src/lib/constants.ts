@@ -95,18 +95,14 @@ export const NIGERIAN_BANKS = [
   'Kuda Bank',
 ] as const;
 
-/** Business sign-up — what kind of food business. */
+/** Business sign-up + Profile — what kind of food business. */
 export const BUSINESS_TYPES = [
-  'Caterer',
   'Restaurant',
-  'Food truck / Canteen',
-  'Hotel / Event centre',
-  'Bakery / Pastry',
-  'Other food business',
+  'Hotel',
+  'Caterer',
+  'Online food vendor',
+  'Other',
 ] as const;
-
-/** Business sign-up — orders or events per week. */
-export const ORDERS_PER_WEEK = ['1 – 2', '3 – 4', '5 – 7', 'More than 7'] as const;
 
 /**
  * One address field everywhere (sign-up, checkout, Profile): people type it the way they say it.

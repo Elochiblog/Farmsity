@@ -50,10 +50,10 @@ export default function BillingView({
     <div className="space-y-6">
       <AppPageHeader
         title="Billing"
-        badge={
-          <p className="b2-r text-ts">
+        subtitle={
+          <>
             {planLabel(plan.id)} · {plan.netThirty ? 'Net-30 invoicing' : 'Pay per order'}
-          </p>
+          </>
         }
       />
 

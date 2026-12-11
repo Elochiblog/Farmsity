@@ -24,7 +24,7 @@ export const journeySteps = [
     tone: 'blue',
     icon: Smartphone,
     title: 'You Browse & Order',
-    body: `Open ${siteConfig.name} on any device. Browse by produce type, meal occasion, or farm. Or let the AI Planner build your weekly shopping list from a recipe name. Every item shows its farmer, farm location, and harvest window.`,
+    body: `Open ${siteConfig.name} on any device. Browse by produce type or farm, or start from a ready-made starter basket. Every item shows its farmer, farm location, and harvest window.`,
     photo: {
       src: heroVendors,
       alt: 'A buyer inspecting fresh yams with the farmer who grew them',

@@ -12,12 +12,12 @@ export default async function BulkOrderPage() {
   return (
     <div className="space-y-6">
       <AppPageHeader
-        title="Bulk Order"
-        badge={
-          <p className="b2-r text-ts">
+        title="Bulk order"
+        subtitle={
+          <>
             Minimum order {formatNaira(BULK_MIN_KOBO)}. Bulk pricing applied at checkout. All
             produce farm-verified.
-          </p>
+          </>
         }
       />
       <BulkOrderBuilder userId={user.id} fallbackPlan={user.plan ?? 'starter'} />

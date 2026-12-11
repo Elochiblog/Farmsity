@@ -35,4 +35,11 @@ export interface Product {
   /** Extra photos for the detail-page gallery (main `image` is shown first) */
   gallery?: (StaticImageData | string)[];
   description?: string;
+  /** Day the farm picks for the week's deliveries (Tuesday for Wednesday, Friday for Saturday) */
+  harvestDay?: HarvestDay;
+  /** A = top size and colour; B = smaller or uneven, same taste (cheaper, for stews and sauces) */
+  grade?: 'A' | 'B';
 }
+
+export const HARVEST_DAYS = ['Tue', 'Fri'] as const;
+export type HarvestDay = (typeof HARVEST_DAYS)[number];

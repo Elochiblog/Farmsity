@@ -1,77 +1,98 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import OtpCodeForm from '@/app/(auth)/components/OtpCodeForm';
+import SignupPhoneStep from '@/app/(auth)/components/SignupPhoneStep';
 import StepSkeleton from '@/app/(auth)/components/StepSkeleton';
 import { useSignupStep } from '@/app/(auth)/components/useSignupStep';
+import { useToast } from '@/components/ToastProvider';
+import { startDemoSession } from '@/lib/auth/actions';
 import { useSendCode } from '@/lib/auth/useSendCode';
-import { useSignupDraft } from '@/lib/auth/useSignupDraft';
-import { farmerAboutSchema, farmerFarmSchema } from '@/lib/validations/signup.schema';
-import FarmerAboutStep from './FarmerAboutStep';
-import FarmerBankStep from './FarmerBankStep';
+import { completeSignup, isVerified, useSignupDraft } from '@/lib/auth/useSignupDraft';
+import { signupPhoneSchema } from '@/lib/validations/signup.schema';
+import { farmerStepUrl, type FarmerStep } from '../steps';
+import ApplicationSent from './ApplicationSent';
 import FarmerFarmStep from './FarmerFarmStep';
 
-/** Farmer sign-up: 1 About you → 2 Your farm → 3 Verification → SMS code (/verify) → /farmer. */
-export default function FarmerSignup({ step }: { step: 1 | 2 | 3 }) {
-  const draft = useSignupDraft((s) => s.farmer);
-  const setFarmer = useSignupDraft((s) => s.setFarmer);
+/**
+ * Farmer sign-up (steps and copy in ../steps.ts): phone + SMS code, then the farm. Sending the
+ * application creates the account (no bank details: they're added after the field officer's visit).
+ */
+export default function FarmerSignup({ step }: { step: FarmerStep }) {
+  const router = useRouter();
+  const { showSuccess } = useToast();
   const sendCode = useSendCode();
-  const about = farmerAboutSchema.safeParse(draft.about);
-  const farmDone = farmerFarmSchema.safeParse(draft.farm).success;
-  const earlierDone = step === 1 || (about.success && (step === 2 || farmDone));
-  const { ready, go } = useSignupStep('farmer', earlierDone);
+  const draft = useSignupDraft((s) => s.farmer);
+  const sentTo = useSignupDraft((s) => s.phone);
+  const verifiedPhone = useSignupDraft((s) => s.verifiedPhone);
+  const { setFarmer, setVerifiedPhone } = useSignupDraft.getState();
+  // The draft is cleared on submit: don't let the guard bounce back to step 1 mid-redirect
+  const [finishing, setFinishing] = useState(false);
 
-  if (!ready) return <StepSkeleton fields={step === 2 ? 4 : 3} />;
+  const contact = signupPhoneSchema.safeParse(draft.contact);
+  const phone = contact.success ? contact.data.phone : undefined;
+  const earlierDone: Record<FarmerStep, boolean> = {
+    phone: true,
+    verify: !!phone && sentTo === phone,
+    farm: !!phone && verifiedPhone === phone,
+    done: true,
+  };
+  const { ready, go } = useSignupStep(earlierDone[step] || finishing, farmerStepUrl('phone'));
 
-  if (step === 1) {
+  if (step === 'done') return <ApplicationSent />;
+  if (!ready) return <StepSkeleton fields={step === 'farm' ? 5 : 2} />;
+
+  if (step === 'phone') {
     return (
-      <FarmerAboutStep
-        defaults={{ fullName: '', phone: '', email: '', location: '', ...draft.about }}
-        onDone={(values) => {
-          setFarmer({ about: values });
-          go(2);
+      <SignupPhoneStep
+        defaults={{ phone: '', name: '', ...draft.contact }}
+        nameLabel="Your full name"
+        note="We send order requests by SMS and WhatsApp, in the language you choose."
+        onDone={async (normalised, values) => {
+          setFarmer({ contact: values });
+          if (isVerified(normalised)) return go(farmerStepUrl('farm'));
+          if (!(await sendCode(normalised))) throw new Error('not-sent');
+          go(farmerStepUrl('verify'));
         }}
       />
     );
   }
 
-  if (step === 2) {
+  if (step === 'verify') {
     return (
-      <FarmerFarmStep
-        defaults={{
-          farmName: '',
-          farmSize: '',
-          produce: [],
-          yearsFarming: '',
-          ...draft.farm,
-        }}
-        onBack={(values) => {
-          setFarmer({ farm: values });
-          go(1);
-        }}
-        onDone={(values) => {
-          setFarmer({ farm: values });
-          go(3);
+      <OtpCodeForm
+        phone={phone}
+        changeHref={farmerStepUrl('phone')}
+        note="Next: tell us about your farm."
+        onVerify={async () => {
+          setVerifiedPhone(phone!);
+          showSuccess('Number confirmed');
+          go(farmerStepUrl('farm'));
         }}
       />
     );
   }
 
   return (
-    <FarmerBankStep
+    <FarmerFarmStep
       defaults={{
-        accountNumber: '',
-        bank: '',
-        accountName: '',
-        agreeCharter: false,
-        confirmAccount: false,
-        ...draft.bank,
+        farmName: '',
+        location: '',
+        landmark: '',
+        supplies: ['Crops'],
+        crops: [],
+        farmSize: '',
+        language: '',
+        agreeTerms: false,
+        ...draft.farm,
       }}
-      onBack={(values) => {
-        setFarmer({ bank: values });
-        go(2);
-      }}
-      onDone={(values) => {
-        setFarmer({ bank: values });
-        if (about.success) sendCode(about.data.phone, { flow: 'signup', next: '/farmer' });
+      onDone={async (farm) => {
+        setFarmer({ farm });
+        setFinishing(true);
+        await startDemoSession('/farmer');
+        await completeSignup('farmer');
+        router.replace(farmerStepUrl('done'));
       }}
     />
   );

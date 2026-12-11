@@ -1,4 +1,4 @@
-import { CircleCheck, Sprout, Star, Truck } from 'lucide-react';
+import { CircleCheck, Scale, Sprout, Star, Truck } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppCard from '@/components/AppCard';
 import AppOrderItems from '@/components/AppOrderItems';
@@ -16,7 +16,14 @@ import type { OrderStatus } from '@/types/order.types';
 const CONFIRMABLE: OrderStatus[] = ['picked_up', 'in_transit', 'out_for_delivery'];
 
 /** Order tracking layout — rendered by the server page (API/mock orders) and the browser-store fallback. */
-export default function OrderTrackingView({ order }: { order: ResolvedOrder }) {
+export default function OrderTrackingView({
+  order,
+  business = false,
+}: {
+  order: ResolvedOrder;
+  /** Kitchens check deliveries line by line (receiving check) instead of rating items */
+  business?: boolean;
+}) {
   const { current, steps } = trackingSteps(order);
   const delivered = order.status === 'delivered' || order.status === 'flagged';
   const canConfirm = CONFIRMABLE.includes(order.status);
@@ -36,11 +43,11 @@ export default function OrderTrackingView({ order }: { order: ResolvedOrder }) {
     <div className="space-y-6">
       <AppBackLink href="/buyer/orders">All orders</AppBackLink>
       <AppPageHeader
-        title="Order Tracking"
-        badge={
-          <p className="b2-r text-ts">
+        title="Track order"
+        subtitle={
+          <>
             <span className="num">#{order.id}</span> · Placed {formatDate(order.placedAt)}
-          </p>
+          </>
         }
       />
 
@@ -104,7 +111,7 @@ export default function OrderTrackingView({ order }: { order: ResolvedOrder }) {
                 href={`/buyer/orders/${order.id}/confirm`}
                 className="mt-6"
               >
-                Confirm Delivery
+                {business ? 'Start receiving check' : 'Confirm Delivery'}
               </AppButton>
             )}
             {delivered && (
@@ -113,10 +120,10 @@ export default function OrderTrackingView({ order }: { order: ResolvedOrder }) {
                 size="lg"
                 fullWidth
                 href={`/buyer/orders/${order.id}/confirm`}
-                startIcon={<Star />}
+                startIcon={business ? <Scale /> : <Star />}
                 className="mt-6"
               >
-                Rate your items
+                {business ? 'Receiving check' : 'Rate your items'}
               </AppButton>
             )}
           </AppCard>

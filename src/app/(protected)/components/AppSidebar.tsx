@@ -2,38 +2,29 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronRight } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
 import AppLogoutButton from '@/components/AppLogoutButton';
 import { isNavActive, type NavItem } from '@/lib/config/nav.config';
 import { cn } from '@/lib/utils';
-import type { Role } from '@/types/auth.types';
 
 export interface AppSidebarProps {
-  portal: Role;
   nav: NavItem[];
   badge?: string;
   /** Called after a link is clicked (closes the mobile drawer) */
   onNavigate?: () => void;
 }
 
-/** Dark sidebar: logo, portal badge, nav links, Log out pinned to the bottom. Desktop + mobile drawer. */
-export default function AppSidebar({ portal, nav, badge, onNavigate }: AppSidebarProps) {
+/**
+ * Dark sidebar: logo with the portal name under it, nav links, Log out pinned to the bottom.
+ * Desktop + mobile drawer.
+ */
+export default function AppSidebar({ nav, badge, onNavigate }: AppSidebarProps) {
   const pathname = usePathname();
   return (
-    <div
-      className={cn(
-        'flex h-full flex-col text-white/80',
-        portal === 'farmer' ? 'bg-forest' : 'bg-soil',
-      )}
-    >
-      <div className="space-y-3 px-5 pt-6 pb-5">
-        <AppLogo tone="inverse" href={null} />
-        {badge && (
-          <span className="f2-b inline-flex rounded-md bg-primary/30 px-2.5 py-1 tracking-wider text-white uppercase">
-            {badge}
-          </span>
-        )}
+    <div className="flex h-full flex-col bg-soil text-white/80">
+      <div className="px-6 pt-7 pb-8">
+        <AppLogo tone="inverse" href={null} className="h-8" />
+        {badge && <p className="b2-r mt-2 text-white/60">{badge}</p>}
       </div>
 
       <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
@@ -46,15 +37,14 @@ export default function AppSidebar({ portal, nav, badge, onNavigate }: AppSideba
               onClick={onNavigate}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'b2-m flex items-center gap-3 rounded-btn-radius px-3 py-2.5 transition-colors',
+                'b1-m flex items-center gap-3.5 rounded-xl px-3.5 py-3 transition-colors',
                 active
-                  ? 'bg-white/10 font-semibold text-white'
+                  ? 'bg-white/10 text-white'
                   : 'text-white/70 hover:bg-white/5 hover:text-white',
               )}
             >
-              <item.icon className="size-[18px]" aria-hidden />
-              <span className="flex-1">{item.title}</span>
-              {active && <ChevronRight className="size-4 text-white/60" aria-hidden />}
+              <item.icon className="size-5" aria-hidden />
+              {item.title}
             </Link>
           );
         })}

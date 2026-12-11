@@ -3,8 +3,12 @@ import AppPill from '@/components/AppPill';
 import { cn } from '@/lib/utils';
 
 export interface SectionWrapperProps {
-  /** Small pill above the title, e.g. "WHY FARMSITY" */
+  /** Small label above the title, e.g. "WHY FARMSITY" */
   header?: string;
+  /** pill → label in a pill · eyebrow → plain green caps text (homepage style) */
+  headerStyle?: 'pill' | 'eyebrow';
+  /** Section title size: md = H3 (default) · lg = H2 */
+  titleSize?: 'md' | 'lg';
   /** Section title */
   subheader?: React.ReactNode;
   description?: React.ReactNode;
@@ -17,7 +21,7 @@ export interface SectionWrapperProps {
   /** Text alignment on phones (wide/narrow switch to left-aligned from `md`) */
   mobileAlign?: 'left' | 'center';
   /** Background from the brand palette */
-  background?: 'white' | 'cream' | 'muted' | 'primary' | 'soil';
+  background?: 'white' | 'page' | 'cream' | 'muted' | 'primary' | 'soil';
   /** Vertical padding */
   spacing?: 'sm' | 'md' | 'lg';
   cta?: AppButtonProps & { label: string };
@@ -30,6 +34,7 @@ export interface SectionWrapperProps {
 
 const BACKGROUND = {
   white: 'bg-surface',
+  page: 'bg-background',
   cream: 'bg-cream',
   muted: 'bg-muted',
   primary: 'bg-primary text-white',
@@ -43,6 +48,8 @@ const SPACING = { sm: 'py-10 lg:py-14', md: 'py-14 lg:py-20', lg: 'py-16 lg:py-2
  */
 export default function SectionWrapper({
   header,
+  headerStyle = 'pill',
+  titleSize = 'md',
   subheader,
   description,
   displayType = 'wide',
@@ -89,12 +96,21 @@ export default function SectionWrapper({
                   textBlockClassName,
                 )}
               >
-                {header && (
-                  <AppPill tone={dark ? 'outline' : 'secondary'} caps>
-                    {header}
-                  </AppPill>
+                {header &&
+                  (headerStyle === 'eyebrow' ? (
+                    <p className={cn('eyebrow', dark ? 'text-secondary' : 'text-primary')}>
+                      {header}
+                    </p>
+                  ) : (
+                    <AppPill tone={dark ? 'outline' : 'secondary'} caps>
+                      {header}
+                    </AppPill>
+                  ))}
+                {subheader && (
+                  <h2 className={cn('text-balance', titleSize === 'lg' ? 'h2-b' : 'h3-b')}>
+                    {subheader}
+                  </h2>
                 )}
-                {subheader && <h2 className="h3-b">{subheader}</h2>}
                 {description && (
                   <div className={cn('b1-r', dark ? 'text-white/75' : 'text-ts')}>
                     {description}

@@ -7,10 +7,10 @@ export default function StepSkeleton({ fields = 3 }: { fields?: number }) {
       {Array.from({ length: fields }, (_, i) => (
         <div key={i} className="space-y-2">
           <AppSkeleton className="h-4 w-28" />
-          <AppSkeleton className="h-11 w-full" />
+          <AppSkeleton className="h-13 w-full rounded-xl" />
         </div>
       ))}
-      <AppSkeleton className="h-12 w-full" />
+      <AppSkeleton className="h-13 w-full rounded-xl" />
     </div>
   );
 }

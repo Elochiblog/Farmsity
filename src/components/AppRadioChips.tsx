@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface AppRadioChipsProps<T extends string> {
@@ -9,6 +10,11 @@ export interface AppRadioChipsProps<T extends string> {
   onChange: (value: T) => void;
   ariaLabel: string;
   error?: string;
+  /**
+   * pill = rounded chip with a check mark on the chosen one (sign-up) · soft = the same on a cream
+   * fill without borders (settings cards)
+   */
+  variant?: 'default' | 'pill' | 'soft';
   className?: string;
 }
 
@@ -22,8 +28,11 @@ export default function AppRadioChips<T extends string>({
   onChange,
   ariaLabel,
   error,
+  variant = 'default',
   className,
 }: AppRadioChipsProps<T>) {
+  const soft = variant === 'soft';
+  const pill = variant === 'pill' || soft;
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o)) as {
     value: T;
@@ -79,12 +88,20 @@ export default function AppRadioChips<T extends string>({
                 }
               }}
               className={cn(
-                'b2-m num cursor-pointer rounded-btn-radius border-2 px-4 py-2.5 transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40',
-                checked
-                  ? 'border-primary bg-primary-light font-semibold text-primary'
-                  : 'border-stroke bg-white text-text hover:border-primary/30',
+                'b2-m num cursor-pointer transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-40',
+                pill
+                  ? 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 sm:text-base'
+                  : 'rounded-btn-radius px-4 py-2.5',
+                soft
+                  ? checked
+                    ? 'bg-primary-light font-semibold text-primary'
+                    : 'bg-cream/60 text-text hover:bg-cream'
+                  : checked
+                    ? 'border-2 border-primary bg-primary-light font-semibold text-primary'
+                    : 'border-2 border-stroke bg-white text-text hover:border-primary/30',
               )}
             >
+              {pill && checked && <Check className="size-4" strokeWidth={3} aria-hidden />}
               {o.label}
             </button>
           );

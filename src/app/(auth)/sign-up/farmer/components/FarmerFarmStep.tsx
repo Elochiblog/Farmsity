@@ -1,76 +1,164 @@
 'use client';
 
-import { Controller, useForm } from 'react-hook-form';
+import Link from 'next/link';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ArrowRight, LockKeyhole } from 'lucide-react';
 import type { z } from 'zod';
+import AppCheckbox from '@/components/AppCheckbox';
+import AppCheckboxChips from '@/components/AppCheckboxChips';
 import AppInput from '@/components/AppInput';
-import AppMultiCombobox from '@/components/AppMultiCombobox';
-import AppSelect from '@/components/AppSelect';
+import AppRadioChips from '@/components/AppRadioChips';
+import AuthChoiceLabel from '@/app/(auth)/components/AuthChoiceLabel';
+import AppNote from '@/components/AppNote';
 import StepActions from '@/app/(auth)/components/StepActions';
-import { FARM_PRODUCE_GROUPS, MAX_FARM_PRODUCE, YEARS_FARMING } from '@/lib/constants';
-import { farmerFarmSchema, type FarmerFarmValues } from '@/lib/validations/signup.schema';
+import {
+  FARMER_CROPS,
+  FARMER_LANGUAGES,
+  FARMER_SUPPLIES,
+  farmerApplicationSchema,
+  type FarmerApplicationValues,
+} from '@/lib/validations/signup.schema';
 
-/** Farmer step 2: farm name, size, what they grow, experience. */
+const CHIP_LEGEND = 'b1-b mb-3 sm:text-lg';
+
+/** Farmer step 2: the farm, what it supplies, language for calls. Submitting sends the application. */
 export default function FarmerFarmStep({
   defaults,
-  onBack,
   onDone,
 }: {
-  defaults: FarmerFarmValues;
-  onBack: (values: FarmerFarmValues) => void;
-  onDone: (values: FarmerFarmValues) => void;
+  defaults: FarmerApplicationValues;
+  onDone: (values: FarmerApplicationValues) => Promise<void>;
 }) {
-  const form = useForm<FarmerFarmValues, unknown, z.output<typeof farmerFarmSchema>>({
-    resolver: zodResolver(farmerFarmSchema),
+  const [sending, setSending] = useState(false);
+  const form = useForm<FarmerApplicationValues, unknown, z.output<typeof farmerApplicationSchema>>({
+    resolver: zodResolver(farmerApplicationSchema),
     defaultValues: defaults,
     mode: 'onTouched',
   });
   const { errors } = form.formState;
+  const growsCrops = useWatch({ control: form.control, name: 'supplies' }).includes('Crops');
 
   return (
     <form
-      onSubmit={form.handleSubmit(() => onDone(form.getValues()))}
+      onSubmit={form.handleSubmit(async () => {
+        setSending(true);
+        try {
+          await onDone(form.getValues());
+        } catch {
+          setSending(false);
+        }
+      })}
       noValidate
-      className="space-y-5"
+      className="space-y-6 sm:space-y-7"
     >
       <AppInput
         label="Farm name"
+        inputSize="lg"
         autoComplete="organization"
         error={errors.farmName?.message}
         {...form.register('farmName')}
       />
       <AppInput
-        label="Farm size (approximate)"
-        hint="For example, 2 hectares or 5 plots."
-        error={errors.farmSize?.message}
-        {...form.register('farmSize')}
+        label="Town and state"
+        inputSize="lg"
+        autoComplete="address-level2"
+        placeholder="Odeda, Ogun State"
+        error={errors.location?.message}
+        {...form.register('location')}
       />
+      <AppInput
+        label="Nearest market or landmark"
+        inputSize="lg"
+        placeholder="Lafenwa market"
+        error={errors.landmark?.message}
+        {...form.register('landmark')}
+      />
+
       <Controller
         control={form.control}
-        name="produce"
+        name="supplies"
         render={({ field }) => (
-          <AppMultiCombobox
-            label="What do you grow?"
-            placeholder="Type to search crops"
-            hint="For example tomatoes, ugu or yam. Not listed? Type it and add it."
-            groups={FARM_PRODUCE_GROUPS}
+          <AppCheckboxChips
+            label="What do you supply?"
+            size="lg"
+            legendClassName={CHIP_LEGEND}
+            options={FARMER_SUPPLIES}
             value={field.value}
             onChange={field.onChange}
-            onBlur={field.onBlur}
-            allowCustom
-            max={MAX_FARM_PRODUCE}
-            error={errors.produce?.message}
+            error={errors.supplies?.message}
           />
         )}
       />
-      <AppSelect
-        label="Years farming"
-        placeholder="Select one"
-        options={YEARS_FARMING}
-        error={errors.yearsFarming?.message}
-        {...form.register('yearsFarming')}
+
+      {growsCrops && (
+        <Controller
+          control={form.control}
+          name="crops"
+          render={({ field }) => (
+            <AppCheckboxChips
+              label="What do you grow?"
+              size="lg"
+              legendClassName={CHIP_LEGEND}
+              options={FARMER_CROPS}
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.crops?.message}
+            />
+          )}
+        />
+      )}
+
+      <AppInput
+        label="Farm size (approximate)"
+        inputSize="lg"
+        placeholder="2 hectares"
+        error={errors.farmSize?.message}
+        {...form.register('farmSize')}
       />
-      <StepActions onBack={() => onBack(form.getValues())} />
+
+      <Controller
+        control={form.control}
+        name="language"
+        render={({ field }) => (
+          <div>
+            <AuthChoiceLabel>Language for calls and messages</AuthChoiceLabel>
+            <AppRadioChips
+              variant="pill"
+              ariaLabel="Language for calls and messages"
+              options={FARMER_LANGUAGES}
+              value={field.value || undefined}
+              onChange={field.onChange}
+              error={errors.language?.message}
+            />
+          </div>
+        )}
+      />
+
+      <AppNote icon={LockKeyhole} tone="cream">
+        No bank details yet. You add your payout account after our farm visit.
+      </AppNote>
+
+      <AppCheckbox
+        label={
+          <>
+            I agree to the{' '}
+            <Link href="/terms" className="font-medium text-primary hover:underline">
+              Farmer terms
+            </Link>
+            , including how payouts and the Farmsity commission work.
+          </>
+        }
+        error={errors.agreeTerms?.message}
+        {...form.register('agreeTerms')}
+      />
+
+      <StepActions
+        submitLabel="Send my application"
+        submitIcon={<ArrowRight />}
+        loading={sending}
+      />
     </form>
   );
 }

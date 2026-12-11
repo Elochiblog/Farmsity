@@ -1,96 +1,114 @@
 import Link from 'next/link';
+import { Mail, MessageCircle } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
-import { siteConfig } from '@/lib/config/site.config';
+import { siteConfig, whatsappUrl } from '@/lib/config/site.config';
 import { cn } from '@/lib/utils';
 
-/** `href: null` → page not built yet; rendered as plain text until it exists. */
-const columns: { title: string; links: { label: string; href: string | null }[] }[] = [
+const columns: { title: string; links: { label: string; href: string }[] }[] = [
   {
-    title: 'Platform',
+    title: 'For businesses',
     links: [
-      { label: 'Browse Produce', href: '/buyer/browse' },
-      { label: 'AI Meal Planner', href: '/buyer/planner' },
-      { label: 'How It Works', href: '/how-it-works' },
-      { label: 'Our Farmers', href: '/farmers' },
+      { label: 'How it works', href: '/how-it-works' },
+      { label: 'Shop produce', href: '/buyer/browse' },
+      { label: 'Book a trial week', href: '/sign-up/buyer?type=business' },
     ],
   },
   {
-    title: 'For Business',
+    title: 'For farmers',
     links: [
-      { label: 'Business Sign Up', href: '/sign-up/buyer?type=business' },
-      { label: 'Standing Orders', href: '/buyer/standing-orders' },
-      { label: 'Bulk Pricing', href: '/buyer/bulk-order' },
-      { label: 'Billing', href: '/buyer/billing' },
+      { label: 'Register your farm', href: '/sign-up/farmer' },
+      { label: 'Our farmers', href: '/farmers' },
+      { label: 'How payouts work', href: '/how-it-works' },
     ],
   },
   {
     title: 'Company',
     links: [
-      { label: `About ${siteConfig.name}`, href: '/about' },
-      { label: 'Blog', href: null },
-      { label: 'Careers', href: null },
-      { label: 'Contact', href: `mailto:${siteConfig.support.email}` },
+      { label: 'About', href: '/about' },
+      { label: 'Terms', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
     ],
   },
 ];
 
-const legal = [
-  { label: 'Privacy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
-  { label: 'Support', href: `mailto:${siteConfig.support.email}` },
-];
+const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 const linkClass =
-  'rounded-sm text-white/60 transition-colors outline-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white/40';
+  'rounded-sm text-white/80 transition-colors outline-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white/50';
 
-/** Public website footer: brand blurb, link columns, legal row. */
+/**
+ * Public website footer: brand and contact, three link columns (2-up on phones, 3-up from `sm`),
+ * the Founding 100 note, then a bottom bar with © and the social links.
+ */
 export default function AppFooter() {
+  const { support, founding } = siteConfig;
   return (
-    <footer className="bg-soil text-white">
-      {/* Cream divider band (design spec) — separates the footer from any page's last section, even dark ones. */}
-      <div aria-hidden className="h-12 bg-cream lg:h-16" />
-      <div className="container-site grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[1.15fr_1fr_1fr_1fr] lg:gap-x-10 lg:py-16">
-        <div className="col-span-2 space-y-4 sm:col-span-3 lg:col-span-1">
-          <AppLogo tone="inverse" />
-          <p className="b2-r max-w-sm leading-relaxed text-white/60 lg:max-w-[16rem]">
-            Farm to Doorstep across Nigeria. Starting in {siteConfig.launchCity} — connecting
-            verified smallholder farmers directly to households and food businesses.
-          </p>
+    <footer className="bg-primary-dark text-white">
+      <div className="container-site pt-12 pb-[max(2rem,env(safe-area-inset-bottom))] lg:pt-16">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
+          <div className="max-w-sm space-y-4">
+            <AppLogo tone="inverse" />
+            <p className="b1-r text-white/85">{siteConfig.slogan}</p>
+            <ul className="b2-r space-y-2.5 pt-1">
+              <li>
+                <a
+                  href={`mailto:${support.email}`}
+                  className={cn(linkClass, 'inline-flex items-center gap-2.5')}
+                >
+                  <Mail className="size-4 shrink-0 text-white/60" aria-hidden />
+                  {support.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={whatsappUrl}
+                  {...external}
+                  className={cn(linkClass, 'inline-flex items-center gap-2.5')}
+                >
+                  <MessageCircle className="size-4 shrink-0 text-white/60" aria-hidden />
+                  WhatsApp {support.whatsapp}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+            {columns.map((c) => (
+              <nav key={c.title} aria-label={c.title} className="space-y-4">
+                <h2 className="f1-m tracking-wider text-white/55 uppercase">{c.title}</h2>
+                <ul className="space-y-3">
+                  {c.links.map((l) => (
+                    <li key={l.label} className="b2-r">
+                      <Link href={l.href} className={linkClass}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
 
-        {columns.map((c) => (
-          <nav key={c.title} aria-label={c.title} className="space-y-4">
-            <h2 className="b2-b text-white">{c.title}</h2>
-            <ul className="space-y-3">
-              {c.links.map(({ label, href }) => (
-                <li key={label} className="b2-r">
-                  {href ? (
-                    <Link href={href} className={linkClass}>
-                      {label}
-                    </Link>
-                  ) : (
-                    <span className="text-white/60">{label}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
+        <p className="b2-r mt-12 rounded-card bg-white/[0.07] px-5 py-4 text-white/85">
+          <span className="b2-b text-white">Founding 100.</span> The first 100 restaurants and
+          farmers join fee-free for {founding.period}. Terms and conditions apply.
+        </p>
 
-      <div className="container-site">
-        <div className="f1-r flex flex-col gap-3 border-t border-white/10 py-6 text-white/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} {siteConfig.name} Agritech. {siteConfig.launchCity},
-            Nigeria · Expanding Nationwide.
+        <div className="mt-8 flex flex-col-reverse gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="f1-r text-white/65">
+            © {new Date().getFullYear()} {siteConfig.name}. {siteConfig.launchCity}, Nigeria.
           </p>
-          <ul className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {legal.map((l, i) => (
-              <li key={l.label} className="flex items-center gap-2">
-                {i > 0 && <span aria-hidden>·</span>}
-                <Link href={l.href} className={cn(linkClass, 'text-white/50')}>
-                  {l.label}
-                </Link>
+          <ul aria-label="Social media" className="flex flex-wrap gap-x-5 gap-y-2">
+            {siteConfig.social.map((s) => (
+              <li key={s.label} className="f1-m">
+                {s.href ? (
+                  <a href={s.href} {...external} className={linkClass}>
+                    {s.label}
+                  </a>
+                ) : (
+                  <span className="text-white/65">{s.label}</span>
+                )}
               </li>
             ))}
           </ul>

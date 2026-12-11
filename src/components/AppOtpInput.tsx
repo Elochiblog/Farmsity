@@ -27,14 +27,15 @@ export default function AppOtpInput({
       onComplete={onComplete}
       autoFocus={autoFocus}
       aria-label="Verification code"
-      containerClassName="justify-center"
+      containerClassName="justify-start"
     >
-      <InputOTPGroup>
+      {/* Separate boxes (Figma), so each digit reads on its own */}
+      <InputOTPGroup className="gap-2 min-[380px]:gap-2.5 sm:gap-3">
         {Array.from({ length }, (_, i) => (
           <InputOTPSlot
             key={i}
             index={i}
-            className="size-10 text-base min-[360px]:size-11 sm:size-12"
+            className="h-12 w-11 rounded-xl border bg-white text-lg font-semibold first:rounded-xl last:rounded-xl min-[380px]:w-12 sm:size-14 sm:text-xl"
           />
         ))}
       </InputOTPGroup>

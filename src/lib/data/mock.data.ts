@@ -3,6 +3,7 @@
  * Produce photos live in src/assets/images/produce — replace with real Farmsity farmer/produce photos
  * (the brand brief forbids stock imagery).
  */
+import type { FieldVisitValues } from '@/lib/validations/admin.schema';
 import efoTete from '@/assets/images/produce/efo-tete.webp';
 import freshTatashe from '@/assets/images/produce/fresh-tatashe.webp';
 import rodo from '@/assets/images/produce/rodo.webp';
@@ -176,6 +177,8 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 180_000,
     stock: 'in_stock',
+    harvestDay: 'Tue',
+    grade: 'A',
     farmerId: 'f_1',
     image: romaTomatoes,
     // TODO: replace with real photos of this product (placeholder shots for the gallery UI)
@@ -190,6 +193,8 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 220_000,
     stock: 'in_stock',
+    harvestDay: 'Tue',
+    grade: 'A',
     farmerId: 'f_1',
     image: freshTatashe,
   },
@@ -201,6 +206,8 @@ export const products: Product[] = [
     unit: 'bunch',
     priceKobo: 80_000,
     stock: 'in_stock',
+    harvestDay: 'Fri',
+    grade: 'A',
     farmerId: 'f_2',
     image: efoTete,
   },
@@ -212,6 +219,8 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 350_000,
     stock: 'in_stock',
+    harvestDay: 'Tue',
+    grade: 'A',
     farmerId: 'f_1',
     image: rodo,
   },
@@ -222,6 +231,8 @@ export const products: Product[] = [
     unit: 'hand',
     priceKobo: 120_000,
     stock: 'in_stock',
+    harvestDay: 'Fri',
+    grade: 'B',
     farmerId: 'f_3',
     image: yellowPlantain,
   },
@@ -232,6 +243,8 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 280_000,
     stock: 'low_stock',
+    harvestDay: 'Fri',
+    grade: 'A',
     farmerId: 'f_4',
     image: whiteOnions,
   },
@@ -243,6 +256,8 @@ export const products: Product[] = [
     unit: 'bunch',
     priceKobo: 60_000,
     stock: 'in_stock',
+    harvestDay: 'Fri',
+    grade: 'A',
     farmerId: 'f_2',
     image: ugu,
   },
@@ -253,6 +268,8 @@ export const products: Product[] = [
     unit: 'kg',
     priceKobo: 150_000,
     stock: 'in_stock',
+    harvestDay: 'Tue',
+    grade: 'B',
     farmerId: 'f_4',
     image: freshTatashe,
   },
@@ -349,7 +366,8 @@ const ORDER_EXTRAS: Record<string, Omit<OrderDetail, keyof OrderSummary>> = {
 
 /* ── Business account orders (bulk, early delivery) ─────────────── */
 
-const BUSINESS_ADDRESS = '14 Allen Avenue, Ikeja';
+/** Demo kitchen's delivery address (checkout default, order history). */
+export const BUSINESS_ADDRESS = '14 Allen Avenue, Ikeja';
 const BUSINESS_ORDERS: (Pick<OrderSummary, 'id' | 'status' | 'placedAt'> & {
   lines: OrderLine[];
 })[] = [
@@ -400,6 +418,7 @@ for (const o of BUSINESS_ORDERS) {
     deliveryWindow: '5am – 7am',
     deliveryKobo: 0,
     rider: o.status === 'confirmed' ? undefined : RIDER,
+    deliveredAt: o.status === 'delivered' ? `${o.placedAt}T07:42:00+01:00` : undefined,
   };
 }
 
@@ -414,14 +433,48 @@ export const businessOrders: OrderSummary[] = BUSINESS_ORDERS.map(({ lines, ...o
   thumbnail: productById(lines[0].productId)?.image,
 }));
 
-/** Business "Quick Reorder": their regular items at their usual quantities. */
-export const businessQuickReorder: OrderLine[] = [
-  { productId: 'p_1', quantity: 12 },
-  { productId: 'p_4', quantity: 4 },
-  { productId: 'p_6', quantity: 6 },
-  { productId: 'p_7', quantity: 3 },
+/** The business's account manager (business home, kitchen setup). TODO: from the account API. */
+export const accountManager = { name: 'Tolu A.', phone: '+2348030000202' };
+
+/** This week's farm prices against last week's (business home). `fromKobo` = last week. */
+export const priceChanges: { productId: string; fromKobo: number }[] = [
+  { productId: 'p_1', fromKobo: 165_000 },
+  { productId: 'p_2', fromKobo: 240_000 },
+  { productId: 'p_6', fromKobo: 280_000 },
 ];
 
+/** Month to date for the business home card (the billing API will return this). */
+export const businessMonthToDate = {
+  spendKobo: 28_400_000,
+  serviceFeesKobo: 1_420_000,
+  creditsKobo: 360_000,
+};
+
+/** Delivery issues raised at the receiving check and how they were settled. */
+export const businessIssues: {
+  id: string;
+  orderId: string;
+  title: string;
+  detail: string;
+  status: 'credited' | 'reviewing';
+}[] = [
+  {
+    id: 'iss_2',
+    orderId: 'FMS-V0418',
+    title: 'Yellow plantain soft',
+    detail: 'Photo sent · Ops reviewing',
+    status: 'reviewing',
+  },
+  {
+    id: 'iss_1',
+    orderId: 'FMS-V0415',
+    title: 'Roma tomatoes 2 kg short',
+    detail: 'Credited to your next invoice',
+    status: 'credited',
+  },
+];
+
+/** Business "Quick Reorder": their regular items at their usual quantities. */
 /* ── Business invoices (Net-30) ─────────────────────────────────── */
 
 export interface Invoice {
@@ -475,55 +528,71 @@ export const invoiceById = (id: string) => businessInvoices.find((i) => i.id ===
 
 /* ── Farmer portal (signed-in farmer = f_1, Mama Toyin) ─────────── */
 
-export interface FarmerIncomingOrder {
+/** Where f_1 drops off her harvest the day before each delivery. */
+export const farmerClusterPoint = 'Odeda cluster point';
+
+/** DEMO field officer who visits new farms. TODO(Phase 4): from the applicant's assigned officer. */
+export const fieldOfficer = { name: 'Bola O.', phone: '+2348030000101' };
+
+/**
+ * Order requests for the farmer's next delivery (dates come from farmerWeek()). Buyers stay
+ * anonymous to farmers: only their kind of kitchen and area are shown.
+ */
+export interface FarmerOrderRequest {
   id: string;
-  productId: string;
-  quantity: number;
-  buyer: string;
-  /** Delivery slot at the buyer */
-  due: string;
-  /** Latest harvest time so the rider can collect */
-  harvestBy: string;
-  /** Waiting for the farmer to accept (otherwise already accepted) */
+  /** "Restaurant" */
+  buyerType: string;
+  /** "Lekki" */
+  area: string;
+  /** Part of the buyer's weekly standing order */
+  weekly?: boolean;
+  /** Quantities at the farmer's own weekly price (product.priceKobo) */
+  lines: { productId: string; quantity: number }[];
+  /** Waiting for the farmer to answer (otherwise already accepted) */
   isNew?: boolean;
 }
 
-export const farmerIncomingOrders: FarmerIncomingOrder[] = [
+export const farmerOrderRequests: FarmerOrderRequest[] = [
   {
-    id: 'ORD-2841',
-    productId: 'p_1',
-    quantity: 8,
-    buyer: 'Adaeze O.',
-    due: 'Tomorrow 7am',
-    harvestBy: 'Tomorrow 5am',
+    id: 'REQ-2841',
+    buyerType: 'Restaurant',
+    area: 'Lekki',
+    weekly: true,
+    lines: [
+      { productId: 'p_1', quantity: 20 },
+      { productId: 'p_2', quantity: 8 },
+    ],
     isNew: true,
   },
   {
-    id: 'ORD-2840',
-    productId: 'p_4',
-    quantity: 2,
-    buyer: 'Mama Caro Catering',
-    due: 'Tomorrow 7am',
-    harvestBy: 'Tomorrow 5am',
+    id: 'REQ-2840',
+    buyerType: 'Caterer',
+    area: 'Ikeja',
+    lines: [{ productId: 'p_4', quantity: 4 }],
     isNew: true,
   },
   {
-    id: 'ORD-2838',
-    productId: 'p_1',
-    quantity: 12,
-    buyer: 'Tunde B.',
-    due: 'Thu 7am',
-    harvestBy: 'Thu 5am',
+    id: 'REQ-2838',
+    buyerType: 'Restaurant',
+    area: 'Victoria Island',
+    weekly: true,
+    lines: [
+      { productId: 'p_1', quantity: 16 },
+      { productId: 'p_2', quantity: 6 },
+    ],
   },
   {
-    id: 'ORD-2836',
-    productId: 'p_2',
-    quantity: 6,
-    buyer: 'Mama Caro Catering',
-    due: 'Thu 9am',
-    harvestBy: 'Thu 7am',
+    id: 'REQ-2836',
+    buyerType: 'Hotel',
+    area: 'Ikeja',
+    lines: [
+      { productId: 'p_1', quantity: 10 },
+      { productId: 'p_4', quantity: 2 },
+    ],
   },
 ];
+
+export const farmerRequestById = (id: string) => farmerOrderRequests.find((r) => r.id === id);
 
 export interface FarmerPastOrder {
   id: string;
@@ -581,43 +650,63 @@ export const farmerOrderHistory: FarmerPastOrder[] = [
   },
 ];
 
-export interface Payout {
+/**
+ * Paid and held payouts for earlier deliveries (the one for the next delivery is worked out from
+ * the accepted requests). Each is paid within 24 hours of the kitchen confirming delivery.
+ */
+export interface FarmerPayout {
   id: string;
-  paidAt: string; // ISO date
-  orders: number;
-  amountKobo: number;
-  status: 'paid' | 'processing';
+  /** Which past delivery: 1 = the most recent, 2 = the one before… (dates from farmerWeek()) */
+  deliveriesAgo: number;
+  /** "Roma tomatoes, tatashe" */
+  produce: string;
+  orderKobo: number;
+  /** Optional farm-gate collection, in crates (its rate is set at onboarding) */
+  farmGateCrates?: number;
+  status: 'paid' | 'on_hold';
+  /** Why it's held (open quality report) */
+  holdReason?: string;
 }
 
-/** Weekly payouts: escrow is released once buyers confirm delivery. */
-export const farmerPayouts: Payout[] = [
-  { id: 'PAY-07-10', paidAt: '2026-07-10', orders: 3, amountKobo: 2_140_000, status: 'processing' },
-  { id: 'PAY-07-03', paidAt: '2026-07-03', orders: 5, amountKobo: 3_480_000, status: 'paid' },
-  { id: 'PAY-06-26', paidAt: '2026-06-26', orders: 4, amountKobo: 1_260_000, status: 'paid' },
-  { id: 'PAY-06-19', paidAt: '2026-06-19', orders: 6, amountKobo: 1_890_000, status: 'paid' },
-  { id: 'PAY-06-12', paidAt: '2026-06-12', orders: 5, amountKobo: 1_120_000, status: 'paid' },
-  { id: 'PAY-06-05', paidAt: '2026-06-05', orders: 4, amountKobo: 830_000, status: 'paid' },
+export const farmerPayoutHistory: FarmerPayout[] = [
+  {
+    id: 'PAY-2833',
+    deliveriesAgo: 1,
+    produce: 'Roma tomatoes, tatashe, rodo',
+    orderKobo: 6_200_000,
+    farmGateCrates: 4,
+    status: 'paid',
+  },
+  {
+    id: 'PAY-2832',
+    deliveriesAgo: 1,
+    produce: 'Tatashe 0.4 kg, quality check',
+    orderKobo: 88_000,
+    status: 'on_hold',
+    holdReason: 'Kitchen reported soft peppers',
+  },
+  {
+    id: 'PAY-2827',
+    deliveriesAgo: 2,
+    produce: 'Roma tomatoes',
+    orderKobo: 4_000_000,
+    status: 'paid',
+  },
+  {
+    id: 'PAY-2821',
+    deliveriesAgo: 3,
+    produce: 'Roma tomatoes, tatashe',
+    orderKobo: 6_120_000,
+    status: 'paid',
+  },
+  {
+    id: 'PAY-2815',
+    deliveriesAgo: 4,
+    produce: 'Rodo, tatashe',
+    orderKobo: 3_500_000,
+    status: 'paid',
+  },
 ];
-
-/** Earnings per month this year; the last month is the current one. */
-export const farmerMonthlyEarnings = [
-  { month: 'Feb', kobo: 2_800_000 },
-  { month: 'Mar', kobo: 3_500_000 },
-  { month: 'Apr', kobo: 4_150_000 },
-  { month: 'May', kobo: 3_800_000 },
-  { month: 'Jun', kobo: 5_100_000 },
-  { month: 'Jul', kobo: 6_340_000 },
-];
-
-export const farmerMonthSummary = {
-  label: 'July 2026',
-  ordersFulfilled: 28,
-  earningsKobo: 6_340_000,
-  pendingKobo: 2_140_000,
-  rating: 4.9,
-  ordersToday: 5,
-  partnerSince: '2024-01-15',
-};
 
 /* ── Admin / Farmsity Ops ───────────────────────────────────────── */
 
@@ -800,57 +889,255 @@ export const adminOrders: AdminOrder[] = [
 export const adminOrderById = (id: string) => adminOrders.find((o) => o.id === id);
 
 /** Onboarding: documents checked → field visit → Farmsity Verified. */
-export type ApplicantStage = 'doc_review' | 'field_visit' | 'approved';
+/**
+ * Farmer verification, in order: applied (waiting for a visit date) → visit booked → visited
+ * (checklist under review) → changes needed (fix and revisit) → approved (verified).
+ */
+export type ApplicantStage = 'applied' | 'visit_booked' | 'visited' | 'changes' | 'approved';
+
+/** What the field officer checks on the farm visit. `consent` is optional; the rest are required. */
+export const VISIT_CHECKS = [
+  { id: 'soil', label: 'Soil and water source checked' },
+  { id: 'rotation', label: 'Crop rotation and inputs recorded' },
+  { id: 'harvest', label: 'Harvest handling and shade' },
+  { id: 'storage', label: 'Storage at the farm store' },
+  { id: 'capacity', label: 'Weekly capacity confirmed' },
+  { id: 'charter', label: 'Quality charter explained and signed' },
+  { id: 'consent', label: 'Consent for photos and stories', optional: true },
+] as const;
+export type VisitCheckId = (typeof VISIT_CHECKS)[number]['id'];
+export type VisitChecklist = Partial<Record<VisitCheckId, boolean>>;
 
 export interface FarmerApplicant {
   id: string;
   name: string;
+  /** Second line under the name: farm name or size ("Adebayo Farm", "2 ha") */
+  farmNote?: string;
   location: string;
+  /** Cluster point town the farm drops off at */
+  cluster?: string;
+  /** What they grow, as typed ("Ugu, efo tete") */
+  produce?: string;
   specialty: string;
   phone: string; // E.164
   yearsFarming: number;
   acreage: string;
   appliedAt: string; // ISO date
   stage: ApplicantStage;
+  /** Booked farm visit */
+  visit?: FieldVisitValues;
+  visitedAt?: string; // ISO date
+  visitedBy?: string;
+  checklist?: VisitChecklist;
+  /** "60 bunches ugu" — shown in the capacity check */
+  capacity?: string;
+  photos?: number;
+  /** What to fix before a revisit (stage "changes") */
+  changes?: string;
+  approvedAt?: string; // ISO date
 }
+
+const ALL_CHECKS: VisitChecklist = {
+  soil: true,
+  rotation: true,
+  harvest: true,
+  storage: true,
+  capacity: true,
+  charter: true,
+};
 
 export const farmerApplicants: FarmerApplicant[] = [
   {
-    id: 'APP-031',
+    id: 'APP-044',
+    name: 'Funmi Adebayo',
+    farmNote: 'Adebayo Farm',
+    location: 'Odeda, Ogun',
+    cluster: 'Abeokuta',
+    produce: 'Tomatoes, tatashe, rodo',
+    specialty: 'Tomatoes & Peppers',
+    phone: '+2348061114455',
+    yearsFarming: 11,
+    acreage: '3 hectares',
+    appliedAt: '2026-11-28',
+    stage: 'visit_booked',
+    visit: { date: '2026-12-17', window: 'Morning (8am – 12pm)' },
+  },
+  {
+    id: 'APP-043',
+    name: 'Tunde Bakare',
+    farmNote: '2 ha',
+    location: 'Ijebu-Ode, Ogun',
+    cluster: 'Ijebu-Ode',
+    produce: 'Ugu, efo tete',
+    specialty: 'Leafy Greens',
+    phone: '+2348062225566',
+    yearsFarming: 7,
+    acreage: '2 hectares',
+    appliedAt: '2026-11-20',
+    stage: 'visited',
+    visit: { date: '2026-12-08', window: 'Morning (8am – 12pm)' },
+    visitedAt: '2026-12-08',
+    visitedBy: 'Bola O.',
+    checklist: ALL_CHECKS,
+    capacity: '60 bunches ugu',
+    photos: 6,
+  },
+  {
+    id: 'APP-042',
+    name: 'Ngozi Adamma',
+    farmNote: '3 plots',
+    location: 'Osogbo, Osun',
+    cluster: 'Osogbo',
+    produce: 'Shombo, rodo, onions',
+    specialty: 'Peppers & Onions',
+    phone: '+2348052223344',
+    yearsFarming: 6,
+    acreage: '3 plots',
+    appliedAt: '2026-11-12',
+    stage: 'changes',
+    visit: { date: '2026-12-02', window: 'Afternoon (12pm – 4pm)' },
+    visitedAt: '2026-12-02',
+    visitedBy: 'Bola O.',
+    checklist: { ...ALL_CHECKS, storage: false },
+    capacity: '40 kg rodo',
+    photos: 4,
+    changes: 'Storage needs shade',
+  },
+  {
+    id: 'APP-039',
+    name: 'Biodun Fashola',
+    farmNote: '8 acres',
+    location: 'Ibadan, Oyo',
+    cluster: 'Ibadan',
+    produce: 'Yam, plantain',
+    specialty: 'Tubers & Plantain',
+    phone: '+2348031230003',
+    yearsFarming: 14,
+    acreage: '8 acres',
+    appliedAt: '2026-10-30',
+    stage: 'approved',
+    visit: { date: '2026-11-10', window: 'Morning (8am – 12pm)' },
+    visitedAt: '2026-11-10',
+    visitedBy: 'Bola O.',
+    checklist: { ...ALL_CHECKS, consent: true },
+    capacity: '120 tubers yam',
+    photos: 8,
+    approvedAt: '2026-11-12',
+  },
+  {
+    id: 'APP-045',
+    name: 'Musa Danladi',
+    farmNote: 'Family farm',
+    location: 'Ilorin, Kwara',
+    cluster: 'Ilorin',
+    produce: 'Red onions',
+    specialty: 'Onions',
+    phone: '+2348073334466',
+    yearsFarming: 20,
+    acreage: '5 acres',
+    appliedAt: '2026-12-04',
+    stage: 'applied',
+  },
+  {
+    id: 'APP-046',
     name: 'Emeka Okafor',
+    farmNote: '4 ha',
     location: 'Sango-Otta, Ogun',
+    cluster: 'Abeokuta',
+    produce: 'Cassava, yam',
     specialty: 'Cassava & Yam',
     phone: '+2348031112233',
     yearsFarming: 12,
     acreage: '4 hectares',
-    appliedAt: '2026-07-02',
-    stage: 'field_visit',
+    appliedAt: '2026-12-06',
+    stage: 'applied',
   },
   {
-    id: 'APP-030',
-    name: 'Ngozi Adamma',
-    location: 'Ede, Osun',
-    specialty: 'Leafy Greens',
-    phone: '+2348052223344',
-    yearsFarming: 6,
+    id: 'APP-041',
+    name: 'Chiamaka Eze',
+    farmNote: 'Eze Gardens',
+    location: 'Ibadan, Oyo',
+    cluster: 'Ibadan',
+    produce: 'Plantain, ugu',
+    specialty: 'Plantain',
+    phone: '+2348054445577',
+    yearsFarming: 5,
     acreage: '1.5 hectares',
-    appliedAt: '2026-06-28',
-    stage: 'doc_review',
+    appliedAt: '2026-11-25',
+    stage: 'visit_booked',
+    visit: { date: '2026-12-19', window: 'Afternoon (12pm – 4pm)' },
+  },
+];
+
+/**
+ * The van runs for the next delivery day, per zone (admin Deliveries).
+ * TODO(Phase 4): GET /admin/deliveries?date= from the routing service.
+ */
+export const deliveryRuns: {
+  zone: string;
+  clusterPoints: string;
+  vans: number;
+  kitchens: number;
+  homes: number;
+  kg: number;
+  rider: string;
+}[] = [
+  {
+    zone: 'Lekki to Victoria Island',
+    clusterPoints: 'Abeokuta, Ijebu-Ode',
+    vans: 2,
+    kitchens: 9,
+    homes: 14,
+    kg: 640,
+    rider: 'Musa K.',
   },
   {
-    id: 'APP-027',
-    name: 'Fola Adeyemi',
-    location: 'Sagamu, Ogun',
-    specialty: 'Tomatoes',
-    phone: '+2348073334455',
-    yearsFarming: 9,
-    acreage: '2.5 hectares',
-    appliedAt: '2026-06-20',
-    stage: 'approved',
+    zone: 'Ikeja',
+    clusterPoints: 'Abeokuta, Ibadan',
+    vans: 2,
+    kitchens: 11,
+    homes: 6,
+    kg: 710,
+    rider: 'Ade O.',
+  },
+  {
+    zone: 'Yaba and Surulere',
+    clusterPoints: 'Osogbo, Ibadan',
+    vans: 1,
+    kitchens: 5,
+    homes: 9,
+    kg: 380,
+    rider: 'Femi A.',
   },
 ];
 
 /** Today's orders by stage. "Issues" is the open quality flags count. */
+/** Ops Payouts: this week's farmer payouts (Paystack Transfers once a delivery is confirmed). */
+export interface PayoutRun {
+  farmerId: string;
+  deliveries: number;
+  /** Produce value before the 5% commission */
+  orderKobo: number;
+  status: 'paid' | 'scheduled' | 'on_hold';
+  /** Why it's held (open quality report) */
+  holdReason?: string;
+}
+
+export const payoutRuns: PayoutRun[] = [
+  { farmerId: 'f_1', deliveries: 3, orderKobo: 6_200_000, status: 'paid' },
+  { farmerId: 'f_2', deliveries: 2, orderKobo: 3_840_000, status: 'paid' },
+  {
+    farmerId: 'f_3',
+    deliveries: 2,
+    orderKobo: 2_750_000,
+    status: 'on_hold',
+    holdReason: 'Kitchen reported unripe plantain',
+  },
+  { farmerId: 'f_4', deliveries: 3, orderKobo: 4_420_000, status: 'scheduled' },
+  { farmerId: 'f_5', deliveries: 1, orderKobo: 1_960_000, status: 'scheduled' },
+  { farmerId: 'f_6', deliveries: 2, orderKobo: 2_180_000, status: 'paid' },
+];
+
 export const orderPipeline = {
   pendingHarvest: 14,
   inTransit: 8,

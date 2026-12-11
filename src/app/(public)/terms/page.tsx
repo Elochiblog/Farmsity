@@ -1,17 +1,14 @@
 import type { Metadata } from 'next';
-import AppPlaceholder from '@/components/AppPlaceholder';
-import SectionWrapper from '@/components/SectionWrapper';
+import { siteConfig } from '@/lib/config/site.config';
+import LegalPage from '../components/LegalPage';
 
 export const metadata: Metadata = { title: 'Terms of Service' };
 
-export default function Page() {
+export default function TermsPage() {
   return (
-    <SectionWrapper spacing="md">
-      <AppPlaceholder
-        title="Terms of Service"
-        phase="Phase 1 (public site)"
-        description="Public page. See the design brief for section content."
-      />
-    </SectionWrapper>
+    <LegalPage
+      title="Terms of Service"
+      summary={`The rules for ordering from ${siteConfig.name}, selling as a verified farmer, delivery, quality reports, credits and payouts.`}
+    />
   );
 }

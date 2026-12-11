@@ -34,7 +34,7 @@ export default async function OrdersPage({ searchParams }: PageProps<'/buyer/ord
     <div className="space-y-8">
       <AppPageHeader
         title="Orders"
-        badge={<p className="b2-r text-ts">Track deliveries and rate what you received.</p>}
+        subtitle={<>Track deliveries and rate what you received.</>}
         actions={
           <AppButton href="/buyer/browse" endIcon={<ArrowRight />}>
             Shop again

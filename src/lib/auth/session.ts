@@ -32,6 +32,7 @@ export async function getSession(): Promise<SessionUser> {
         id: 'b_1',
         name: 'Caroline Eze',
         businessName: 'Mama Caro Catering',
+        businessType: 'Caterer',
         plan: 'premium',
         phone: '+2348010000003',
         email: 'orders@mamacaro.ng',

@@ -14,6 +14,10 @@ export interface AppQuantityStepperProps {
   /** What is being counted, for screen readers: "Increase Roma Tomatoes" */
   label?: string;
   disabled?: boolean;
+  /** boxed = one bordered control · soft = separate tinted − / + buttons (sign-up staples) */
+  variant?: 'boxed' | 'soft';
+  /** Formats the number shown, e.g. q => "15 tubers" (overrides `unit`) */
+  format?: (value: number) => React.ReactNode;
   className?: string;
 }
 
@@ -27,8 +31,40 @@ export default function AppQuantityStepper({
   unit,
   label,
   disabled,
+  variant = 'boxed',
+  format,
   className,
 }: AppQuantityStepperProps) {
+  if (variant === 'soft') {
+    return (
+      <div className={cn('inline-flex items-center gap-1 sm:gap-2', className)}>
+        <AppButton
+          variant="secondary"
+          size="icon-sm"
+          aria-label={label ? `Decrease ${label}` : 'Decrease'}
+          disabled={disabled || value <= min}
+          onClick={() => onChange(Math.max(min, value - step))}
+          className="sm:size-10"
+        >
+          <Minus strokeWidth={3} />
+        </AppButton>
+        <span className="num b2-m min-w-20 text-center text-text sm:text-base" aria-live="polite">
+          {format ? format(value) : `${value}${unit ? ` ${unit}` : ''}`}
+        </span>
+        <AppButton
+          variant="secondary"
+          size="icon-sm"
+          aria-label={label ? `Increase ${label}` : 'Increase'}
+          disabled={disabled || value >= max}
+          onClick={() => onChange(Math.min(max, value + step))}
+          className="sm:size-10"
+        >
+          <Plus strokeWidth={3} />
+        </AppButton>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(

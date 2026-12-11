@@ -29,8 +29,8 @@ export type StandingOrderInput = Omit<StandingOrder, 'id'>;
 const SEED: StandingOrder[] = [
   {
     id: 'so_weekly',
-    name: 'Weekly Tomatoes & Peppers',
-    days: ['Tuesday', 'Friday'],
+    name: 'Weekly staples',
+    days: ['Wednesday', 'Saturday'],
     lines: [
       { productId: 'p_1', quantity: 12 },
       { productId: 'p_4', quantity: 4 },
@@ -40,8 +40,8 @@ const SEED: StandingOrder[] = [
   },
   {
     id: 'so_greens',
-    name: 'Monday Greens',
-    days: ['Monday'],
+    name: 'Saturday greens',
+    days: ['Saturday'],
     lines: [
       { productId: 'p_7', quantity: 6 },
       { productId: 'p_3', quantity: 3 },

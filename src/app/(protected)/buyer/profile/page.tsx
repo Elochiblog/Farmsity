@@ -4,19 +4,20 @@ import AppButton from '@/components/AppButton';
 import AppCard from '@/components/AppCard';
 import AppList from '@/components/AppList';
 import AppOrderRow from '@/components/AppOrderRow';
-import AppPageHeader from '@/components/AppPageHeader';
 import AppDetailList from '@/components/AppDetailList';
 import { getSession, isBusiness } from '@/lib/auth/session';
 import { buyerOrders, buyerStats } from '@/lib/data/mock.data';
 import { formatNaira } from '@/lib/utils';
 import NotificationSettings from '@/app/(protected)/components/NotificationSettings';
 import PasswordSection from '@/app/(protected)/components/PasswordSection';
+import AccountLinksCard from './components/AccountLinksCard';
 import PaymentMethods from './components/PaymentMethods';
 import PlanSummaryCard from './components/PlanSummaryCard';
 import ProfileDetailsCard from './components/ProfileDetailsCard';
 import SavedAddressesCard from './components/SavedAddressesCard';
+import AppPageHeader from '@/components/AppPageHeader';
 
-export const metadata: Metadata = { title: 'Profile & settings' };
+export const metadata: Metadata = { title: 'Account' };
 
 /**
  * ONE page for profile + settings (households and businesses), instead of a separate Settings page.
@@ -36,13 +37,11 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6">
       <AppPageHeader
-        title="Profile & settings"
-        badge={
-          <p className="b2-r text-ts">
-            {business
-              ? 'Your business details, delivery addresses, notifications and password.'
-              : 'Your details, delivery addresses, notifications and password.'}
-          </p>
+        title="Account"
+        subtitle={
+          business
+            ? 'Your business details, delivery addresses, notifications and password.'
+            : 'Your details, delivery addresses, notifications and password.'
         }
       />
 
@@ -106,6 +105,7 @@ export default async function ProfilePage() {
               </section>
             </>
           )}
+          <AccountLinksCard business={business} />
         </aside>
       </div>
     </div>

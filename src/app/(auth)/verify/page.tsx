@@ -1,36 +1,27 @@
 import type { Metadata } from 'next';
 import AuthWrapper from '@/components/AuthWrapper';
-import OtpForm from '@/app/(auth)/components/OtpForm';
-import { roleForPath, safeNextPath } from '@/lib/auth/redirect';
+import VerifyCodeForm from '@/app/(auth)/components/VerifyCodeForm';
+import { SIGN_IN_PANEL } from '@/app/(auth)/components/panels';
+import { safeNextPath } from '@/lib/auth/redirect';
 
-export const metadata: Metadata = { title: 'Verify your number' };
+export const metadata: Metadata = { title: 'Enter your code' };
 
+/** Code screen for sign-in and password reset (sign-up confirms its code inside the wizard). */
 export default async function VerifyPage({ searchParams }: PageProps<'/verify'>) {
   const { next, flow } = await searchParams;
   const safeNext = safeNextPath(next);
-  const safeFlow = flow === 'signup' || flow === 'reset' ? flow : 'signin';
-  const farmer = roleForPath(safeNext) === 'farmer';
-  // "Change number" returns to where the number was typed
-  const changeHref = {
-    signin: `/sign-in?next=${encodeURIComponent(safeNext)}`,
-    reset: `/forgot-password?next=${encodeURIComponent(safeNext)}`,
-    signup: farmer ? '/sign-up/farmer' : '/sign-up/buyer',
-  }[safeFlow];
+  const safeFlow = flow === 'reset' ? 'reset' : 'signin';
+  // "Wrong number?" returns to where the number was typed
+  const changeHref = `${safeFlow === 'reset' ? '/forgot-password' : '/sign-in'}?next=${encodeURIComponent(safeNext)}`;
 
   return (
     <AuthWrapper
-      title="Check your phone."
-      description="We sent a 6-digit code by SMS to confirm the number is yours."
-      formTitle={
-        {
-          signup: 'Confirm your number',
-          reset: "Confirm it's you",
-          signin: 'Enter verification code',
-        }[safeFlow]
-      }
-      formSubtitle="Enter the 6-digit code. It expires in 10 minutes."
+      panel={SIGN_IN_PANEL}
+      nav={{ title: safeFlow === 'reset' ? 'Reset password' : 'Sign in', backHref: changeHref }}
+      title="Enter the code"
+      subtitle="We sent a 6-digit code to your phone. It expires in 10 minutes."
     >
-      <OtpForm flow={safeFlow} next={safeNext} changeHref={changeHref} />
+      <VerifyCodeForm flow={safeFlow} next={safeNext} changeHref={changeHref} />
     </AuthWrapper>
   );
 }

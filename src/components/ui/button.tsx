@@ -8,7 +8,7 @@ import { Slot } from "radix-ui"
  *  default   → solid Farmsity Green ("Quick Shop", "Continue", "Track")
  *  secondary → light green panel, green text ("Standing Orders", "View Full Earnings")
  *  outline   → white with border, green text ("View all", "Review", "Details")
- *  gold      → Earth Gold accent CTA ("Try Planner", "Order Fresh Produce" on hero)
+ *  gold      → Earth Gold accent CTA ("Order Fresh Produce" on hero)
  *  inverse   → white outline on dark/green backgrounds ("How It Works" in hero)
  *  ghost / link / destructive → utility
  */

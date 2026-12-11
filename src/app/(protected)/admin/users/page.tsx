@@ -15,10 +15,8 @@ export default async function UsersPage({ searchParams }: PageProps<'/admin/user
     <div className="space-y-6">
       <AppPageHeader
         title="Users"
-        badge={
-          <p className="b2-r text-ts">
-            Everyone with an account: household and business buyers, farmers and the Ops team.
-          </p>
+        subtitle={
+          <>Everyone with an account: household and business buyers, farmers and the Ops team.</>
         }
       />
       <UsersDirectory

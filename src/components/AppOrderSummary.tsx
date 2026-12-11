@@ -14,8 +14,22 @@ export interface AppOrderSummaryProps {
   /** Item list (checkout). Omit for a totals-only summary (basket). */
   lines?: AppOrderSummaryLine[];
   subtotalKobo: number;
+  /** Label for the subtotal row (default "Subtotal"; checkout uses "Produce") */
+  subtotalLabel?: React.ReactNode;
+  /** Farmsity service fee — row hidden when omitted */
+  serviceKobo?: number;
+  /** Small text under the service fee row */
+  serviceHint?: React.ReactNode;
   /** Omit to hide the delivery row */
   deliveryKobo?: number;
+  /** Label for the delivery row, e.g. "Delivery · Ikeja" */
+  deliveryLabel?: React.ReactNode;
+  /** Bulk (second van) surcharge — row hidden when 0 or omitted */
+  surchargeKobo?: number;
+  /** VAT on the fee and delivery — row hidden when omitted */
+  vat?: { label: React.ReactNode; amountKobo: number };
+  /** Label for the total row (default "Total") */
+  totalLabel?: React.ReactNode;
   /** e.g. { label: 'Premium discount (10%)', amountKobo: 227000 } — shown as a negative line */
   discount?: { label: string; amountKobo: number };
   totalKobo: number;
@@ -33,7 +47,14 @@ export default function AppOrderSummary({
   title = 'Order Summary',
   lines,
   subtotalKobo,
+  subtotalLabel = 'Subtotal',
+  serviceKobo,
+  serviceHint,
   deliveryKobo,
+  deliveryLabel = 'Delivery',
+  surchargeKobo,
+  vat,
+  totalLabel = 'Total',
   discount,
   totalKobo,
   count,
@@ -80,9 +101,18 @@ export default function AppOrderSummary({
 
       <dl className={cn('space-y-3', lines?.length ? 'mt-5' : 'mt-5')}>
         <div className="flex justify-between gap-4">
-          <dt className="b2-r text-ts">Subtotal</dt>
+          <dt className="b2-r text-ts">{subtotalLabel}</dt>
           <dd className="num b2-b text-text">{formatNaira(subtotalKobo)}</dd>
         </div>
+        {serviceKobo !== undefined && (
+          <div>
+            <div className="flex justify-between gap-4">
+              <dt className="b2-r text-ts">Service fee</dt>
+              <dd className="num b2-b text-text">{formatNaira(serviceKobo)}</dd>
+            </div>
+            {serviceHint && <p className="f1-r mt-0.5 max-w-60 text-ts">{serviceHint}</p>}
+          </div>
+        )}
         {discount && discount.amountKobo > 0 && (
           <div className="flex justify-between gap-4">
             <dt className="b2-r text-ts">{discount.label}</dt>
@@ -91,14 +121,26 @@ export default function AppOrderSummary({
         )}
         {deliveryKobo !== undefined && (
           <div className="flex justify-between gap-4">
-            <dt className="b2-r text-ts">Delivery</dt>
+            <dt className="b2-r text-ts">{deliveryLabel}</dt>
             <dd className={cn('num b2-b', deliveryKobo === 0 ? 'text-primary' : 'text-text')}>
               {deliveryKobo === 0 ? 'Free' : formatNaira(deliveryKobo)}
             </dd>
           </div>
         )}
+        {!!surchargeKobo && (
+          <div className="flex justify-between gap-4">
+            <dt className="b2-r text-ts">Bulk delivery (second van)</dt>
+            <dd className="num b2-b text-text">{formatNaira(surchargeKobo)}</dd>
+          </div>
+        )}
+        {vat && (
+          <div className="flex justify-between gap-4">
+            <dt className="b2-r text-ts">{vat.label}</dt>
+            <dd className="num b2-b text-text">{formatNaira(vat.amountKobo)}</dd>
+          </div>
+        )}
         <div className="flex items-baseline justify-between gap-4 border-t pt-3">
-          <dt className="b1-b text-text">Total</dt>
+          <dt className="b1-b text-text">{totalLabel}</dt>
           <dd className="num h5-b text-primary">{formatNaira(totalKobo)}</dd>
         </div>
       </dl>

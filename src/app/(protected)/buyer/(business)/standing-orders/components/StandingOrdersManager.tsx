@@ -42,16 +42,12 @@ export default function StandingOrdersManager({
   return (
     <div className="space-y-6">
       <AppPageHeader
-        title="Standing Orders"
-        badge={
-          <p className="b2-r text-ts">
-            Set recurring deliveries so you never run out of stock before an event.
-          </p>
-        }
+        title="Standing orders"
+        subtitle={<>Set recurring deliveries so you never run out of stock before an event.</>}
         actions={
           editing !== 'new' && (
             <AppButton startIcon={<Plus />} onClick={() => setEditing('new')}>
-              New Standing Order
+              New standing order
             </AppButton>
           )
         }
@@ -81,7 +77,7 @@ export default function StandingOrdersManager({
           description="Set up a recurring delivery once and we'll bring it on the same days every week."
           action={
             <AppButton startIcon={<Plus />} onClick={() => setEditing('new')}>
-              New Standing Order
+              New standing order
             </AppButton>
           }
         />

@@ -14,8 +14,8 @@ export default async function OrderManagementPage({ searchParams }: PageProps<'/
   return (
     <div className="space-y-6">
       <AppPageHeader
-        title="Order Management"
-        badge={<p className="b2-r text-ts">All household and business orders in one view.</p>}
+        title="Orders"
+        subtitle={<>All household and business orders in one view.</>}
       />
       <OrderManager initial={{ q: firstParam(sp.q), type: TYPES.includes(type) ? type : 'all' }} />
     </div>

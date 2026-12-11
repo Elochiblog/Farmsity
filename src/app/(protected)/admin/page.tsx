@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { ArrowRight, Flag, Package, TrendingUp } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppFarmerCard from '@/components/AppFarmerCard';
-import AppPageHeader from '@/components/AppPageHeader';
 import AppSectionHeader from '@/components/AppSectionHeader';
 import AppStatCard from '@/components/AppStatCard';
 import AppList from '@/components/AppList';
@@ -10,15 +9,19 @@ import { siteConfig } from '@/lib/config/site.config';
 import { adminStats, farmers } from '@/lib/data/mock.data';
 import { formatNairaCompact } from '@/lib/utils';
 import ActiveUsersCard from './components/ActiveUsersCard';
+import AppPageHeader from '@/components/AppPageHeader';
 import OrderPipeline from './components/OrderPipeline';
 import QualityFlagsPanel, { OpenFlagsCount } from './components/QualityFlagsPanel';
 
-export const metadata: Metadata = { title: 'Admin dashboard' };
+export const metadata: Metadata = { title: 'Operations' };
 
 export default function AdminDashboardPage() {
   return (
     <div className="space-y-8">
-      <AppPageHeader overline={`${siteConfig.name} Ops · Internal`} title="Admin Dashboard" />
+      <AppPageHeader
+        title="Operations"
+        subtitle={`Today across ${siteConfig.name}: orders, quality, farmers and money`}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <ActiveUsersCard />
@@ -45,7 +48,7 @@ export default function AdminDashboardPage() {
                 href="/admin/farmers?new=1"
                 endIcon={<ArrowRight />}
               >
-                Onboard New
+                Add applicant
               </AppButton>
             }
           />
