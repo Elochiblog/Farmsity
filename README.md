@@ -217,7 +217,7 @@ pnpm cf:deploy    # build and deploy from your machine (run `pnpm exec wrangler 
 - **Build command:** `pnpm exec opennextjs-cloudflare build`
 - **Deploy command:** `pnpm exec opennextjs-cloudflare deploy`
 - **Build variables:** `API_ORIGIN` (the API's URL; the `/api` rewrite is fixed at build time) and `NEXT_PUBLIC_SITE_URL`
-- **Runtime variables** (Settings → Variables and Secrets): `API_ORIGIN` again, and `AUTH_ENFORCED=true`
+- **Runtime variables** (Settings → Variables and Secrets): `API_ORIGIN` again, `AUTH_ENFORCED=true`, and `PROXY_SECRET` as a **secret** (the same value as on the API; it lets the API rate limit each visitor separately)
 
 On the API, add the site's URL to `APP_ORIGINS` and set `APP_URL` to it.
 
