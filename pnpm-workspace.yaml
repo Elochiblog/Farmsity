@@ -1,3 +1,8 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+
+# Cloudflare build tooling (OpenNext / wrangler) needs these install scripts
+onlyBuiltDependencies:
+  - esbuild
+  - workerd

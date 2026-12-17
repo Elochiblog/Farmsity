@@ -84,7 +84,10 @@ export default function FarmerSignup({
         } catch (e) {
           setFinishing(false);
           if (e instanceof ApiError && e.code === 'EMAIL_TAKEN') {
-            showError('This email already has an account', 'Sign in instead, or use another email.');
+            showError(
+              'This email already has an account',
+              'Sign in instead, or use another email.',
+            );
             go(farmerStepUrl('account'));
           } else {
             showError("Couldn't send your application", errorMessage(e));

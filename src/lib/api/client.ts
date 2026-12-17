@@ -52,11 +52,13 @@ export async function api<T>(
   if (!res.ok) {
     const details = await res.json().catch(() => undefined);
     const message = (details as { message?: string })?.message;
+    // No JSON message means the API never answered (it's down, or /api isn't forwarded to it):
+    // say so instead of showing a raw "Not Found" / "Bad Gateway".
     throw new ApiError(
       message ??
-        (res.status >= 500
-          ? 'Something went wrong on our side. Please try again.'
-          : res.statusText),
+        (res.status === 404 || res.status >= 500
+          ? "We couldn't reach the Farmsity server. Please try again in a moment."
+          : 'Something went wrong. Please try again.'),
       res.status,
       details,
     );

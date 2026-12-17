@@ -37,8 +37,8 @@ export default function VerifyEmailBanner({ email }: { email: string }) {
       title="Confirm your email"
       description={
         <>
-          We sent a link to <span className="break-all text-text">{email}</span>. Confirming it
-          lets you reset your password if you ever forget it.
+          We sent a link to <span className="break-all text-text">{email}</span>. Confirming it lets
+          you reset your password if you ever forget it.
         </>
       }
       action={

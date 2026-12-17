@@ -13,7 +13,10 @@ export default async function FarmerLayout({ children }: LayoutProps<'/farmer'>)
         id: user.id,
         nameFromProfile: true,
         name: user.name,
-        subtitle: [user.location?.split(',')[0], user.verified ? 'Verified' : 'Verification pending']
+        subtitle: [
+          user.location?.split(',')[0],
+          user.verified ? 'Verified' : 'Verification pending',
+        ]
           .filter(Boolean)
           .join(' · '),
       }}

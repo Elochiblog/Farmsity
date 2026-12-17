@@ -10,10 +10,7 @@ import AppInput from '@/components/AppInput';
 import AppNote from '@/components/AppNote';
 import { authApi } from '@/lib/api/auth.api';
 import { errorMessage } from '@/lib/api/client';
-import {
-  forgotPasswordSchema,
-  type ForgotPasswordValues,
-} from '@/lib/validations/auth.schema';
+import { forgotPasswordSchema, type ForgotPasswordValues } from '@/lib/validations/auth.schema';
 import FormAlert from './FormAlert';
 import StepActions from './StepActions';
 
@@ -42,9 +39,9 @@ export default function ForgotPasswordForm({ next }: { next: string }) {
     return (
       <div className="space-y-6">
         <AppNote icon={MailCheck}>
-          If <span className="font-bold break-all text-text">{sentTo}</span> has a Farmsity
-          account, a link to choose a new password is on its way. It works once, for 30 minutes.
-          Check your spam folder if it isn&apos;t there in a few minutes.
+          If <span className="font-bold break-all text-text">{sentTo}</span> has a Farmsity account,
+          a link to choose a new password is on its way. It works once, for 30 minutes. Check your
+          spam folder if it isn&apos;t there in a few minutes.
         </AppNote>
         <div className="flex flex-col gap-3 sm:flex-row">
           <AppButton href={`/sign-in?next=${encodeURIComponent(next)}`} size="lg">

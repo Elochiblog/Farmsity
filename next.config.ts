@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next';
 
-/** Where farmsity-api runs (server-side only; the browser only ever talks to this site). */
+/**
+ * Where farmsity-api runs (server-side only; the browser only ever talks to this site).
+ * Read when the site is BUILT (the /api rewrite below is baked into the build), so on Cloudflare
+ * set API_ORIGIN as a build variable too, not only as a runtime variable.
+ */
 const API_ORIGIN = (process.env.API_ORIGIN ?? 'http://localhost:4000').replace(/\/$/, '');
 
 const nextConfig: NextConfig = {

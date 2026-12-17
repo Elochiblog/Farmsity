@@ -41,3 +41,8 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# cloudflare (OpenNext build output, local worker vars, generated types)
+.open-next
+.wrangler
+.dev.vars*
