@@ -8,38 +8,24 @@ import { z } from 'zod';
 import AppButton from '@/components/AppButton';
 import AppPasswordInput from '@/components/AppPasswordInput';
 import { useToast } from '@/components/ToastProvider';
-import AppSkeleton from '@/components/AppSkeleton';
-import { saveAccount, setAccountPassword, useDemoAccount } from '@/lib/auth/demoAccounts';
-import { hashPassword, PASSWORD_HINT, passwordSchema, verifyPassword } from '@/lib/auth/password';
-import { useProfileEdit } from '@/lib/profile/useProfileEdits';
-import type { DemoAccount } from '@/lib/auth/demoAccounts';
+import { authApi } from '@/lib/api/auth.api';
+import { ApiError, errorMessage } from '@/lib/api/client';
+import { PASSWORD_HINT, passwordSchema } from '@/lib/validations/auth.schema';
 
 const changeSchema = z.object({ current: z.string(), next: passwordSchema });
 type ChangeValues = z.infer<typeof changeSchema>;
 
 /**
- * Password row under Phone in the profile card (both are sign-in details), with its own form and
- * button — so profile edits never need the password, and vice versa. Collapsed until opened.
- * "Set a password" for accounts that only sign in with SMS codes. No "confirm" field: the
- * show/hide button lets people check what they typed (same as sign-up).
+ * Password row under the sign-in email in the profile card, with its own form and button — so
+ * profile edits never need the password, and vice versa. Collapsed until opened. "Set a password"
+ * for accounts Ops created without one. No "confirm" field: the show/hide button lets people check
+ * what they typed (same as sign-up). Changing it signs out the user's other devices.
  */
-export default function PasswordSection({
-  userId,
-  phone: sessionPhone,
-  account: kind,
-}: {
-  userId: string;
-  phone: string;
-  /** Which kind of account, if it has to be created to hold the password (demo) */
-  account: Pick<DemoAccount, 'path' | 'accountType'>;
-}) {
+export default function PasswordSection({ hasPassword }: { hasPassword: boolean }) {
   const formId = useId();
-  const edit = useProfileEdit(userId);
-  const phone = edit?.phone ?? sessionPhone;
-  const { ready, account } = useDemoAccount(phone);
-  const hasPassword = !!account?.password;
   const [open, setOpen] = useState(false);
-  const { showSuccess } = useToast();
+  const [isSet, setIsSet] = useState(hasPassword);
+  const { showSuccess, showError } = useToast();
   const form = useForm<ChangeValues>({
     resolver: zodResolver(changeSchema),
     defaultValues: { current: '', next: '' },
@@ -51,27 +37,27 @@ export default function PasswordSection({
   };
 
   const onSubmit = form.handleSubmit(async ({ current, next }) => {
-    // TODO(Phase 2): POST /auth/change-password (server verifies the current password, rate-limited)
-    if (hasPassword) {
-      if (!(await verifyPassword(current, account!.password!))) {
+    if (isSet && !current) {
+      form.setError('current', { message: 'Enter your current password' });
+      return;
+    }
+    try {
+      await authApi.changePassword(current, next);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'WRONG_PASSWORD') {
         form.setError('current', { message: "That's not your current password" });
-        return;
-      }
-      if (current === next) {
+      } else if (e instanceof ApiError && e.code === 'SAME_PASSWORD') {
         form.setError('next', { message: 'Choose a different password from your current one' });
-        return;
+      } else {
+        showError("Couldn't change your password", errorMessage(e));
       }
+      return;
     }
-    const hash = await hashPassword(next);
-    if (!setAccountPassword(phone, hash)) {
-      // Demo session user with no stored account yet: create it so password sign-in works
-      saveAccount(phone, {
-        ...kind,
-        profile: { ...edit, phone },
-        password: hash,
-      });
-    }
-    showSuccess(hasPassword ? 'Password updated' : 'Password set', 'Use it next time you sign in.');
+    showSuccess(
+      isSet ? 'Password updated' : 'Password set',
+      'Your other devices have been signed out.',
+    );
+    setIsSet(true);
     close();
   });
 
@@ -86,24 +72,20 @@ export default function PasswordSection({
             <h3 id={`${formId}-title`} className="b2-b text-text">
               Password
             </h3>
-            {!ready ? (
-              <AppSkeleton className="mt-1 h-4 w-32" />
-            ) : (
-              <p className="f1-r text-ts">
-                {hasPassword ? (
-                  <span aria-label="Password set" className="tracking-widest">
-                    ••••••••
-                  </span>
-                ) : (
-                  'Not set · you sign in with an SMS code'
-                )}
-              </p>
-            )}
+            <p className="f1-r text-ts">
+              {isSet ? (
+                <span aria-label="Password set" className="tracking-widest">
+                  ••••••••
+                </span>
+              ) : (
+                'Not set yet'
+              )}
+            </p>
           </div>
         </div>
-        {ready && !open && (
+        {!open && (
           <AppButton variant="secondary" size="sm" onClick={() => setOpen(true)}>
-            {hasPassword ? 'Change password' : 'Set password'}
+            {isSet ? 'Change password' : 'Set password'}
           </AppButton>
         )}
       </div>
@@ -111,7 +93,7 @@ export default function PasswordSection({
       {open && (
         <form onSubmit={onSubmit} noValidate className="mt-5 space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            {hasPassword && (
+            {isSet && (
               <AppPasswordInput
                 label="Current password"
                 autoComplete="current-password"
@@ -123,7 +105,7 @@ export default function PasswordSection({
             <AppPasswordInput
               label="New password"
               autoComplete="new-password"
-              autoFocus={!hasPassword}
+              autoFocus={!isSet}
               hint={PASSWORD_HINT}
               error={errors.next?.message}
               {...form.register('next')}
@@ -134,7 +116,7 @@ export default function PasswordSection({
               Cancel
             </AppButton>
             <AppButton type="submit" loading={isSubmitting}>
-              {hasPassword ? 'Update password' : 'Set password'}
+              {isSet ? 'Update password' : 'Set password'}
             </AppButton>
           </div>
         </form>

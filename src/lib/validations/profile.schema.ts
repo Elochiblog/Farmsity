@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import { BUSINESS_TYPES } from '@/lib/constants';
+import { phoneSchema } from './auth.schema';
 
+/** Buyer Profile page. The email is the sign-in detail and stays fixed; the phone is a contact number. */
 export const profileSchema = z.object({
   firstName: z.string().trim().min(2, 'Enter your first name'),
   lastName: z.string().trim().min(2, 'Enter your last name'),
-  email: z.union([z.literal(''), z.email('Enter a valid email address')]),
+  phone: phoneSchema,
 });
-export type ProfileValues = z.infer<typeof profileSchema>;
+export type ProfileValues = z.input<typeof profileSchema>;
 
 /** Business accounts also edit the business name (shown instead of the person's name). */
 export const businessProfileSchema = profileSchema.extend({

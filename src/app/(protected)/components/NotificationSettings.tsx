@@ -158,7 +158,7 @@ export default function NotificationSettings({
           );
         })}
       </ul>
-      <p className="f1-r mt-3 text-ts">Sent by WhatsApp and SMS to your login number.</p>
+      <p className="f1-r mt-3 text-ts">Sent by WhatsApp and SMS to your phone number.</p>
     </AppCard>
   );
 }

@@ -3,16 +3,15 @@ import type { AccountType } from '@/types/auth.types';
 
 /**
  * Buyer sign-up, one place for the order, URLs and copy (used by the page and the wizard):
- *   1 phone → verify → account type → 2 kitchen setup (business, staples included) / home
+ *   1 account → account type → 2 kitchen setup (business, staples included) / home
  *   (→ waitlist if we don't deliver there) → 3 starter basket (home) → account created.
  *   Kitchens' step 3 is checking their first order in the app.
  * `?type=business` (from the homepage) pre-selects the account type.
  */
-export type BuyerStep = 'phone' | 'verify' | 'type' | 'details' | 'waitlist' | 'staples';
+export type BuyerStep = 'account' | 'type' | 'details' | 'waitlist' | 'staples';
 
 const PARAM: Record<BuyerStep, string | undefined> = {
-  phone: undefined,
-  verify: 'verify',
+  account: undefined,
   type: '2',
   details: '3',
   waitlist: 'waitlist',
@@ -21,7 +20,7 @@ const PARAM: Record<BuyerStep, string | undefined> = {
 
 export function parseBuyerStep(sp: Record<string, string | string[] | undefined>) {
   const step =
-    (Object.keys(PARAM) as BuyerStep[]).find((k) => PARAM[k] && PARAM[k] === sp.step) ?? 'phone';
+    (Object.keys(PARAM) as BuyerStep[]).find((k) => PARAM[k] && PARAM[k] === sp.step) ?? 'account';
   const type: AccountType | undefined =
     sp.type === 'business' ? 'business' : sp.type === 'household' ? 'household' : undefined;
   return { step, type };
@@ -75,20 +74,13 @@ interface StepMeta {
 export function buyerStepMeta(step: BuyerStep, type: AccountType | undefined): StepMeta {
   const business = type === 'business';
   switch (step) {
-    case 'phone':
+    case 'account':
       return {
-        eyebrow: 'Step 1 of 3 · your phone',
-        title: "What's your phone number?",
-        subtitle: "We'll send a 6-digit code by SMS. Use the number we can always reach you on.",
+        eyebrow: 'Step 1 of 3 · your account',
+        title: 'Create your account',
+        subtitle: "You'll sign in with your email and password.",
         panel: PANEL_START,
         back: 'start',
-      };
-    case 'verify':
-      return {
-        eyebrow: 'Step 1 of 3 · verify',
-        title: 'Enter the code',
-        panel: PANEL_START,
-        back: 'phone',
       };
     case 'type':
       return {
@@ -96,7 +88,7 @@ export function buyerStepMeta(step: BuyerStep, type: AccountType | undefined): S
         title: 'Who are you ordering for?',
         subtitle: 'This sets up your account. You can add more people later.',
         panel: PANEL_START,
-        back: 'phone',
+        back: 'account',
       };
     case 'details':
       return business ? KITCHEN : HOME;

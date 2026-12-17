@@ -1,42 +1,45 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleAlert, KeyRound } from 'lucide-react';
-import { z } from 'zod';
+import { KeyRound } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppPasswordInput from '@/components/AppPasswordInput';
-import { setAccountPassword } from '@/lib/auth/demoAccounts';
-import { hashPassword, PASSWORD_HINT, passwordSchema } from '@/lib/auth/password';
-import { useFinishSignIn } from '@/lib/auth/useFinishSignIn';
-import { useSignupDraft } from '@/lib/auth/useSignupDraft';
-import { formatPhoneLocal } from '@/lib/utils';
+import { useToast } from '@/components/ToastProvider';
+import { authApi } from '@/lib/api/auth.api';
+import { ApiError, errorMessage } from '@/lib/api/client';
+import { landingPath } from '@/lib/auth/redirect';
+import {
+  newPasswordSchema,
+  PASSWORD_HINT,
+  type NewPasswordValues,
+} from '@/lib/validations/auth.schema';
+import FormAlert from './FormAlert';
 import StepActions from './StepActions';
 
-const resetSchema = z.object({ password: passwordSchema });
-type ResetValues = z.infer<typeof resetSchema>;
-
-/** New password, allowed only after the SMS code on /verify?flow=reset confirmed the number. */
-export default function ResetPasswordForm({ next }: { next: string }) {
-  const phone = useSignupDraft((s) => s.resetPhone);
-  const finishSignIn = useFinishSignIn();
-  const form = useForm<ResetValues>({
-    resolver: zodResolver(resetSchema),
+/** New password, from the link in the reset email (`token`). Signs the user in when it's saved. */
+export default function ResetPasswordForm({ token, next }: { token?: string; next: string }) {
+  const router = useRouter();
+  const { showSuccess } = useToast();
+  const [linkInvalid, setLinkInvalid] = useState(!token);
+  const form = useForm<NewPasswordValues>({
+    resolver: zodResolver(newPasswordSchema),
     defaultValues: { password: '' },
   });
   const { errors, isSubmitting, isSubmitSuccessful } = form.formState;
 
-  // Opened directly / after a refresh: the confirmation lives in memory only, so start again
-  if (!phone) {
+  if (linkInvalid) {
     return (
       <AppEmptyState
         icon={KeyRound}
-        title="Confirm your number first"
-        description="For your security, we need to text you a code before you can set a new password."
+        title="This link has expired"
+        description="Reset links work once, for 30 minutes. Ask for a new one and use the latest email."
         action={
           <AppButton href={`/forgot-password?next=${encodeURIComponent(next)}`}>
-            Send code
+            Send a new link
           </AppButton>
         }
       />
@@ -44,18 +47,16 @@ export default function ResetPasswordForm({ next }: { next: string }) {
   }
 
   const onSubmit = form.handleSubmit(async ({ password }) => {
-    // TODO(Phase 2): POST /auth/reset-password with the reset token from the OTP step
-    if (!setAccountPassword(phone, await hashPassword(password))) {
-      form.setError('root', {
-        message: "We couldn't find an account for this number. Create one from Get started.",
-      });
-      throw new Error('no-account');
+    try {
+      const { user } = await authApi.resetPassword(token!, password);
+      showSuccess('Password updated', "You're signed in. Your other devices were signed out.");
+      router.replace(landingPath(user.role, next));
+      router.refresh();
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'LINK_INVALID') setLinkInvalid(true);
+      else form.setError('root', { message: errorMessage(e) });
+      throw e; // keeps isSubmitSuccessful false
     }
-    useSignupDraft.getState().setResetPhone(undefined);
-    await finishSignIn(phone, next, {
-      title: 'Password updated',
-      description: "You're signed in with your new password.",
-    });
   });
 
   return (
@@ -64,21 +65,11 @@ export default function ResetPasswordForm({ next }: { next: string }) {
       noValidate
       className="space-y-5 sm:space-y-6"
     >
-      <p className="b2-r rounded-xl bg-muted px-4 py-3 text-ts">
-        For <span className="num font-bold text-text">{formatPhoneLocal(phone)}</span>
-      </p>
-      {errors.root && (
-        <p
-          role="alert"
-          className="b2-r flex items-start gap-2 rounded-xl border border-error/30 bg-error-light px-3.5 py-3 text-error"
-        >
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {errors.root.message}
-        </p>
-      )}
+      {errors.root && <FormAlert>{errors.root.message}</FormAlert>}
       <AppPasswordInput
         label="New password"
         autoComplete="new-password"
+        autoFocus
         inputSize="lg"
         hint={PASSWORD_HINT}
         error={errors.password?.message}

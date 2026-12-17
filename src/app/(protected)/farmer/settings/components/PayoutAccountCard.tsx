@@ -46,7 +46,7 @@ export default function PayoutAccountCard({ userId }: { userId: string }) {
     setOpen(false);
   };
   const submit = form.handleSubmit(async (v) => {
-    // TODO(Phase 4): PUT /farmer/payout-account (OTP-confirmed; resolve the account name via Paystack)
+    // TODO(Phase 4): PUT /farmer/payout-account (confirm with the password; resolve the account name via Paystack)
     await mockLatency(500);
     saveEdit(userId, {
       payout: {

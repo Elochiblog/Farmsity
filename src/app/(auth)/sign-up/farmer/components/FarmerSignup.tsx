@@ -2,72 +2,59 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import OtpCodeForm from '@/app/(auth)/components/OtpCodeForm';
-import SignupPhoneStep from '@/app/(auth)/components/SignupPhoneStep';
+import SignupAccountStep from '@/app/(auth)/components/SignupAccountStep';
 import StepSkeleton from '@/app/(auth)/components/StepSkeleton';
 import { useSignupStep } from '@/app/(auth)/components/useSignupStep';
 import { useToast } from '@/components/ToastProvider';
-import { startDemoSession } from '@/lib/auth/actions';
-import { useSendCode } from '@/lib/auth/useSendCode';
-import { completeSignup, isVerified, useSignupDraft } from '@/lib/auth/useSignupDraft';
-import { signupPhoneSchema } from '@/lib/validations/signup.schema';
+import { ApiError, errorMessage } from '@/lib/api/client';
+import { completeSignup, contactFrom, useSignupDraft } from '@/lib/auth/useSignupDraft';
 import { farmerStepUrl, type FarmerStep } from '../steps';
 import ApplicationSent from './ApplicationSent';
 import FarmerFarmStep from './FarmerFarmStep';
 
 /**
- * Farmer sign-up (steps and copy in ../steps.ts): phone + SMS code, then the farm. Sending the
- * application creates the account (no bank details: they're added after the field officer's visit).
+ * Farmer sign-up (steps and copy in ../steps.ts): the account, then the farm. Sending the
+ * application creates the account in the API and signs the farmer in (no bank details: they're
+ * added after the field officer's visit).
  */
-export default function FarmerSignup({ step }: { step: FarmerStep }) {
+export default function FarmerSignup({
+  step,
+  firstName,
+}: {
+  step: FarmerStep;
+  /** Signed-in farmer's first name, for the "Application sent" screen */
+  firstName?: string;
+}) {
   const router = useRouter();
-  const { showSuccess } = useToast();
-  const sendCode = useSendCode();
+  const { showError } = useToast();
   const draft = useSignupDraft((s) => s.farmer);
-  const sentTo = useSignupDraft((s) => s.phone);
-  const verifiedPhone = useSignupDraft((s) => s.verifiedPhone);
-  const { setFarmer, setVerifiedPhone } = useSignupDraft.getState();
+  const password = useSignupDraft((s) => s.password);
+  const { setFarmer, setPassword } = useSignupDraft.getState();
   // The draft is cleared on submit: don't let the guard bounce back to step 1 mid-redirect
   const [finishing, setFinishing] = useState(false);
 
-  const contact = signupPhoneSchema.safeParse(draft.contact);
-  const phone = contact.success ? contact.data.phone : undefined;
   const earlierDone: Record<FarmerStep, boolean> = {
-    phone: true,
-    verify: !!phone && sentTo === phone,
-    farm: !!phone && verifiedPhone === phone,
+    account: true,
+    // Step 1 counts as done only while its password is in memory (it's never stored)
+    farm: !!contactFrom(draft.contact) && !!password,
     done: true,
   };
-  const { ready, go } = useSignupStep(earlierDone[step] || finishing, farmerStepUrl('phone'));
+  const { ready, go } = useSignupStep(earlierDone[step] || finishing, farmerStepUrl('account'));
 
-  if (step === 'done') return <ApplicationSent />;
-  if (!ready) return <StepSkeleton fields={step === 'farm' ? 5 : 2} />;
+  if (step === 'done') return <ApplicationSent firstName={firstName} />;
+  if (!ready) return <StepSkeleton fields={step === 'farm' ? 5 : 4} />;
 
-  if (step === 'phone') {
+  if (step === 'account') {
     return (
-      <SignupPhoneStep
-        defaults={{ phone: '', name: '', ...draft.contact }}
+      <SignupAccountStep
+        defaults={{ name: '', email: '', phone: '', password: password ?? '', ...draft.contact }}
         nameLabel="Your full name"
+        phoneHint="Order requests and your field officer's calls come to this number."
         note="We send order requests by SMS and WhatsApp, in the language you choose."
-        onDone={async (normalised, values) => {
-          setFarmer({ contact: values });
-          if (isVerified(normalised)) return go(farmerStepUrl('farm'));
-          if (!(await sendCode(normalised))) throw new Error('not-sent');
-          go(farmerStepUrl('verify'));
-        }}
-      />
-    );
-  }
-
-  if (step === 'verify') {
-    return (
-      <OtpCodeForm
-        phone={phone}
-        changeHref={farmerStepUrl('phone')}
-        note="Next: tell us about your farm."
-        onVerify={async () => {
-          setVerifiedPhone(phone!);
-          showSuccess('Number confirmed');
+        signInHref="/sign-in?next=/farmer"
+        onDone={(contact, pw) => {
+          setFarmer({ contact });
+          setPassword(pw);
           go(farmerStepUrl('farm'));
         }}
       />
@@ -90,9 +77,20 @@ export default function FarmerSignup({ step }: { step: FarmerStep }) {
       onDone={async (farm) => {
         setFarmer({ farm });
         setFinishing(true);
-        await startDemoSession('/farmer');
-        await completeSignup('farmer');
-        router.replace(farmerStepUrl('done'));
+        try {
+          await completeSignup('farmer');
+          router.replace(farmerStepUrl('done'));
+          router.refresh();
+        } catch (e) {
+          setFinishing(false);
+          if (e instanceof ApiError && e.code === 'EMAIL_TAKEN') {
+            showError('This email already has an account', 'Sign in instead, or use another email.');
+            go(farmerStepUrl('account'));
+          } else {
+            showError("Couldn't send your application", errorMessage(e));
+          }
+          throw e; // lets the button work again
+        }
       }}
     />
   );

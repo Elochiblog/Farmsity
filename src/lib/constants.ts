@@ -10,9 +10,11 @@ export const DELIVERY_WINDOWS = [
 export const DELIVERY_FEE_KOBO = 80_000;
 export const FREE_DELIVERY_MIN_KOBO = 1_000_000;
 
-export const ACCOUNT_TYPE_COOKIE = 'fs-account-type';
+/** Auth cookies, set by the API (farmsity-api/src/auth/auth.cookies.ts) */
 export const ROLE_COOKIE = 'fs-role';
 export const SESSION_COOKIE = 'fs-session';
+/** Request header src/proxy.ts adds: the dashboard path asked for (sign-in returns there) */
+export const PATH_HEADER = 'x-farmsity-path';
 
 /**
  * Farmer sign-up crop list, searchable (local names in brackets so "rodo" or "ewedu" match).

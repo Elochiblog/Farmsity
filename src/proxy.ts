@@ -1,25 +1,29 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { ROLE_COOKIE, SESSION_COOKIE } from '@/lib/constants';
+import { PATH_HEADER, ROLE_COOKIE, SESSION_COOKIE } from '@/lib/constants';
 
 /**
- * Route protection (Next.js 16 "proxy", formerly middleware). Runs on the server before a
- * dashboard page renders:
+ * Route protection (Next.js 16 "proxy", formerly middleware). Runs before a dashboard page renders:
  *   no session cookie        → /sign-in?next=<requested path>
  *   wrong portal for role    → that role's own portal (/buyer, /farmer, /admin)
+ * Both cookies are set by the API at sign-in. This is the fast first check; getSession() then asks
+ * the API whether the session is still valid (expired / revoked sessions go to sign-in too).
  * Business-only buyer routes are additionally guarded in app/(protected)/buyer/(business)/layout.tsx.
  *
  * ON by default. Set AUTH_ENFORCED=false (e.g. for design reviews) to open every dashboard.
- * This only checks that the cookies exist — once real auth lands, also verify the session token
- * (signature/expiry) here or in getSession().
  */
 const PORTALS = ['buyer', 'farmer', 'admin'];
 
 export function proxy(request: NextRequest) {
-  if (process.env.AUTH_ENFORCED === 'false') return NextResponse.next();
+  const { pathname, search } = request.nextUrl;
+  // Lets getSession() send an expired session back here after sign-in
+  const forward = new Headers(request.headers);
+  forward.set(PATH_HEADER, pathname + search);
+  const next = () => NextResponse.next({ request: { headers: forward } });
+
+  if (process.env.AUTH_ENFORCED === 'false') return next();
 
   const session = request.cookies.get(SESSION_COOKIE)?.value;
   const role = request.cookies.get(ROLE_COOKIE)?.value;
-  const { pathname, search } = request.nextUrl;
   const portal = pathname.split('/')[1];
 
   if (!session) {
@@ -30,7 +34,7 @@ export function proxy(request: NextRequest) {
   if (role && PORTALS.includes(role) && role !== portal) {
     return NextResponse.redirect(new URL(`/${role}`, request.url));
   }
-  return NextResponse.next();
+  return next();
 }
 
 export const config = {

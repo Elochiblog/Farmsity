@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { BUSINESS_TYPES, NIGERIAN_BANKS, YEARS_FARMING, MAX_FARM_PRODUCE } from '@/lib/constants';
 import { DELIVERY_DAYS, KITCHEN_DELIVERY_DAYS, RECEIVING_WINDOWS } from '@/lib/delivery/zones';
 import { HOUSEHOLD_SIZES } from '@/lib/signup/staples';
-import { phoneSchema } from './auth.schema';
+import { emailSchema, passwordSchema, phoneSchema } from './auth.schema';
 import { fullAddress } from './profile.schema';
 
 const optionalEmail = z.union([z.literal(''), z.email('Enter a valid email address')]);
@@ -10,15 +10,20 @@ const ticked = (message: string) => z.boolean().refine((v) => v, message);
 const picked = <T extends readonly [string, ...string[]]>(options: T, message: string) =>
   z.union([z.literal(''), z.enum(options)]).refine((v) => v !== '', { message });
 
-/* ── Both sign-ups, step 1: phone + name, then the SMS code ──────── */
+/* ── Both sign-ups, step 1: your account (email + password to sign in, phone to reach you) ── */
 
-export const signupPhoneSchema = z.object({
-  phone: phoneSchema,
+/** What the draft keeps between steps (sessionStorage). The password is never stored. */
+export const signupContactSchema = z.object({
   name: z.string().trim().min(2, 'Enter your name').max(60, 'Keep it under 60 characters'),
+  email: emailSchema,
+  phone: phoneSchema,
 });
-export type SignupPhoneValues = z.input<typeof signupPhoneSchema>;
+export type SignupContactValues = z.input<typeof signupContactSchema>;
 
-/* ── Buyer: 1 Phone → verify → account type → 2 Kitchen (with staples) / Home → 3 Starter basket ── */
+export const signupAccountSchema = signupContactSchema.extend({ password: passwordSchema });
+export type SignupAccountValues = z.input<typeof signupAccountSchema>;
+
+/* ── Buyer: 1 Account → account type → 2 Kitchen (with staples) / Home → 3 Starter basket ── */
 
 export const businessDetailsSchema = z.object({
   businessName: z.string().trim().min(2, 'Enter your business name').max(60),
@@ -52,7 +57,7 @@ export const staplesSchema = z.object({
 });
 export type StaplesValues = z.input<typeof staplesSchema>;
 
-/* ── Farmer: 1 Phone → verify → 2 Your farm ──────────────────────── */
+/* ── Farmer: 1 Account → 2 Your farm ─────────────────────────────── */
 
 export const FARMER_SUPPLIES = ['Crops', 'Fish', 'Meat or poultry'] as const;
 export const FARMER_CROPS = [
@@ -126,9 +131,9 @@ const farmerBankSchema = z.object({
   confirmAccount: ticked('Please confirm this is your active account'),
 });
 
-/** Farm profile (farmer Profile page): about + farm details, phone stays fixed. */
+/** Farm profile (farmer Settings page): about + farm details. The email is the sign-in detail and stays fixed. */
 export const farmProfileSchema = farmerAboutSchema
-  .omit({ phone: true })
+  .omit({ email: true })
   .extend(farmerFarmSchema.shape);
 export type FarmProfileValues = z.input<typeof farmProfileSchema>;
 

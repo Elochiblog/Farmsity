@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import AuthWrapper from '@/components/AuthWrapper';
-import PhoneForm from '@/app/(auth)/components/PhoneForm';
+import ForgotPasswordForm from '@/app/(auth)/components/ForgotPasswordForm';
 import { SIGN_IN_PANEL } from '@/app/(auth)/components/panels';
 import { safeNextPath } from '@/lib/auth/redirect';
 
 export const metadata: Metadata = { title: 'Forgot password' };
 
-/** Forgot password: phone → SMS code (/verify?flow=reset) → /reset-password. */
+/** Forgot password: email → a reset link by email → /reset-password?token=… */
 export default async function ForgotPasswordPage({ searchParams }: PageProps<'/forgot-password'>) {
   const { next } = await searchParams;
   const safeNext = safeNextPath(next);
@@ -15,9 +15,9 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<'/f
       panel={SIGN_IN_PANEL}
       nav={{ title: 'Reset password', backHref: `/sign-in?next=${encodeURIComponent(safeNext)}` }}
       title="Forgot your password?"
-      subtitle="Enter the number you registered with. We'll text you a code to choose a new one."
+      subtitle="Enter the email you signed up with. We'll send you a link to choose a new one."
     >
-      <PhoneForm flow="reset" next={safeNext} submitLabel="Send code" />
+      <ForgotPasswordForm next={safeNext} />
     </AuthWrapper>
   );
 }

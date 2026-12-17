@@ -12,9 +12,12 @@ export default async function FarmerLayout({ children }: LayoutProps<'/farmer'>)
       user={{
         id: user.id,
         nameFromProfile: true,
-        name: user.role === 'farmer' ? user.name : 'Mama Toyin Adeyemi',
-        subtitle: 'Abeokuta · Verified',
+        name: user.name,
+        subtitle: [user.location?.split(',')[0], user.verified ? 'Verified' : 'Verification pending']
+          .filter(Boolean)
+          .join(' · '),
       }}
+      unverifiedEmail={user.emailVerified ? undefined : user.email}
     >
       {children}
     </DashboardShell>

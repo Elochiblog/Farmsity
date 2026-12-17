@@ -1,18 +1,17 @@
 import type { AuthPanel } from '@/components/AuthWrapper';
 
-/** Farmer sign-up: 1 phone → verify → 2 your farm → application sent. */
-export type FarmerStep = 'phone' | 'verify' | 'farm' | 'done';
+/** Farmer sign-up: 1 your account → 2 your farm → application sent. */
+export type FarmerStep = 'account' | 'farm' | 'done';
 
 const PARAM: Record<FarmerStep, string | undefined> = {
-  phone: undefined,
-  verify: 'verify',
+  account: undefined,
   farm: '2',
   done: 'done',
 };
 
 export function parseFarmerStep(sp: Record<string, string | string[] | undefined>): FarmerStep {
   return (
-    (Object.keys(PARAM) as FarmerStep[]).find((k) => PARAM[k] && PARAM[k] === sp.step) ?? 'phone'
+    (Object.keys(PARAM) as FarmerStep[]).find((k) => PARAM[k] && PARAM[k] === sp.step) ?? 'account'
   );
 }
 
@@ -45,27 +44,20 @@ export function farmerStepMeta(step: FarmerStep): {
   back: FarmerStep | 'start';
 } {
   switch (step) {
-    case 'phone':
+    case 'account':
       return {
-        eyebrow: 'Step 1 of 2 · your phone',
-        title: "What's your phone number?",
-        subtitle: "We'll send a 6-digit code by SMS. Order requests come to this number.",
+        eyebrow: 'Step 1 of 2 · your account',
+        title: 'Create your account',
+        subtitle: "You'll sign in with your email and password to track your application.",
         panel: PANEL_START,
         back: 'start',
-      };
-    case 'verify':
-      return {
-        eyebrow: 'Step 1 of 2 · verify',
-        title: 'Enter the code',
-        panel: PANEL_START,
-        back: 'phone',
       };
     case 'farm':
       return {
         eyebrow: 'Farmer application',
         title: 'Tell us about your farm',
         panel: PANEL_APPLICATION,
-        back: 'phone',
+        back: 'account',
       };
     case 'done':
       return { eyebrow: 'Farmer application', panel: PANEL_APPLICATION, back: 'start' };

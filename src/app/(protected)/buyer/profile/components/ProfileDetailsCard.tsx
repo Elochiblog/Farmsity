@@ -13,7 +13,7 @@ import { useToast } from '@/components/ToastProvider';
 import { mockLatency } from '@/lib/api/mockLatency';
 import { BUSINESS_TYPES } from '@/lib/constants';
 import { useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
-import { formatPhone, initials } from '@/lib/utils';
+import { formatPhone, formatPhoneLocal, initials } from '@/lib/utils';
 import {
   businessProfileSchema,
   profileSchema,
@@ -23,8 +23,8 @@ import {
 type Values = ProfileValues & { businessName?: string; businessType?: string };
 
 /**
- * Avatar + name header with view/edit toggle for name, email (and business name for business accounts).
- * Phone is read-only (changing it needs OTP).
+ * Avatar + name header with view/edit toggle for name, phone (and business name for business accounts).
+ * The email is read-only: it's what the user signs in with.
  */
 export default function ProfileDetailsCard({
   userId,
@@ -36,7 +36,9 @@ export default function ProfileDetailsCard({
 }: {
   userId: string;
   name: string;
-  email?: string;
+  /** Sign-in email (session) */
+  email: string;
+  /** Contact number (session) */
   phone: string;
   /** Set for business accounts (the session's name until the user's own loads) */
   businessName?: string;
@@ -50,7 +52,7 @@ export default function ProfileDetailsCard({
   const saved: Values = {
     firstName: edit?.firstName ?? first,
     lastName: edit?.lastName ?? rest.join(' '),
-    email: edit?.email ?? email ?? '',
+    phone: formatPhoneLocal(edit?.phone ?? phone),
     ...(business && {
       businessName: edit?.businessName || businessName,
       businessType: edit?.businessType ?? '',
@@ -72,7 +74,8 @@ export default function ProfileDetailsCard({
   const onSubmit = form.handleSubmit(async (values) => {
     // TODO(Phase 3): PATCH /me
     await mockLatency(500);
-    saveEdit(userId, values); // also updates the top-bar avatar menu
+    // Stored normalised (+234…), like the session's number
+    saveEdit(userId, { ...values, phone: profileSchema.shape.phone.parse(values.phone) }); // also updates the top-bar avatar menu
     setEditing(false);
     showSuccess('Profile updated');
   });
@@ -86,7 +89,7 @@ export default function ProfileDetailsCard({
         <div className="min-w-0 flex-1 basis-40">
           <h2 className="h5-b truncate text-text">{fullName}</h2>
           <p className="b2-r mt-0.5 text-ts">
-            {saved.email && <span className="break-all">{saved.email} · </span>}
+            <span className="break-all">{email}</span> ·{' '}
             <span className="num whitespace-nowrap">{prettyPhone}</span>
           </p>
           <AppPill tone="verified" caps className="mt-2 max-w-full">
@@ -149,28 +152,24 @@ export default function ProfileDetailsCard({
             />
           </div>
           <AppInput
-            label={business ? 'Contact Email' : 'Email'}
-            type="email"
-            autoComplete="email"
-            hint={
-              editing
-                ? business
-                  ? 'Invoices and receipts are sent here'
-                  : 'For receipts and order updates'
-                : undefined
-            }
-            error={errors.email?.message}
+            label={business ? 'Contact Phone' : 'Phone'}
+            prefix={editing ? '+234' : undefined}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            hint={editing ? 'Your rider calls this number on delivery day' : undefined}
+            error={errors.phone?.message}
             readOnly={!editing}
             className={readOnlyClass}
-            {...form.register('email')}
+            {...form.register('phone')}
           />
         </div>
         <AppInput
-          label="Phone"
-          value={prettyPhone}
+          label="Email"
+          value={email}
           readOnly
           className={readOnlyClass}
-          hint="Your login number. To change it, contact support: we'll confirm the new number by SMS code."
+          hint={`You sign in with this email${business ? ', and invoices and receipts go here' : ', and receipts go here'}. To change it, contact support.`}
           startAddon={<Lock className="size-3.5" aria-label="Locked" />}
         />
 

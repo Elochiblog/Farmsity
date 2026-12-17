@@ -15,7 +15,7 @@ import { useToast } from '@/components/ToastProvider';
 import { mockLatency } from '@/lib/api/mockLatency';
 import { FARM_PRODUCE_GROUPS, MAX_FARM_PRODUCE, YEARS_FARMING } from '@/lib/constants';
 import { fullName, useProfileEdit, useProfileEdits } from '@/lib/profile/useProfileEdits';
-import { formatPhone } from '@/lib/utils';
+import { formatPhone, formatPhoneLocal } from '@/lib/utils';
 import { farmProfileSchema, type FarmProfileValues } from '@/lib/validations/signup.schema';
 import type { Farmer } from '@/types/catalogue.types';
 import FarmerVerifiedPill from '../../components/FarmerVerifiedPill';
@@ -23,17 +23,21 @@ import { farmFallback } from './farmDefaults';
 
 /**
  * Farmer details + farm details with a view/edit toggle (same pattern as the buyer profile card).
- * Phone is read-only; the password section is passed in as `children`.
+ * The email is the sign-in detail (read-only); the password section is passed in as `children`.
  */
 export default function FarmProfileCard({
   userId,
   farmer,
+  email,
   phone,
   children,
 }: {
   userId: string;
   /** Session farmer (the fallback until the farmer saves their own details) */
   farmer: Farmer;
+  /** Sign-in email (session) */
+  email: string;
+  /** Contact number (session) */
   phone: string;
   children?: React.ReactNode;
 }) {
@@ -44,7 +48,7 @@ export default function FarmProfileCard({
   const farm = edit?.farm ?? farmFallback(farmer);
   const saved: FarmProfileValues = {
     fullName: (edit && fullName(edit)) || farmer.name,
-    email: edit?.email ?? '',
+    phone: formatPhoneLocal(edit?.phone ?? phone),
     location: edit?.location || farmer.location,
     ...farm,
     yearsFarming: farm.yearsFarming as FarmProfileValues['yearsFarming'],
@@ -64,7 +68,7 @@ export default function FarmProfileCard({
     saveEdit(userId, {
       firstName,
       lastName: rest.join(' '),
-      email: v.email,
+      phone: v.phone,
       location: v.location,
       farm: {
         farmName: v.farmName,
@@ -84,7 +88,7 @@ export default function FarmProfileCard({
         <div className="min-w-0 flex-1 basis-40">
           <h2 className="h5-b break-words text-text">{saved.fullName}</h2>
           <p className="b2-r mt-0.5 text-ts">
-            {saved.email && <span className="break-all">{saved.email} · </span>}
+            <span className="break-all">{email}</span> ·{' '}
             <span className="num whitespace-nowrap">{prettyPhone}</span>
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -120,21 +124,24 @@ export default function FarmProfileCard({
               {...form.register('fullName')}
             />
             <AppInput
-              label="Email (optional)"
-              type="email"
-              autoComplete="email"
+              label="Phone"
+              prefix={editing ? '+234' : undefined}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
               readOnly={!editing}
               className={readOnly}
-              error={errors.email?.message}
-              {...form.register('email')}
+              hint={editing ? 'Where order requests and field-officer calls come.' : undefined}
+              error={errors.phone?.message}
+              {...form.register('phone')}
             />
           </div>
           <AppInput
-            label="Phone"
-            value={prettyPhone}
+            label="Email"
+            value={email}
             readOnly
             className={readOnly}
-            hint="Your login number and where order alerts go. To change it, contact support: we'll confirm the new number by SMS code."
+            hint="You sign in with this email. To change it, contact support."
             startAddon={<Lock className="size-3.5" aria-label="Locked" />}
           />
         </fieldset>

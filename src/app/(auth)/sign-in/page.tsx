@@ -15,7 +15,7 @@ export default async function SignInPage({ searchParams }: PageProps<'/sign-in'>
       panel={SIGN_IN_PANEL}
       align="center"
       title="Welcome back"
-      subtitle="Sign in with the phone number on your account."
+      subtitle="Sign in with your email and password."
     >
       <Suspense>
         <SignInNotices />
