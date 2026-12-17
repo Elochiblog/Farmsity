@@ -15,6 +15,10 @@ export const ROLE_COOKIE = 'fs-role';
 export const SESSION_COOKIE = 'fs-session';
 /** Request header src/proxy.ts adds: the dashboard path asked for (sign-in returns there) */
 export const PATH_HEADER = 'x-farmsity-path';
+/** Request headers src/proxy.ts adds to /api calls it forwards: the visitor's IP, and the shared
+ *  secret that tells farmsity-api to trust it (for per-visitor rate limits) */
+export const CLIENT_IP_HEADER = 'x-farmsity-client-ip';
+export const PROXY_SECRET_HEADER = 'x-farmsity-proxy-secret';
 
 /**
  * Farmer sign-up crop list, searchable (local names in brackets so "rodo" or "ewedu" match).
