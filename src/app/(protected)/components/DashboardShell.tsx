@@ -4,6 +4,7 @@ import type { AppUserMenuProps } from '@/components/AppUserMenu';
 import AppBottomNav from './AppBottomNav';
 import AppTopbar from './AppTopbar';
 import AppSidebar from './AppSidebar';
+import VerifyEmailBanner from './VerifyEmailBanner';
 import { accountMenu, forAccount, getNav } from '@/lib/config/nav.config';
 import { cn } from '@/lib/utils';
 import type { Role } from '@/types/auth.types';
@@ -25,6 +26,8 @@ export interface DashboardShellProps {
   /** Wider content column for data-heavy pages (Ops console) */
   wide?: boolean;
   user: AppUserMenuProps['user'];
+  /** The signed-in user's email while it's unconfirmed: shows the "confirm your email" banner */
+  unverifiedEmail?: string;
   children: React.ReactNode;
 }
 
@@ -40,6 +43,7 @@ export default function DashboardShell({
   topbar,
   wide = false,
   user,
+  unverifiedEmail,
   children,
 }: DashboardShellProps) {
   const nav = getNav(portal, showBusinessTools);
@@ -76,6 +80,7 @@ export default function DashboardShell({
               phoneHeader ? 'pt-[max(1.25rem,env(safe-area-inset-top))]' : 'pt-6',
             )}
           >
+            {unverifiedEmail && <VerifyEmailBanner email={unverifiedEmail} />}
             {children}
           </div>
         </main>

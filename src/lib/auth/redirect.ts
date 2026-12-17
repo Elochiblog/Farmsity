@@ -17,3 +17,12 @@ export function roleForPath(path: string): Role {
   const seg = path.split('/')[1] as Role;
   return PORTALS.includes(seg) ? seg : 'buyer';
 }
+
+/**
+ * Where to go after signing in: back to `next` when it's in the user's own portal, otherwise
+ * their portal's home (a farmer who followed a /buyer link lands on /farmer).
+ */
+export function landingPath(role: Role, next: string) {
+  const path = safeNextPath(next, `/${role}`);
+  return path.split(/[/?#]/)[1] === role ? path : `/${role}`;
+}

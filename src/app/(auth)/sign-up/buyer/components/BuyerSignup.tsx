@@ -2,26 +2,19 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import OtpCodeForm from '@/app/(auth)/components/OtpCodeForm';
-import SignupPhoneStep from '@/app/(auth)/components/SignupPhoneStep';
+import SignupAccountStep from '@/app/(auth)/components/SignupAccountStep';
 import StepSkeleton from '@/app/(auth)/components/StepSkeleton';
 import { useSignupStep } from '@/app/(auth)/components/useSignupStep';
 import { useToast } from '@/components/ToastProvider';
-import { startDemoSession } from '@/lib/auth/actions';
-import { useSendCode } from '@/lib/auth/useSendCode';
-import { completeSignup, isVerified, useSignupDraft } from '@/lib/auth/useSignupDraft';
+import { ApiError, errorMessage } from '@/lib/api/client';
+import { completeSignup, contactFrom, useSignupDraft } from '@/lib/auth/useSignupDraft';
 import StarterBasketPicker from '@/app/(protected)/buyer/components/StarterBasketPicker';
-import { DEMO_USER_ID } from '@/lib/auth/demoAccounts';
 import { useBasket } from '@/lib/basket/useBasket';
 import { DELIVERY_DAYS, zoneFor } from '@/lib/delivery/zones';
 import { useHouseholdPlans } from '@/lib/household/useHouseholdPlan';
 import { defaultStaples, stapleLines } from '@/lib/signup/staples';
-import {
-  businessDetailsSchema,
-  homeDetailsSchema,
-  signupPhoneSchema,
-} from '@/lib/validations/signup.schema';
-import type { AccountType } from '@/types/auth.types';
+import { businessDetailsSchema, homeDetailsSchema } from '@/lib/validations/signup.schema';
+import type { AccountType, SessionUser } from '@/types/auth.types';
 import { buyerStepUrl, type BuyerStep } from '../steps';
 import AccountTypeStep from './AccountTypeStep';
 import HomeDetailsStep from './HomeDetailsStep';
@@ -29,8 +22,7 @@ import KitchenSetupStep from './KitchenSetupStep';
 import WaitlistStep from './WaitlistStep';
 
 const SKELETON_FIELDS: Record<BuyerStep, number> = {
-  phone: 2,
-  verify: 1,
+  account: 4,
   type: 2,
   details: 6,
   waitlist: 1,
@@ -38,8 +30,8 @@ const SKELETON_FIELDS: Record<BuyerStep, number> = {
 };
 
 /**
- * Buyer sign-up (steps and copy in ../steps.ts). The SMS code is confirmed on step 1, then the
- * account is created at the end with the session started straight away:
+ * Buyer sign-up (steps and copy in ../steps.ts). Step 1 collects the sign-in details; the account
+ * is created in the API on the last step, which also signs the user in:
  * business → kitchen setup (details + staples, saved as a standing order) → /buyer/basket, where
  * step 3 is checking the first order · home → starter basket → /buyer/checkout.
  */
@@ -51,53 +43,55 @@ export default function BuyerSignup({
   type?: AccountType;
 }) {
   const router = useRouter();
-  const { showSuccess } = useToast();
-  const sendCode = useSendCode();
+  const { showSuccess, showError } = useToast();
   const draft = useSignupDraft((s) => s.buyer);
-  const sentTo = useSignupDraft((s) => s.phone);
-  const verifiedPhone = useSignupDraft((s) => s.verifiedPhone);
-  const { setBuyer, setVerifiedPhone, clear } = useSignupDraft.getState();
+  const password = useSignupDraft((s) => s.password);
+  const { setBuyer, setPassword, clear } = useSignupDraft.getState();
   // Set while the account is created / the waitlist joined: the draft is cleared then, and the step
   // guard mustn't send the user back to step 1 before the redirect lands
   const [finishing, setFinishing] = useState(false);
 
-  const contact = signupPhoneSchema.safeParse(draft.contact);
-  const phone = contact.success ? contact.data.phone : undefined;
-  const verified = !!phone && verifiedPhone === phone;
+  // Step 1 counts as done only while its password is in memory (it's never stored)
+  const accountDone = !!contactFrom(draft.contact) && !!password;
   const type = draft.accountType;
   const business = type === 'business';
   const address = business ? draft.business?.addresses?.[0] : draft.home?.address;
   const detailsDone = (business ? businessDetailsSchema : homeDetailsSchema).safeParse(
     business ? draft.business : draft.home,
   ).success;
-  const onType = verified && !!type && type === urlType;
+  const onType = accountDone && !!type && type === urlType;
 
   const earlierDone: Record<BuyerStep, boolean> = {
-    phone: true,
-    verify: !!phone && sentTo === phone,
-    type: verified,
+    account: true,
+    type: accountDone,
     details: onType,
     waitlist: onType && !!address,
     staples: onType && detailsDone && !!zoneFor(address),
   };
   const { ready, go } = useSignupStep(
     earlierDone[step] || finishing,
-    buyerStepUrl('phone', urlType),
+    buyerStepUrl('account', urlType),
   );
   const to = (s: BuyerStep, t = type ?? urlType) => go(buyerStepUrl(s, t));
 
-  /** Creates the account, starts the session and lands on the first order. */
-  const finish = async (redirect: string, after: () => void, message: string) => {
+  /** Creates the account (signed in straight away) and lands on the first order. */
+  const finish = async (redirect: string, after: (user: SessionUser) => void, message: string) => {
     setFinishing(true);
     try {
-      const { redirectTo } = await startDemoSession(redirect, type);
-      const { firstName } = await completeSignup('buyer');
-      after();
-      showSuccess(`Welcome to Farmsity${firstName ? `, ${firstName}` : ''}!`, message);
-      router.replace(redirectTo);
+      const user = await completeSignup('buyer');
+      after(user);
+      showSuccess(`Welcome to Farmsity, ${user.firstName}!`, message);
+      router.replace(redirect);
+      router.refresh();
     } catch (e) {
       setFinishing(false);
-      throw e;
+      if (e instanceof ApiError && e.code === 'EMAIL_TAKEN') {
+        showError('This email already has an account', 'Sign in instead, or use another email.');
+        to('account');
+      } else {
+        showError("Couldn't create your account", errorMessage(e));
+      }
+      throw e; // lets the step's button work again
     }
   };
 
@@ -134,30 +128,16 @@ export default function BuyerSignup({
   if (!ready) return <StepSkeleton fields={SKELETON_FIELDS[step]} />;
 
   switch (step) {
-    case 'phone':
+    case 'account':
       return (
-        <SignupPhoneStep
-          defaults={{ phone: '', name: '', ...draft.contact }}
+        <SignupAccountStep
+          defaults={{ name: '', email: '', phone: '', password: password ?? '', ...draft.contact }}
+          phoneHint="Your rider calls this number on delivery day."
           note="We send order updates by SMS and WhatsApp. You can change this later."
-          onDone={async (normalised, values) => {
-            setBuyer({ contact: values });
-            // Came back after confirming this number: no need for a new code
-            if (isVerified(normalised)) return to('type');
-            if (!(await sendCode(normalised))) throw new Error('not-sent');
-            to('verify');
-          }}
-        />
-      );
-
-    case 'verify':
-      return (
-        <OtpCodeForm
-          phone={phone}
-          changeHref={buyerStepUrl('phone', urlType)}
-          note="Next: tell us who you are ordering for."
-          onVerify={async () => {
-            setVerifiedPhone(phone!);
-            showSuccess('Number confirmed');
+          signInHref="/sign-in"
+          onDone={(contact, pw) => {
+            setBuyer({ contact });
+            setPassword(pw);
             to('type');
           }}
         />
@@ -213,7 +193,7 @@ export default function BuyerSignup({
             to(detailsDone ? 'staples' : 'details');
           }}
           onJoin={async (where) => {
-            // TODO(Phase 2): POST /waitlist { phone, address: where, accountType }
+            // TODO(Phase 3): POST /waitlist { email, phone, address: where, accountType }
             showSuccess(
               "You're on the waitlist",
               `We'll message you on WhatsApp when deliveries reach ${where.split(',').at(-1)?.trim() || 'you'}.`,
@@ -234,11 +214,9 @@ export default function BuyerSignup({
           onContinue={(basket) =>
             finish(
               '/buyer/checkout',
-              () => {
+              (user) => {
                 useBasket.getState().replace(basket.lines);
-                useHouseholdPlans
-                  .getState()
-                  .setPlan(DEMO_USER_ID.household, { basketId: basket.id });
+                useHouseholdPlans.getState().setPlan(user.id, { basketId: basket.id });
               },
               `Your ${basket.name.toLowerCase()} is ready. Check the delivery and pay.`,
             )

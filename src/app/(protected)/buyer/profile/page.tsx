@@ -21,7 +21,7 @@ export const metadata: Metadata = { title: 'Account' };
 
 /**
  * ONE page for profile + settings (households and businesses), instead of a separate Settings page.
- * Left: who you are + sign-in details (phone, password), where we deliver, (households) recent orders.
+ * Left: who you are + sign-in details (email, password), where we deliver, (households) recent orders.
  * Right: notifications, then payment methods + stats (households) or plan (businesses).
  */
 export default async function ProfilePage() {
@@ -54,11 +54,7 @@ export default async function ProfilePage() {
             phone={user.phone}
             businessName={business ? (user.businessName ?? '') : undefined}
           >
-            <PasswordSection
-              userId={user.id}
-              phone={user.phone}
-              account={{ path: 'buyer', accountType: business ? 'business' : 'household' }}
-            />
+            <PasswordSection hasPassword={user.hasPassword} />
           </ProfileDetailsCard>
           <SavedAddressesCard />
           {!business && (

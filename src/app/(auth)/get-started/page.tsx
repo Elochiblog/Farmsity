@@ -19,7 +19,7 @@ export default function GetStartedPage() {
       }}
       align="center"
       title={`How will you use ${siteConfig.name}?`}
-      subtitle="One phone number, one account. Choose a path to start."
+      subtitle="One email, one account. Choose a path to start."
       footerText="Already have an account?"
       footerLink={{ label: 'Sign in', href: '/sign-in' }}
     >

@@ -1,14 +1,17 @@
 import DashboardShell from '@/app/(protected)/components/DashboardShell';
+import { getSession } from '@/lib/auth/session';
 
 /** Internal Farmsity Ops panel. Role guard lives in src/proxy.ts. */
-export default function AdminLayout({ children }: LayoutProps<'/admin'>) {
+export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
+  const user = await getSession();
   return (
     <DashboardShell
       portal="admin"
       topbar="mobile"
       wide
       badge="Operations console"
-      user={{ id: 'a_1', name: 'Farmsity Ops', subtitle: 'Internal dashboard' }}
+      user={{ id: user.id, name: user.name, subtitle: 'Internal dashboard' }}
+      unverifiedEmail={user.emailVerified ? undefined : user.email}
     >
       {children}
     </DashboardShell>

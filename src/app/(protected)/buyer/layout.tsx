@@ -18,6 +18,7 @@ export default async function BuyerLayout({ children }: LayoutProps<'/buyer'>) {
         name: business ? user.businessName! : user.name,
         subtitle: business ? planLabel(user.plan ?? 'starter') : user.location,
       }}
+      unverifiedEmail={user.emailVerified ? undefined : user.email}
     >
       {children}
     </DashboardShell>

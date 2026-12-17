@@ -2,8 +2,6 @@
 
 import { ArrowRight, Check, CalendarDays, Phone } from 'lucide-react';
 import AppButton from '@/components/AppButton';
-import { DEMO_USER_ID } from '@/lib/auth/demoAccounts';
-import { useProfileEdit } from '@/lib/profile/useProfileEdits';
 
 const NEXT_STEPS = [
   { icon: Phone, text: 'A call from your field officer to book the visit' },
@@ -12,9 +10,7 @@ const NEXT_STEPS = [
 ] as const;
 
 /** After a farmer applies (they're signed in already): what happens next + Track my application. */
-export default function ApplicationSent() {
-  const firstName = useProfileEdit(DEMO_USER_ID.farmer)?.firstName;
-
+export default function ApplicationSent({ firstName }: { firstName?: string }) {
   return (
     <div className="mt-4 flex animate-in flex-col items-center text-center duration-500 fade-in lg:mt-14">
       <span className="flex size-18 items-center justify-center rounded-full bg-primary text-white">

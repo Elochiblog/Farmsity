@@ -14,7 +14,7 @@ export interface ProfileEdit {
   businessName?: string;
   /** Short location under the name, e.g. "Yaba" */
   location?: string;
-  /** Verified login number (+234…), set at sign-up */
+  /** Contact phone number (+234…), set at sign-up */
   phone?: string;
   /** Business accounts */
   businessType?: string;

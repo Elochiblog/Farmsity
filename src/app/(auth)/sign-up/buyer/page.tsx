@@ -25,7 +25,7 @@ export default async function BuyerSignUpPage({ searchParams }: PageProps<'/sign
       eyebrow={eyebrow}
       title={title}
       subtitle={subtitle}
-      footerText={step === 'phone' ? 'Already have an account?' : undefined}
+      footerText={step === 'account' ? 'Already have an account?' : undefined}
       footerLink={{ label: 'Sign in', href: '/sign-in' }}
     >
       <BuyerSignup step={step} type={type} />

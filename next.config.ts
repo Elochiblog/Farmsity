@@ -1,6 +1,14 @@
 import type { NextConfig } from 'next';
 
+/** Where farmsity-api runs (server-side only; the browser only ever talks to this site). */
+const API_ORIGIN = (process.env.API_ORIGIN ?? 'http://localhost:4000').replace(/\/$/, '');
+
 const nextConfig: NextConfig = {
+  // The browser calls /api/… on this site and Next forwards it to the API, so the API's httpOnly
+  // session cookie is first-party (no CORS, no third-party cookies) and src/proxy.ts can read it.
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${API_ORIGIN}/v1/:path*` }];
+  },
   images: {
     // Next 16 requires an allowlist. 90 is used for large photos (hero) so they stay crisp.
     qualities: [75, 90],
@@ -14,6 +22,8 @@ const nextConfig: NextConfig = {
       { source: '/farmer/profile', destination: '/farmer/settings', permanent: false },
       // AI Planner dropped for now (product decision): old links land on Shop
       { source: '/buyer/planner', destination: '/buyer/browse', permanent: false },
+      // SMS codes were replaced by email + password sign-in
+      { source: '/verify', destination: '/sign-in', permanent: false },
     ];
   },
 };

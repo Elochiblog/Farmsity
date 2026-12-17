@@ -1,7 +1,7 @@
 import type { AuthPanel } from '@/components/AuthWrapper';
 import NextDeliveryCard from './NextDeliveryCard';
 
-/** Brand panel for sign-in, the sign-in code screen and password reset. */
+/** Brand panel for sign-in, password reset and email confirmation. */
 export const SIGN_IN_PANEL: AuthPanel = {
   title: 'Your next order is ready to review.',
   description:

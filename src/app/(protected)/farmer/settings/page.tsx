@@ -25,8 +25,8 @@ export default async function FarmerSettingsPage() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-6">
-          <FarmProfileCard userId={user.id} farmer={farmer} phone={user.phone}>
-            <PasswordSection userId={user.id} phone={user.phone} account={{ path: 'farmer' }} />
+          <FarmProfileCard userId={user.id} farmer={farmer} email={user.email} phone={user.phone}>
+            <PasswordSection hasPassword={user.hasPassword} />
           </FarmProfileCard>
           <PayoutAccountCard userId={user.id} />
         </div>

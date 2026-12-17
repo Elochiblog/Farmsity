@@ -7,8 +7,8 @@ A three-sided marketplace (buyers · farmers · Farmsity Ops) launching in Lagos
 
 ```bash
 pnpm install
-cp .env.example .env.local
-pnpm dev            # http://localhost:3000
+cp .env.example .env.local   # API_ORIGIN points at farmsity-api (default http://localhost:4000)
+pnpm dev            # http://localhost:3000 — start farmsity-api first (see its README)
 pnpm build          # production build
 pnpm lint           # ESLint
 pnpm typecheck      # next typegen && tsc
@@ -23,6 +23,8 @@ pnpm format         # Prettier (sorts Tailwind classes)
 | `/farmer`      | Farmer portal                                                                                       |
 | `/admin`       | Ops panel                                                                                           |
 
+Sign in with email + password. After `pnpm db:seed` in farmsity-api every demo account uses the password `Farmsity123`: `adaeze@email.com` (household buyer), `orders@mamacaro.ng` (business buyer), `toyin-adeyemi@farmsity.test` (farmer; every demo farmer is `<name>@farmsity.test`), `ops@farmsity.com` (Ops).
+
 ## Folder structure
 
 ```
@@ -33,9 +35,9 @@ src/
 │  │  ├─ data/                  #   landing.data.ts (copy, slides, stats)
 │  │  ├─ page.tsx               #   /  (composes the section components)
 │  │  └─ about/ how-it-works/ farmers/ farmers/[slug]/ privacy/ terms/
-│  ├─ (auth)/                   # sign-in / sign-up / OTP / password reset
-│  │  ├─ components/            #   SignInForm, PhoneForm, OtpForm, ResetPasswordForm, StepActions, useSignupStep
-│  │  └─ get-started/ sign-in/ verify/ forgot-password/ reset-password/ sign-up/buyer/ sign-up/farmer/
+│  ├─ (auth)/                   # sign-in / sign-up / verify email / password reset
+│  │  ├─ components/            #   SignInForm, SignupAccountStep, ForgotPasswordForm, ResetPasswordForm, VerifyEmail, StepActions
+│  │  └─ get-started/ sign-in/ verify-email/ forgot-password/ reset-password/ sign-up/buyer/ sign-up/farmer/
 │  ├─ (protected)/              # logged-in dashboards (guarded by src/proxy.ts)
 │  │  ├─ components/            #   DashboardShell, AppSidebar, AppTopbar, AppBottomNav, BuyerSearch,
 │  │  │                         #   NotificationSettings, PasswordSection (shared by all portals)
@@ -62,11 +64,12 @@ src/
 │  ├─ AuthWrapper.tsx           # frame for every sign-in / sign-up screen
 │  └─ ui/                       # shadcn primitives (managed by the shadcn CLI — don't import in pages)
 ├─ lib/
-│  ├─ api/client.ts             # fetch wrapper; add <domain>.api.ts files here
+│  ├─ api/client.ts             # fetch wrapper (calls /api → farmsity-api); add <domain>.api.ts files here
+│  │  └─ auth.api.ts            # sign-up, login, logout, verify email, forgot/reset/change password
 │  │  └─ mockLatency.ts         # DEMO network delay — delete each call with its TODO when the API lands
 │  ├─ hooks/                    # usePagedList (URL paging), useStoreHydrated, useDialogTarget
 │  ├─ admin/ settings/          # Ops stores: flags, applicants, users, platform settings
-│  ├─ auth/                     # session.ts (mock), actions.ts, password.ts, demoAccounts.ts, sign-up draft
+│  ├─ auth/                     # session.ts (reads /v1/auth/me), actions.ts (logout), useLogout, redirect, sign-up draft
 │  ├─ basket/                   # useBasket, useBasketItems
 │  ├─ business/                 # plans.ts (plans, discounts, lead times), bulk + standing order stores
 │  ├─ farmer/                   # inventory + order-status stores
@@ -202,9 +205,9 @@ Also remove any `dark:` classes. Finally, wrap the primitive in an `AppX` compon
 
 ## What's mocked
 
-- **Login:** `lib/auth/session.ts` is a cookie-based mock. Real phone + OTP login replaces it in Phase 2.
+- **Login is real:** email + password against farmsity-api. `next.config.ts` rewrites `/api/*` to `${API_ORIGIN}/v1/*`, so the API's httpOnly `fs-session` cookie is first-party. `lib/auth/session.ts` reads the user from `/v1/auth/me` on the server. Set `AUTH_ENFORCED=false` to browse the dashboards as demo users without signing in.
 - **Data:** `lib/data/mock.data.ts` holds sample data.
-- **Ops changes** (applicants, flag outcomes, offboarding, delivery settings) and **sign-ups** are saved in the browser (`lib/admin/*`, `lib/settings/*`, `lib/auth/demoAccounts.ts`). Each store has a `TODO(Phase 4)` for its API call.
+- **Ops changes** (applicants, flag outcomes, offboarding, delivery settings) are saved in the browser (`lib/admin/*`, `lib/settings/*`), as are saved addresses, standing orders and profile edits. Each store has a `TODO(Phase 4)` for its API call.
 
 ## Placeholders (screens to come)
 
