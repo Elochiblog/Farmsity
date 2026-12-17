@@ -203,6 +203,26 @@ Run `pnpm dlx shadcn@latest add <name>`. It lands in `components/ui/`. Then swap
 
 Also remove any `dark:` classes. Finally, wrap the primitive in an `AppX` component.
 
+## Deploying (Cloudflare Workers)
+
+The site runs on Cloudflare Workers through [OpenNext](https://opennext.js.org/cloudflare). `wrangler.jsonc` holds the Worker config.
+
+```bash
+pnpm cf:preview   # build for Cloudflare and run it locally (http://localhost:8787), the closest check to production
+pnpm cf:deploy    # build and deploy from your machine (run `pnpm exec wrangler login` once first)
+```
+
+**Deploying from GitHub (Workers Builds):** in the Cloudflare dashboard, go to Workers & Pages → Create → Import a repository, pick this repo, then set:
+
+- **Build command:** `pnpm exec opennextjs-cloudflare build`
+- **Deploy command:** `pnpm exec opennextjs-cloudflare deploy`
+- **Build variables:** `API_ORIGIN` (the API's URL; the `/api` rewrite is fixed at build time) and `NEXT_PUBLIC_SITE_URL`
+- **Runtime variables** (Settings → Variables and Secrets): `API_ORIGIN` again, and `AUTH_ENFORCED=true`
+
+On the API, add the site's URL to `APP_ORIGINS` and set `APP_URL` to it.
+
+**Limits to watch:** the free Workers plan allows 10 ms of CPU per request. If dashboards start failing under load, Workers Paid ($5/month) raises it. The sign-in guard (`src/proxy.ts`) runs as Node middleware, which OpenNext marks as experimental on Cloudflare. It passes `pnpm cf:preview`; re-check it after upgrading Next or OpenNext.
+
 ## What's mocked
 
 - **Login is real:** email + password against farmsity-api. `next.config.ts` rewrites `/api/*` to `${API_ORIGIN}/v1/*`, so the API's httpOnly `fs-session` cookie is first-party. `lib/auth/session.ts` reads the user from `/v1/auth/me` on the server. Set `AUTH_ENFORCED=false` to browse the dashboards as demo users without signing in.

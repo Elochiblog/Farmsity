@@ -91,9 +91,10 @@ export async function completeSignup(path: SignupPath): Promise<SessionUser> {
   const contact = contactFrom(path === 'farmer' ? farmer.contact : buyer.contact);
   if (!contact || !password) throw new Error('Sign-up step 1 is incomplete');
 
-  const user = path === 'farmer'
-    ? await signupFarmer(contact, password, farmer)
-    : await signupBuyer(contact, password, buyer);
+  const user =
+    path === 'farmer'
+      ? await signupFarmer(contact, password, farmer)
+      : await signupBuyer(contact, password, buyer);
   clear(path);
   return user;
 }

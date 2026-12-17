@@ -1,0 +1,30 @@
+/**
+ * Cloudflare Workers config for the website (built with OpenNext: `pnpm cf:preview` / `pnpm cf:deploy`).
+ * Runtime settings (API_ORIGIN, AUTH_ENFORCED, NEXT_PUBLIC_SITE_URL) are set in the Cloudflare
+ * dashboard, not here: Workers → farmsity → Settings → Variables and Secrets.
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "farmsity",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      // Lets the worker call itself (OpenNext uses it for caching); must match "name"
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "farmsity",
+    },
+  ],
+  // next/image resizing (Cloudflare Images; the free allowance covers this site's few images)
+  "images": {
+    "binding": "IMAGES",
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

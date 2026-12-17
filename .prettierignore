@@ -2,3 +2,7 @@ node_modules
 .next
 pnpm-lock.yaml
 src/components/ui
+
+# Cloudflare build output
+.open-next
+.wrangler
