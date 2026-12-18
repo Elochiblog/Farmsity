@@ -216,10 +216,12 @@ pnpm cf:deploy    # build and deploy from your machine (run `pnpm exec wrangler 
 
 - **Build command:** `pnpm exec opennextjs-cloudflare build`
 - **Deploy command:** `pnpm exec opennextjs-cloudflare deploy`
-- **Build variables:** `API_ORIGIN` (the API's URL; the `/api` rewrite is fixed at build time) and `NEXT_PUBLIC_SITE_URL`
-- **Runtime variables** (Settings → Variables and Secrets): `API_ORIGIN` again, `AUTH_ENFORCED=true`, and `PROXY_SECRET` as a **secret** (the same value as on the API; it lets the API rate limit each visitor separately)
+- **Build variables:** `API_ORIGIN=https://farmsity-api.onrender.com` (the `/api` rewrite is fixed at build time) and `NEXT_PUBLIC_SITE_URL=https://farmsity.com`
+- **Secret** (Settings → Variables and Secrets → type _Secret_): `PROXY_SECRET`, the same value as on the API
 
-On the API, add the site's URL to `APP_ORIGINS` and set `APP_URL` to it.
+The other runtime settings (`API_ORIGIN`, `AUTH_ENFORCED`, `NEXT_PUBLIC_SITE_URL`) are in `wrangler.jsonc` under `vars`, because every deploy replaces plain dashboard variables with those. Change them there. For `pnpm cf:preview` against a local API, put `API_ORIGIN=http://localhost:4000` in `.dev.vars`.
+
+On the API, `APP_ORIGINS` must include the site's URL and `APP_URL` should be it.
 
 **Limits to watch:** the free Workers plan allows 10 ms of CPU per request. If dashboards start failing under load, Workers Paid ($5/month) raises it. The sign-in guard (`src/proxy.ts`) runs as Node middleware, which OpenNext marks as experimental on Cloudflare. It passes `pnpm cf:preview`; re-check it after upgrading Next or OpenNext.
 

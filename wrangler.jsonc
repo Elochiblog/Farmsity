@@ -1,7 +1,9 @@
 /**
  * Cloudflare Workers config for the website (built with OpenNext: `pnpm cf:preview` / `pnpm cf:deploy`).
- * Runtime settings (API_ORIGIN, AUTH_ENFORCED, NEXT_PUBLIC_SITE_URL) are set in the Cloudflare
- * dashboard, not here: Workers → farmsity → Settings → Variables and Secrets.
+ * Runtime settings live in "vars" below: every deploy replaces the Worker's plain variables with
+ * these, so ones added only in the dashboard would be wiped. The one secret, PROXY_SECRET, is set
+ * as a Secret in the dashboard (Settings → Variables and Secrets); deploys keep secrets.
+ * Locally, .dev.vars overrides these for `pnpm cf:preview`.
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -23,6 +25,11 @@
   // next/image resizing (Cloudflare Images; the free allowance covers this site's few images)
   "images": {
     "binding": "IMAGES",
+  },
+  "vars": {
+    "API_ORIGIN": "https://farmsity-api.onrender.com",
+    "AUTH_ENFORCED": "true",
+    "NEXT_PUBLIC_SITE_URL": "https://farmsity.com",
   },
   "observability": {
     "enabled": true,
