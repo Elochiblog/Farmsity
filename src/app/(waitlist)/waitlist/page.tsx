@@ -12,7 +12,11 @@ import { hero } from './data/waitlist.data';
 const title = `Join the ${siteConfig.name} waitlist`;
 const description = `Fresh produce from verified farms in Ogun and Oyo, delivered to ${siteConfig.launchCity} homes and kitchens. Launching soon: join the waitlist to be first in line.`;
 
-/** Shared on social media: the image comes from ./opengraph-image.tsx (and twitter-image.tsx). */
+/**
+ * Shared on social media: the card is ./opengraph-image.png (and the identical twitter-image.png),
+ * 1200×630, with alt text in the .alt.txt files. They're plain files, not generated on request,
+ * because Cloudflare Workers can't read the fonts from disk.
+ */
 export const metadata: Metadata = {
   title: { absolute: `${title} · ${hero.title}` },
   description,
