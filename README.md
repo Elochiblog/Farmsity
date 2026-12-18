@@ -69,7 +69,7 @@ src/
 │  │  └─ mockLatency.ts         # DEMO network delay — delete each call with its TODO when the API lands
 │  ├─ hooks/                    # usePagedList (URL paging), useStoreHydrated, useDialogTarget
 │  ├─ admin/ settings/          # Ops stores: flags, applicants, users, platform settings
-│  ├─ auth/                     # session.ts (reads /v1/auth/me), actions.ts (logout), useLogout, redirect, sign-up draft
+│  ├─ auth/                     # session.ts (reads /v1/auth/me), useLogout, redirect, sign-up draft
 │  ├─ basket/                   # useBasket, useBasketItems
 │  ├─ business/                 # plans.ts (plans, discounts, lead times), bulk + standing order stores
 │  ├─ farmer/                   # inventory + order-status stores

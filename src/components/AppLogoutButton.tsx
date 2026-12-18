@@ -1,28 +1,27 @@
 'use client';
 
-import { Loader2, LogOut } from 'lucide-react';
-import { useLogout } from '@/lib/auth/useLogout';
+import { useState } from 'react';
+import { LogOut } from 'lucide-react';
+import AppLogoutDialog from '@/components/AppLogoutDialog';
 import { cn } from '@/lib/utils';
 
-/** Full-width "Log out" row — bottom of the dashboard sidebar (dark background). */
+/** Full-width "Log out" row (dashboard sidebar, settings cards). Asks for confirmation first. */
 export default function AppLogoutButton({ className }: { className?: string }) {
-  const { logout, pending } = useLogout();
+  const [confirming, setConfirming] = useState(false);
   return (
-    <button
-      type="button"
-      onClick={logout}
-      disabled={pending}
-      className={cn(
-        'b2-m flex w-full cursor-pointer items-center gap-3 rounded-btn-radius px-3 py-2.5 text-white/70 transition-colors outline-none hover:bg-error/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 disabled:cursor-wait disabled:opacity-60',
-        className,
-      )}
-    >
-      {pending ? (
-        <Loader2 className="size-[18px] animate-spin" aria-hidden />
-      ) : (
+    <>
+      <button
+        type="button"
+        onClick={() => setConfirming(true)}
+        className={cn(
+          'b2-m flex w-full cursor-pointer items-center gap-3 rounded-btn-radius px-3 py-2.5 text-white/70 transition-colors outline-none hover:bg-error/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40',
+          className,
+        )}
+      >
         <LogOut className="size-[18px]" aria-hidden />
-      )}
-      {pending ? 'Logging out…' : 'Log out'}
-    </button>
+        Log out
+      </button>
+      <AppLogoutDialog open={confirming} onOpenChange={setConfirming} />
+    </>
   );
 }
