@@ -26,7 +26,31 @@ export interface AdminUser {
   lastLoginAt?: string;
 }
 
+/** One pre-launch waitlist sign-up, as GET /admin/waitlist returns it. */
+export interface WaitlistEntry {
+  id: string;
+  firstName: string;
+  email: string;
+  role: 'household' | 'business' | 'farmer';
+  area: string;
+  businessName?: string;
+  phone?: string;
+  whatsappOptIn: boolean;
+  referralCode: string;
+  /** First name of the person whose link they joined through */
+  referredBy?: string;
+  /** How many people joined through their link */
+  referrals: number;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  /** ISO time they joined */
+  joinedAt: string;
+}
+
 export const adminApi = {
   /** Everyone with an account (deleted ones excluded), newest first. */
   users: () => api<{ users: AdminUser[] }>('/admin/users'),
+  /** Everyone on the pre-launch waitlist, newest first. */
+  waitlist: () => api<{ entries: WaitlistEntry[] }>('/admin/waitlist'),
 };

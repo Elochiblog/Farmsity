@@ -7,6 +7,7 @@ import StepSkeleton from '@/app/(auth)/components/StepSkeleton';
 import { useSignupStep } from '@/app/(auth)/components/useSignupStep';
 import { useToast } from '@/components/ToastProvider';
 import { ApiError, errorMessage } from '@/lib/api/client';
+import { waitlistApi } from '@/lib/api/waitlist.api';
 import { completeSignup, contactFrom, useSignupDraft } from '@/lib/auth/useSignupDraft';
 import StarterBasketPicker from '@/app/(protected)/buyer/components/StarterBasketPicker';
 import { useBasket } from '@/lib/basket/useBasket';
@@ -193,7 +194,23 @@ export default function BuyerSignup({
             to(detailsDone ? 'staples' : 'details');
           }}
           onJoin={async (where) => {
-            // TODO(Phase 3): POST /waitlist { email, phone, address: where, accountType }
+            const contact = draft.contact;
+            if (!contact) return to('account');
+            try {
+              await waitlistApi.join({
+                firstName: contact.name.trim().split(/\s+/)[0],
+                email: contact.email,
+                role: business ? 'business' : 'household',
+                area: where,
+                businessName: business ? draft.business?.businessName : undefined,
+                phone: contact.phone || undefined,
+                // The step promises a WhatsApp message when deliveries reach them
+                whatsappOptIn: !!contact.phone,
+              });
+            } catch (e) {
+              showError("Couldn't join the waitlist", errorMessage(e));
+              throw e; // WaitlistStep re-enables its button
+            }
             showSuccess(
               "You're on the waitlist",
               `We'll message you on WhatsApp when deliveries reach ${where.split(',').at(-1)?.trim() || 'you'}.`,

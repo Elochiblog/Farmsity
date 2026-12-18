@@ -1,0 +1,42 @@
+import type { Metadata } from 'next';
+import TraceabilitySection from '@/app/(public)/components/TraceabilitySection';
+import { siteConfig } from '@/lib/config/site.config';
+import AudienceSection from './components/AudienceSection';
+import FaqSection from './components/FaqSection';
+import FinalCtaSection from './components/FinalCtaSection';
+import FoundingSection from './components/FoundingSection';
+import StepsSection from './components/StepsSection';
+import WaitlistHero from './components/WaitlistHero';
+import { hero } from './data/waitlist.data';
+
+const title = `Join the ${siteConfig.name} waitlist`;
+const description = `Fresh produce from verified farms in Ogun and Oyo, delivered to ${siteConfig.launchCity} homes and kitchens. Launching soon: join the waitlist to be first in line.`;
+
+/** Shared on social media: the image comes from ./opengraph-image.tsx (and twitter-image.tsx). */
+export const metadata: Metadata = {
+  title: { absolute: `${title} · ${hero.title}` },
+  description,
+  alternates: { canonical: '/waitlist' },
+  openGraph: { title, description, url: '/waitlist', type: 'website' },
+  twitter: { card: 'summary_large_image', title, description },
+};
+
+/**
+ * Pre-launch waitlist page, built for social campaigns. Links can carry:
+ *   ?utm_source=instagram&utm_medium=social&utm_campaign=prelaunch  (saved with each sign-up)
+ *   ?as=household|business|farmer                                   (preselects who's joining)
+ *   ?ref=<code>                                                      (a friend's share link)
+ */
+export default function WaitlistPage() {
+  return (
+    <>
+      <WaitlistHero />
+      <AudienceSection />
+      <StepsSection />
+      <TraceabilitySection />
+      <FoundingSection />
+      <FaqSection />
+      <FinalCtaSection />
+    </>
+  );
+}
