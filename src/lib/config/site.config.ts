@@ -4,7 +4,15 @@ export const siteConfig = {
   tagline: 'Farm to Doorstep. Freshness You Can Trust.',
   description:
     'Farmsity connects households and food businesses directly to verified Nigerian farmers — fresh, traceable produce delivered to your door. Starting in Lagos.',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  /**
+   * Absolute links in page metadata (social share images need them). On Vercel without
+   * NEXT_PUBLIC_SITE_URL, falls back to the project's production domain (server-side only).
+   */
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'http://localhost:3000'),
   orderIdPrefix: 'FMS',
   verifiedLabel: 'Farmsity Verified',
   launchCity: 'Lagos',
