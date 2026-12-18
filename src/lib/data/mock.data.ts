@@ -811,7 +811,7 @@ const FARMER_JOINED: Record<string, string> = {
 
 /**
  * Seed accounts — the people the rest of the mock data refers to (orders, flags, sessions).
- * TODO(Phase 4): GET /admin/users replaces this list (see lib/admin/useUsers).
+ * The admin Users page shows them only to signed-out design reviews (see lib/admin/useUsers).
  */
 export const platformUsers: PlatformUser[] = [
   ...farmers.map((f) => ({
