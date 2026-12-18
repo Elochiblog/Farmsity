@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Clock, SearchX, ShoppingBasket, Sprout, Users } from 'lucide-react';
+import { CloudOff, Clock, SearchX, ShoppingBasket, Sprout, Users } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppList from '@/components/AppList';
@@ -10,9 +10,11 @@ import AppPagination from '@/components/AppPagination';
 import AppPill from '@/components/AppPill';
 import AppSearchInput from '@/components/AppSearchInput';
 import AppSegmentedControl from '@/components/AppSegmentedControl';
+import AppSkeleton from '@/components/AppSkeleton';
 import AppStatCard from '@/components/AppStatCard';
 import AppTable from '@/components/AppTable';
 import { type DirectoryUser, type UserStatus, useUsers } from '@/lib/admin/useUsers';
+import { errorMessage } from '@/lib/api/client';
 import { PAGE_SIZES } from '@/lib/constants';
 import { usePagedList } from '@/lib/hooks/usePagedList';
 import { formatDate, formatPhone, pageSummary } from '@/lib/utils';
@@ -28,6 +30,7 @@ export interface UserFilters {
 const STATUS: Record<UserStatus, { label: string; tone: 'success' | 'warning' | 'error' }> = {
   active: { label: 'Active', tone: 'success' },
   pending: { label: 'Awaiting verification', tone: 'warning' },
+  suspended: { label: 'Suspended', tone: 'error' },
   offboarded: { label: 'Offboarded', tone: 'error' },
 };
 
@@ -56,9 +59,15 @@ function Name({ user }: { user: DirectoryUser }) {
             New sign-up
           </AppPill>
         )}
+        {user.emailVerified === false && (
+          <AppPill tone="warning" caps>
+            Email unconfirmed
+          </AppPill>
+        )}
       </p>
-      <p className="f1-r text-ts">
+      <p className="f1-r break-all text-ts">
         {user.businessName && `${user.name} · `}
+        {user.email && `${user.email} · `}
         {user.phone ? <span className="num">{formatPhone(user.phone)}</span> : 'No phone'}
       </p>
     </>
@@ -68,7 +77,7 @@ function Name({ user }: { user: DirectoryUser }) {
 const matches = (u: DirectoryUser, q: string) => {
   const digits = q.replace(/\D/g, '');
   return (
-    [u.name, u.businessName, u.location].some((v) => v?.toLowerCase().includes(q)) ||
+    [u.name, u.businessName, u.email, u.location].some((v) => v?.toLowerCase().includes(q)) ||
     (digits.length >= 3 && !!u.phone?.replace(/\D/g, '').includes(digits.replace(/^0/, '')))
   );
 };
@@ -82,7 +91,7 @@ export default function UsersDirectory({ initial }: { initial: UserFilters }) {
   const router = useRouter();
   const pathname = usePathname();
   const [filters, setFilters] = useState(initial);
-  const users = useUsers();
+  const { users, source, error, refetch } = useUsers();
 
   // Any search or filter change starts back at page 1 (no ?page=)
   const update = (patch: Partial<UserFilters>) => {
@@ -116,7 +125,7 @@ export default function UsersDirectory({ initial }: { initial: UserFilters }) {
           icon={Users}
           label="Active Users"
           value={active.length.toLocaleString('en-NG')}
-          hint="Buyers + verified farmers"
+          hint="Buyers + verified farmers (sign-ups count before email is confirmed)"
         />
         <AppStatCard
           icon={ShoppingBasket}
@@ -142,7 +151,7 @@ export default function UsersDirectory({ initial }: { initial: UserFilters }) {
         <AppSearchInput
           value={filters.q}
           onChange={(v) => update({ q: v })}
-          placeholder="Search name, business, phone or location…"
+          placeholder="Search name, business, email, phone or location…"
           ariaLabel="Search users"
           className="flex-1"
         />
@@ -162,15 +171,41 @@ export default function UsersDirectory({ initial }: { initial: UserFilters }) {
         />
       </div>
 
-      <p className="f1-r text-ts" aria-live="polite">
-        {shown.length === 0 ? 'No users' : pageSummary(paged, ['user', 'users'])}
-      </p>
+      {source === 'sample' && (
+        <p className="f1-r rounded-card border border-dashed bg-surface px-4 py-3 text-ts">
+          Showing sample accounts: you&apos;re not signed in. Sign in with an Ops account to see
+          real users.
+        </p>
+      )}
 
-      {shown.length === 0 ? (
+      {source === 'loading' ? (
+        <div className="space-y-3" aria-busy="true" aria-label="Loading users">
+          {Array.from({ length: 5 }, (_, i) => (
+            <AppSkeleton key={i} className="h-16 w-full rounded-card" />
+          ))}
+        </div>
+      ) : source === 'error' ? (
+        <AppEmptyState
+          icon={CloudOff}
+          title="Couldn't load users"
+          description={errorMessage(error)}
+          action={
+            <AppButton variant="outline" onClick={() => void refetch()}>
+              Try again
+            </AppButton>
+          }
+        />
+      ) : (
+        <p className="f1-r text-ts" aria-live="polite">
+          {shown.length === 0 ? 'No users' : pageSummary(paged, ['user', 'users'])}
+        </p>
+      )}
+
+      {source === 'loading' || source === 'error' ? null : shown.length === 0 ? (
         <AppEmptyState
           icon={SearchX}
           title="No users match"
-          description="Try another name, business, phone number or location, or clear the filters."
+          description="Try another name, business, email, phone number or location, or clear the filters."
           action={
             <AppButton variant="outline" onClick={() => update({ q: '', role: 'all' })}>
               Clear filters
