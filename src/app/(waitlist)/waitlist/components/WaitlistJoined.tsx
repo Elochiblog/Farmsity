@@ -8,7 +8,7 @@ import type { WaitlistRole } from '@/lib/validations/waitlist.schema';
 import { joinedCopy } from '../data/waitlist.data';
 
 const SHARE_TEXT =
-  'I just joined the Farmsity waitlist: fresh produce from verified farms in Ogun and Oyo, delivered across Lagos. Join me:';
+  "I just joined the Farmsity waitlist. They're building a way for Lagos kitchens to buy food from farms they know by name. Join me:";
 
 /** "You're on the list" + the person's share link (WhatsApp first: it's how Lagos shares). */
 export default function WaitlistJoined({

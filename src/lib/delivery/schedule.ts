@@ -68,8 +68,8 @@ function timeLeft(ms: number) {
 export const DELIVERY_STEPS = ['Order locked', 'Harvest', 'Packed', 'On the way', 'Delivered'];
 
 /**
- * The buyer's week, in Lagos time, for the delivery `days` they take (vans: Wednesday and
- * Saturday; kitchens can add Monday and Friday):
+ * The buyer's week, in Lagos time, for the delivery `days` they take (Wednesday and
+ * Saturday):
  * - `next`: the first delivery still to arrive, and how far along it is (0–5 tracker steps done)
  * - `open`: the first delivery still taking orders, with its cut-off (6pm two days before)
  * - `rolled`: set when the nearest delivery day has already closed, so a new order goes on `open`
@@ -130,16 +130,6 @@ export function buyerWeek(now = new Date(), days: readonly string[] = DELIVERY_D
 }
 
 export type BuyerWeek = ReturnType<typeof buyerWeek>;
-
-/**
- * The next delivery still open for orders, in Lagos time:
- * { delivery: "Wednesday 11 November", cutoff: "Monday 9 November, 6pm" }.
- * Deliveries run on DELIVERY_DAYS; each closes two days before at 6pm.
- */
-export function nextDeliverySlot(now = new Date()) {
-  const { day, close } = nextDelivery(lagosNow(now), BUYER_CUTOFF_HOUR);
-  return { delivery: dayDate(day), cutoff: `${dayDate(close)}, ${hourLabel(BUYER_CUTOFF_HOUR)}` };
-}
 
 /**
  * The farmer's week, in Lagos time: the delivery their open order requests are for, when to answer

@@ -22,7 +22,7 @@ export default function BasketView() {
   const add = useBasket((s) => s.add);
   const { showToast } = useToast();
 
-  const charges = orderCharges(basket.subtotalKobo, basket.deliveryKobo);
+  const charges = orderCharges(basket.subtotalKobo, 0);
   const header = (
     <AppPageHeader
       title="Your basket"
@@ -82,14 +82,7 @@ export default function BasketView() {
         <div className="space-y-4">
           <p className="b2-b flex items-center gap-2 rounded-card border border-primary/20 bg-primary-light px-4 py-3 text-primary">
             <Truck className="size-4 shrink-0" aria-hidden />
-            {basket.freeDelivery ? (
-              'Free delivery on this order!'
-            ) : (
-              <span>
-                Add <span className="num">{formatNaira(basket.toFreeDeliveryKobo)}</span> more for
-                free delivery
-              </span>
-            )}
+            Delivery is a flat fee for your area, shown at checkout before you pay.
           </p>
 
           <AppList>
@@ -125,8 +118,8 @@ export default function BasketView() {
           subtotalLabel="Produce"
           subtotalKobo={charges.subtotalKobo}
           serviceKobo={charges.serviceKobo}
-          deliveryKobo={charges.deliveryKobo}
-          vat={{ label: `VAT (${VAT_LABEL} on fee and delivery)`, amountKobo: charges.vatKobo }}
+          vat={{ label: `VAT (${VAT_LABEL} on service fee)`, amountKobo: charges.vatKobo }}
+          totalLabel="Total before delivery"
           totalKobo={charges.totalKobo}
           note={
             basket.subtotalKobo < HOME_MIN_BASKET_KOBO && (

@@ -28,7 +28,7 @@ const MORE = [
 ];
 
 /**
- * Ops platform settings. Delivery windows drive checkout (pricing is on Fees & pricing);
+ * Ops platform settings. Delivery windows are the ones checkout uses (pricing is on Fees & pricing);
  * notifications are this admin's own alerts. Platform details come from site.config (read-only).
  */
 export default async function SettingsPage() {

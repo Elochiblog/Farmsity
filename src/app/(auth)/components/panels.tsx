@@ -1,10 +1,8 @@
 import type { AuthPanel } from '@/components/AuthWrapper';
-import NextDeliveryCard from './NextDeliveryCard';
+import { siteConfig } from '@/lib/config/site.config';
 
-/** Brand panel for sign-in, password reset and email confirmation. */
+/** Brand panel for sign-in, password reset and email confirmation (buyers, farmers and the team). */
 export const SIGN_IN_PANEL: AuthPanel = {
-  title: 'Your next order is ready to review.',
-  description:
-    'Your staples pre-fill every week. Change quantities before the cut-off and we handle the rest.',
-  children: <NextDeliveryCard />,
+  title: siteConfig.slogan,
+  description: `We're building ${siteConfig.name} to connect ${siteConfig.launchCity} kitchens to the farms that grow their food.`,
 };

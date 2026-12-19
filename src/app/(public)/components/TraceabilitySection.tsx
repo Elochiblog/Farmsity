@@ -10,18 +10,18 @@ export default function TraceabilitySection() {
       <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <p className="eyebrow text-primary">Know where your food comes from</p>
-          <h2 className="h2-b mt-3 text-balance text-text">Every item has a named farm.</h2>
+          <h2 className="h2-b mt-3 text-balance text-text">Every item will name its farm.</h2>
           <p className="b1-r mt-4 max-w-xl text-ts sm:text-lg sm:leading-8">
             Tomatoes from Abeokuta, picked {sampleOrder.harvestDay}. Every line on your order and
-            invoice shows the farm, the town and the harvest day. Our team visits and verifies every
-            farmer before they sell.
+            invoice will show the farm, the town and the day it was picked. Our team visits each
+            farm before it can sell.
           </p>
         </div>
 
         <figure className="overflow-hidden rounded-card border bg-surface shadow-xs">
           <figcaption className="flex items-center justify-between gap-3 bg-cream/60 px-4 py-3.5 sm:px-5">
             <span className="b2-m text-text">{sampleOrder.title}</span>
-            <AppPill tone="verified">Traceable</AppPill>
+            <AppPill tone="verified">Example</AppPill>
           </figcaption>
           <ul className="space-y-5 px-4 py-5 sm:px-5">
             {sampleOrder.lines.map((l) => (

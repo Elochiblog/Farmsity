@@ -24,7 +24,7 @@ export interface AppOrderSummaryProps {
   deliveryKobo?: number;
   /** Label for the delivery row, e.g. "Delivery · Ikeja" */
   deliveryLabel?: React.ReactNode;
-  /** Bulk (second van) surcharge — row hidden when 0 or omitted */
+  /** Bulk order surcharge — row hidden when 0 or omitted */
   surchargeKobo?: number;
   /** VAT on the fee and delivery — row hidden when omitted */
   vat?: { label: React.ReactNode; amountKobo: number };
@@ -129,7 +129,7 @@ export default function AppOrderSummary({
         )}
         {!!surchargeKobo && (
           <div className="flex justify-between gap-4">
-            <dt className="b2-r text-ts">Bulk delivery (second van)</dt>
+            <dt className="b2-r text-ts">Bulk delivery</dt>
             <dd className="num b2-b text-text">{formatNaira(surchargeKobo)}</dd>
           </div>
         )}

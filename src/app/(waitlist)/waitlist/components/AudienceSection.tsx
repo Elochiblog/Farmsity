@@ -12,7 +12,7 @@ export default function AudienceSection() {
       spacing="md"
       header="Who it's for"
       headerStyle="eyebrow"
-      subheader="One marketplace, from the farm to the city"
+      subheader="From the farm. For the city."
       displayType="center"
     >
       <ul className="grid gap-5 md:grid-cols-3 lg:gap-6">
@@ -38,9 +38,7 @@ export default function AudienceSection() {
                   </li>
                 ))}
               </ul>
-              <JoinButton role={a.role} variant="outline" className="border-primary">
-                {a.cta}
-              </JoinButton>
+              <JoinButton role={a.role}>{a.cta}</JoinButton>
             </div>
           </li>
         ))}

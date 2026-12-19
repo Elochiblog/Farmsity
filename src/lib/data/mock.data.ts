@@ -1100,15 +1100,6 @@ export const deliveryRuns: {
     kg: 710,
     rider: 'Ade O.',
   },
-  {
-    zone: 'Yaba and Surulere',
-    clusterPoints: 'Osogbo, Ibadan',
-    vans: 1,
-    kitchens: 5,
-    homes: 9,
-    kg: 380,
-    rider: 'Femi A.',
-  },
 ];
 
 /** Today's orders by stage. "Issues" is the open quality flags count. */

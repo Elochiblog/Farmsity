@@ -1,9 +1,9 @@
 /** Global brand + site configuration. Change the brand in one place. */
 export const siteConfig = {
   name: 'Farmsity',
-  tagline: 'Farm to Doorstep. Freshness You Can Trust.',
+  tagline: 'Fresh food from farms you know by name',
   description:
-    'Farmsity connects households and food businesses directly to verified Nigerian farmers — fresh, traceable produce delivered to your door. Starting in Lagos.',
+    'We are building Farmsity to connect Lagos kitchens to farmers in Ogun, Oyo and nearby states, starting with restaurants. Join the waitlist.',
   /**
    * Absolute links in page metadata (social share images need them). On Vercel without
    * NEXT_PUBLIC_SITE_URL, falls back to the project's production domain (server-side only).

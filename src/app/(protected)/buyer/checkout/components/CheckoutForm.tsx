@@ -32,11 +32,10 @@ import { useBasketItems } from '@/lib/basket/useBasketItems';
 import { useBusinessWeek } from '@/lib/business/useBusinessWeek';
 import { farmLabel, produceTitle } from '@/lib/catalogue/produce';
 import { buyerWeek } from '@/lib/delivery/schedule';
-import { HOME_MIN_BASKET_KOBO, zoneFor } from '@/lib/delivery/zones';
-import { BULK_KG, businessCharges, orderCharges, VAT_LABEL } from '@/lib/orders/pricing';
+import { DELIVERY_ZONES, HOME_MIN_BASKET_KOBO, zoneFor } from '@/lib/delivery/zones';
+import { BULK_KG, VAT_LABEL, zoneCharges } from '@/lib/orders/pricing';
 import { usePlacedOrders } from '@/lib/orders/usePlacedOrders';
 import { useSavedAddresses, useSavedAddressesHydrated } from '@/lib/profile/useSavedAddresses';
-import { useDeliverySettings } from '@/lib/settings/usePlatformSettings';
 import { ADDRESS_HINT, LANDMARK_HINT } from '@/lib/constants';
 import {
   checkoutSchema,
@@ -64,9 +63,9 @@ const BUSINESS_PAYMENT: AppRadioCardOption<PaymentMethod>[] = [
 const card = 'rounded-card border bg-white p-5 sm:p-6';
 
 /**
- * Checkout (Figma: household + business). Delivery card (date, window, address and zone, with
+ * Checkout (Figma: household + business). Delivery card (date, the zone's window, address, with
  * "Change"), the items, payment (kitchens), and the order summary with service fee and VAT.
- * Delivery states: an address outside our zones blocks payment; a bulk order adds the second-van
+ * Delivery states: an address outside our zones blocks payment; a bulk order adds a
  * surcharge; past the cut-off the order moves to the next delivery day (shown in a note).
  */
 export default function CheckoutForm({
@@ -91,7 +90,6 @@ export default function CheckoutForm({
     [business, businessPlan, basket.hydrated],
   );
 
-  const { windows } = useDeliverySettings();
   const savedHydrated = useSavedAddressesHydrated();
   const savedAddresses = useSavedAddresses((s) => s.addresses);
   const startAddress = defaultAddress ?? savedAddresses.find((a) => a.primary)?.address ?? '';
@@ -102,7 +100,6 @@ export default function CheckoutForm({
       address: defaultAddress ?? '',
       landmark: '',
       note: '',
-      window: windows[0] ?? '7am – 9am',
       payment: 'card',
     },
   });
@@ -116,11 +113,6 @@ export default function CheckoutForm({
     }
   }, [business, savedHydrated, startAddress, form]);
 
-  const deliveryWindow = useWatch({ control: form.control, name: 'window' });
-  // Only the windows Ops has open (Settings); a closed choice moves to the first open window
-  useEffect(() => {
-    if (!windows.includes(deliveryWindow)) form.setValue('window', windows[0]);
-  }, [windows, deliveryWindow, form]);
   const typedAddress = useWatch({ control: form.control, name: 'address' });
   const zone = zoneFor(typedAddress);
   const selectedSaved = savedAddresses.find((a) => a.address === typedAddress.trim())?.id;
@@ -134,20 +126,14 @@ export default function CheckoutForm({
   };
 
   const lines = basket.items.map((i) => ({ productId: i.product.id, quantity: i.quantity }));
-  const charges = business
-    ? businessCharges(basket.subtotalKobo, lines, zone)
-    : { bulk: false, ...orderCharges(basket.subtotalKobo, basket.deliveryKobo) };
+  const charges = zoneCharges(basket.subtotalKobo, lines, zone);
   const underMinimum = !business && basket.subtotalKobo < HOME_MIN_BASKET_KOBO;
   const outOfZone = typedAddress.trim().length > 5 && !zone;
   const blocked = outOfZone || underMinimum;
   const showEditor = editing || !typedAddress.trim() || !!errors.address;
 
   const onSubmit = form.handleSubmit(async (values) => {
-    if (!windows.includes(values.window)) {
-      form.setError('window', { message: 'That window just closed. Choose another one.' });
-      return;
-    }
-    if (blocked || !week) return;
+    if (blocked || !week || !zone) return;
     try {
       // TODO(Phase 3): POST /orders → open Paystack Popup with { email, amount: totalKobo, reference: orderId,
       // channels: PAYSTACK_CHANNELS[values.payment] } → verify on the server (webhook) before confirming.
@@ -162,13 +148,13 @@ export default function CheckoutForm({
         itemsCount: basket.items.length,
         lines,
         address,
-        deliveryWindow: values.window,
+        deliveryWindow: zone.hours,
         deliveryKobo: charges.deliveryKobo + charges.surchargeKobo,
         totalKobo: charges.totalKobo,
       });
       const params = new URLSearchParams({
         order: orderId,
-        window: values.window,
+        window: zone.hours,
         address,
         day: week.open.short,
       });
@@ -238,7 +224,8 @@ export default function CheckoutForm({
             <li className="flex items-start gap-3">
               <CalendarDays className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <span className="b2-r text-text sm:text-base">
-                <span className="font-bold">{week.open.long}</span>, {deliveryWindow}
+                <span className="font-bold">{week.open.long}</span>
+                {zone && `, ${zone.hours}`}
               </span>
             </li>
             {!showEditor && (
@@ -251,7 +238,7 @@ export default function CheckoutForm({
               </li>
             )}
           </ul>
-          {business && zone && !showEditor && (
+          {zone && !showEditor && (
             <AppPill tone="neutral" className="mt-3">
               Flat fee for your zone · {formatNaira(zone.feeKobo)}
             </AppPill>
@@ -290,7 +277,7 @@ export default function CheckoutForm({
                 {...form.register('landmark')}
               />
               <AppInput
-                label="Note for the rider (optional)"
+                label="Note for the driver (optional)"
                 hint={
                   business
                     ? 'For example, who receives the crates and which entrance to use.'
@@ -298,22 +285,6 @@ export default function CheckoutForm({
                 }
                 error={errors.note?.message}
                 {...form.register('note')}
-              />
-              <Controller
-                control={form.control}
-                name="window"
-                render={({ field }) => (
-                  <div>
-                    <p className="b2-b mb-2 text-text">Delivery window</p>
-                    <AppRadioChips
-                      ariaLabel="Delivery window"
-                      options={windows}
-                      value={field.value}
-                      onChange={field.onChange}
-                      error={errors.window?.message}
-                    />
-                  </div>
-                )}
               />
               {editing && typedAddress.trim() && (
                 <AppButton variant="outline" size="sm" onClick={() => setEditing(false)}>
@@ -325,8 +296,9 @@ export default function CheckoutForm({
 
           {outOfZone && (
             <AppNote tone="cream" icon={TriangleAlert} className="mt-4">
-              We don&rsquo;t deliver to this address yet. Vans run to Lekki to Victoria Island,
-              Ikeja, and Yaba and Surulere. Use an address in one of these areas to pay.
+              We don&rsquo;t deliver to this address yet. Our areas are{' '}
+              {DELIVERY_ZONES.map((z) => z.name).join(' and ')}. Use an address in one of them to
+              pay.
             </AppNote>
           )}
         </section>
@@ -371,8 +343,8 @@ export default function CheckoutForm({
           </ul>
           {charges.bulk && (
             <AppNote tone="cream" className="mt-4">
-              Over {BULK_KG} kg, so this order goes on a second van. A flat bulk surcharge of{' '}
-              {formatNaira(charges.surchargeKobo)} is added to delivery.
+              This order is {BULK_KG} kg or more, so {formatNaira(charges.surchargeKobo)} is added
+              to delivery.
             </AppNote>
           )}
         </section>
@@ -405,7 +377,7 @@ export default function CheckoutForm({
         serviceKobo={charges.serviceKobo}
         serviceHint={business && 'Covers farmer verification, quality checks and support.'}
         deliveryLabel={`Delivery${zone ? ` · ${zone.name}` : ''}`}
-        deliveryKobo={charges.deliveryKobo}
+        deliveryKobo={zone && charges.deliveryKobo}
         surchargeKobo={charges.surchargeKobo}
         vat={{
           label: `VAT (${VAT_LABEL} on service fee and delivery)`,
