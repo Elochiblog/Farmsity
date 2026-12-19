@@ -10,7 +10,7 @@ import AppInput from '@/components/AppInput';
 import AppProduceQuantityList from '@/components/AppProduceQuantityList';
 import AppSwitchRow from '@/components/AppSwitchRow';
 import { toLines, useBulkOrder } from '@/lib/business/useBulkOrder';
-import { WEEKDAYS } from '@/lib/business/useStandingOrders';
+import { DELIVERY_DAYS } from '@/lib/delivery/zones';
 import { businessOrders, farmerById, getOrder, products } from '@/lib/data/mock.data';
 import { formatNaira } from '@/lib/utils';
 import { standingOrderSchema, type StandingOrderValues } from '@/lib/validations/business.schema';
@@ -37,7 +37,10 @@ export default function StandingOrderForm({
   const bulk = useBulkOrder((s) => s.quantities);
   const form = useForm<StandingOrderValues>({
     resolver: zodResolver(standingOrderSchema),
-    defaultValues: initial ?? { name: '', days: [], lines: [], active: true },
+    // Days saved before vans ran only on DELIVERY_DAYS are dropped, so a hidden day is never kept
+    defaultValues: initial
+      ? { ...initial, days: DELIVERY_DAYS.filter((d) => initial.days.includes(d)) }
+      : { name: '', days: [], lines: [], active: true },
   });
   const { errors, isSubmitted } = form.formState;
   const lines = useWatch({ control: form.control, name: 'lines' });
@@ -84,7 +87,7 @@ export default function StandingOrderForm({
         render={({ field }) => (
           <AppCheckboxChips
             label="Delivery days"
-            options={WEEKDAYS}
+            options={DELIVERY_DAYS}
             value={field.value}
             onChange={field.onChange}
             error={errors.days?.message}

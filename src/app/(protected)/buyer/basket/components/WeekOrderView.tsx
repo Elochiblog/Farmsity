@@ -24,7 +24,7 @@ import { useBasketItems, type BasketItem } from '@/lib/basket/useBasketItems';
 import { useBusinessWeek } from '@/lib/business/useBusinessWeek';
 import { farmLabel, produceTitle } from '@/lib/catalogue/produce';
 import { zoneFor } from '@/lib/delivery/zones';
-import { businessCharges, VAT_LABEL } from '@/lib/orders/pricing';
+import { zoneCharges, VAT_LABEL } from '@/lib/orders/pricing';
 import { useProfileEdit } from '@/lib/profile/useProfileEdits';
 import { cn, formatNaira, formatQuantity } from '@/lib/utils';
 import AppPageHeader from '@/components/AppPageHeader';
@@ -108,7 +108,7 @@ export default function WeekOrderView({ userId, location }: { userId: string; lo
 
   const { week, standing } = plan;
   const lines = basket.items.map((i) => ({ productId: i.product.id, quantity: i.quantity }));
-  const charges = businessCharges(basket.subtotalKobo, lines, zone);
+  const charges = zoneCharges(basket.subtotalKobo, lines, zone);
   const loadStanding = () => {
     if (!standing) return;
     replace(standing.lines);

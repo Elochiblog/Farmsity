@@ -12,13 +12,13 @@ export default function FoundingSection() {
   return (
     <SectionWrapper background="page" spacing="md">
       <div className="rounded-app-radius bg-gold-light px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-        <p className="eyebrow text-gold-dark">Founding 100</p>
+        <p className="eyebrow text-primary">Founding 100</p>
         <h2 className="h3-b mt-3 text-balance text-text">Join early, pay less while we grow</h2>
         <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:gap-5">
           <li className="flex flex-col rounded-card bg-surface p-5 sm:p-6">
             <h3 className="h6-m text-text">The first 100 restaurants</h3>
             <p className="b2-r mt-2 mb-5 flex-1 text-ts">
-              No service fee {forPeriod}. Produce, delivery and VAT are charged as normal.
+              No service fee {forPeriod}. Produce and delivery are charged as normal.
             </p>
             <JoinButton role="business" className="sm:self-start">
               Claim a restaurant spot
@@ -27,9 +27,9 @@ export default function FoundingSection() {
           <li className="flex flex-col rounded-card bg-surface p-5 sm:p-6">
             <h3 className="h6-m text-text">The first 100 farmers</h3>
             <p className="b2-r mt-2 mb-5 flex-1 text-ts">
-              No commission {forPeriod}. Bring your harvest to your cluster point as usual.
+              No commission {forPeriod}. Our team visits your farm first, at no cost to you.
             </p>
-            <JoinButton role="farmer" variant="outline" className="border-primary sm:self-start">
+            <JoinButton role="farmer" className="sm:self-start">
               Claim a farmer spot
             </JoinButton>
           </li>

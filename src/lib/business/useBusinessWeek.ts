@@ -2,12 +2,12 @@
 
 import { useMemo } from 'react';
 import { buyerWeek } from '@/lib/delivery/schedule';
-import { KITCHEN_DELIVERY_DAYS } from '@/lib/delivery/zones';
+import { DELIVERY_DAYS } from '@/lib/delivery/zones';
 import { useUserStandingOrders, type StandingOrder } from './useStandingOrders';
 
 /**
- * A kitchen's week from its active standing orders' days (vans run Mon, Wed, Fri and Sat for
- * kitchens; other days are ignored). Undefined until the standing orders load, so the server
+ * A kitchen's week from its active standing orders' days (vans run on
+ * DELIVERY_DAYS; other days are ignored). Undefined until the standing orders load, so the server
  * render and first client render match: show a skeleton until then.
  */
 export function useBusinessWeek(userId: string) {
@@ -16,8 +16,8 @@ export function useBusinessWeek(userId: string) {
     if (!orders) return undefined;
     const active = orders.filter((o) => o.active);
     const taken = new Set<string>(active.flatMap((o) => o.days));
-    const listed = KITCHEN_DELIVERY_DAYS.filter((d) => taken.has(d));
-    const days: string[] = listed.length ? listed : ['Wednesday', 'Saturday'];
+    const listed = DELIVERY_DAYS.filter((d) => taken.has(d));
+    const days: string[] = listed.length ? listed : [...DELIVERY_DAYS];
     return {
       days,
       week: buyerWeek(new Date(), days),

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { BUSINESS_TYPES, NIGERIAN_BANKS, YEARS_FARMING, MAX_FARM_PRODUCE } from '@/lib/constants';
-import { DELIVERY_DAYS, KITCHEN_DELIVERY_DAYS, RECEIVING_WINDOWS } from '@/lib/delivery/zones';
+import { DELIVERY_DAYS, RECEIVING_WINDOWS } from '@/lib/delivery/zones';
 import { HOUSEHOLD_SIZES } from '@/lib/signup/staples';
 import { emailSchema, passwordSchema, phoneSchema } from './auth.schema';
 import { fullAddress } from './profile.schema';
@@ -30,7 +30,7 @@ export const businessDetailsSchema = z.object({
   businessType: picked(BUSINESS_TYPES, 'Choose your type of business'),
   /** First is the main kitchen; more for businesses that cook in several places */
   addresses: z.array(fullAddress).min(1).max(5, 'Add up to 5 locations'),
-  deliveryDays: z.array(z.enum(KITCHEN_DELIVERY_DAYS)).min(1, 'Choose at least one delivery day'),
+  deliveryDays: z.array(z.enum(DELIVERY_DAYS)).min(1, 'Choose at least one delivery day'),
   receivingWindow: picked(RECEIVING_WINDOWS, 'Choose when someone can receive deliveries'),
   /** Tax ID for VAT invoices — optional at sign-up */
   tin: z
@@ -53,7 +53,7 @@ export const staplesSchema = z.object({
   items: z
     .array(z.object({ id: z.string(), quantity: z.number().int().min(0).max(999) }))
     .refine((items) => items.some((i) => i.quantity > 0), 'Add at least one item'),
-  days: z.array(z.enum(KITCHEN_DELIVERY_DAYS)).min(1, 'Choose at least one delivery day'),
+  days: z.array(z.enum(DELIVERY_DAYS)).min(1, 'Choose at least one delivery day'),
 });
 export type StaplesValues = z.input<typeof staplesSchema>;
 

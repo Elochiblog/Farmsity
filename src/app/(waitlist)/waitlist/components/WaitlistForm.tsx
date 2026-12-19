@@ -195,7 +195,7 @@ export default function WaitlistForm() {
           autoComplete="tel-national"
           prefix="+234"
           inputSize="lg"
-          hint={role === 'farmer' ? 'Our field team will call you on this number.' : undefined}
+          hint={role === 'farmer' ? 'Our team will call you on this number.' : undefined}
           error={errors.phone?.message}
           {...register('phone')}
         />

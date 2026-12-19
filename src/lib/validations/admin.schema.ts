@@ -30,27 +30,3 @@ export const fieldVisitSchema = z.object({
   window: z.enum(VISIT_WINDOWS),
 });
 export type FieldVisitValues = z.infer<typeof fieldVisitSchema>;
-
-/** "1,500" / "₦1500" → 150000 kobo; NaN when it isn't a number. */
-const nairaToKobo = (v: string) => Math.round(Number(v.replace(/[₦,\s]/g, '')) * 100);
-
-/** Ops Settings → delivery pricing (naira typed, stored as kobo). */
-export const deliveryPricingSchema = z.object({
-  fee: z
-    .string()
-    .trim()
-    .refine((v) => {
-      const k = nairaToKobo(v);
-      return Number.isFinite(k) && k >= 0 && k <= 500_000;
-    }, 'Enter a fee between ₦0 and ₦5,000')
-    .transform(nairaToKobo),
-  freeMin: z
-    .string()
-    .trim()
-    .refine((v) => {
-      const k = nairaToKobo(v);
-      return Number.isFinite(k) && k >= 100_000 && k <= 20_000_000;
-    }, 'Enter an amount between ₦1,000 and ₦200,000')
-    .transform(nairaToKobo),
-});
-export type DeliveryPricingValues = z.input<typeof deliveryPricingSchema>;

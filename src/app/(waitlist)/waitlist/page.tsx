@@ -10,7 +10,7 @@ import WaitlistHero from './components/WaitlistHero';
 import { hero } from './data/waitlist.data';
 
 const title = `Join the ${siteConfig.name} waitlist`;
-const description = `Fresh produce from verified farms in Ogun and Oyo, delivered to ${siteConfig.launchCity} homes and kitchens. Launching soon: join the waitlist to be first in line.`;
+const description = `Vegetables, tubers, poultry, eggs and fish from farms you know by name. Starting with ${siteConfig.launchCity} restaurants: join the waitlist to be first in line.`;
 
 /**
  * Shared on social media: the card is ./opengraph-image.png (and the identical twitter-image.png),

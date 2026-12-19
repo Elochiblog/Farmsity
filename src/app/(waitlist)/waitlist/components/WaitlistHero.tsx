@@ -1,6 +1,5 @@
-import { valueProps } from '@/app/(public)/data/landing.data';
 import { JOIN_ID } from '@/lib/waitlist/useWaitlistRole';
-import { hero } from '../data/waitlist.data';
+import { hero, valueProps } from '../data/waitlist.data';
 import WaitlistForm from './WaitlistForm';
 
 /** Above the fold: the promise on the left, the form on the right (under the promise on phones). */

@@ -13,7 +13,7 @@ import AppRadioChips from '@/components/AppRadioChips';
 import AuthChoiceLabel from '@/app/(auth)/components/AuthChoiceLabel';
 import StepActions from '@/app/(auth)/components/StepActions';
 import { BUSINESS_TYPES } from '@/lib/constants';
-import { KITCHEN_DELIVERY_DAYS, RECEIVING_WINDOWS, zoneFor } from '@/lib/delivery/zones';
+import { DELIVERY_DAYS, RECEIVING_WINDOWS, zoneFor } from '@/lib/delivery/zones';
 import {
   businessDetailsSchema,
   staplesSchema,
@@ -176,7 +176,7 @@ export default function KitchenSetupStep({
                 hint="Restaurants usually take two deliveries a week."
                 size="lg"
                 legendClassName="b1-b mb-2 sm:text-lg"
-                options={KITCHEN_DELIVERY_DAYS}
+                options={DELIVERY_DAYS}
                 formatLabel={(d) => d.slice(0, 3)}
                 value={field.value ?? []}
                 onChange={(days) => {

@@ -8,14 +8,14 @@ import type { OrderLine } from '@/types/order.types';
  * delivery, never to the (VAT-exempt) produce.
  * TODO(Phase 3): read the rates from GET /settings/pricing.
  */
-export const SERVICE_FEE_RATE = 0.05;
-export const SERVICE_FEE_LABEL = '5%';
+export const SERVICE_FEE_RATE = 0.08;
+export const SERVICE_FEE_LABEL = `${SERVICE_FEE_RATE * 100}%`;
 export const VAT_RATE = 0.075;
 export const VAT_LABEL = '7.5%';
 
-/** Orders heavier than this need a second van run: a flat surcharge is added to delivery. */
-export const BULK_KG = 150;
-export const BULK_SURCHARGE_KOBO = 500_000;
+/** Orders of this weight and above pay a flat surcharge on top of delivery. */
+export const BULK_KG = 50;
+export const BULK_SURCHARGE_KOBO = 200_000;
 
 /** Units weighed in kg (bunches, hands and pieces are counted). */
 const WEIGHED = new Set(['kg']);
@@ -32,7 +32,7 @@ export interface OrderCharges {
   subtotalKobo: number;
   serviceKobo: number;
   deliveryKobo: number;
-  /** Second-van surcharge for bulk orders (0 when not bulk) */
+  /** Surcharge for bulk orders (0 when not bulk) */
   surchargeKobo: number;
   vatKobo: number;
   totalKobo: number;
@@ -56,13 +56,13 @@ export function orderCharges(
   };
 }
 
-/** Business orders: flat fee for the kitchen's zone, plus the surcharge past BULK_KG. */
-export function businessCharges(
+/** Every order: the flat fee for its zone, plus the surcharge from BULK_KG. */
+export function zoneCharges(
   subtotalKobo: number,
   lines: OrderLine[],
   zone: DeliveryZone | undefined,
 ) {
-  const bulk = orderKg(lines) > BULK_KG;
+  const bulk = orderKg(lines) >= BULK_KG;
   return {
     bulk,
     ...orderCharges(subtotalKobo, zone?.feeKobo ?? 0, bulk ? BULK_SURCHARGE_KOBO : 0),

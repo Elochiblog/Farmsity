@@ -1,9 +1,11 @@
 /** Global brand + site configuration. Change the brand in one place. */
 export const siteConfig = {
   name: 'Farmsity',
-  tagline: 'Farm to Doorstep. Freshness You Can Trust.',
+  /** Registered company name, for legal pages */
+  legalName: 'FARMSITY INTEGRATED SERVICES LIMITED',
+  tagline: 'Fresh food from farms you know by name',
   description:
-    'Farmsity connects households and food businesses directly to verified Nigerian farmers — fresh, traceable produce delivered to your door. Starting in Lagos.',
+    'We are building Farmsity to connect Lagos kitchens to farmers in Ogun, Oyo and nearby states, starting with restaurants. Join the waitlist.',
   /**
    * Absolute links in page metadata (social share images need them). On Vercel without
    * NEXT_PUBLIC_SITE_URL, falls back to the project's production domain (server-side only).
@@ -19,7 +21,8 @@ export const siteConfig = {
   /** Short brand line — hero footer and site footer */
   slogan: 'From the farm. For the city.',
   support: {
-    email: 'hello@farmsity.com',
+    // TODO: switch to hello@farmsity.com once that mailbox is set up and receiving mail
+    email: 'farmsityweb@gmail.com',
     whatsapp: '+234 800 000 0000',
   },
   /**

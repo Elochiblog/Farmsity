@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import AppLogo from '@/components/AppLogo';
-import { siteConfig, whatsappUrl } from '@/lib/config/site.config';
+import { siteConfig } from '@/lib/config/site.config';
 import JoinButton from './waitlist/components/JoinButton';
 
 /**
- * Pre-launch pages (/waitlist): a slim header and footer, without the site's navigation, so people
+ * Pre-launch pages (/waitlist, /privacy, /terms): a slim header and footer, without the site's navigation, so people
  * arriving from social media stay on the one thing to do here.
  */
 export default function WaitlistLayout({ children }: { children: React.ReactNode }) {
@@ -21,7 +21,7 @@ export default function WaitlistLayout({ children }: { children: React.ReactNode
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="bg-soil text-white">
+      <footer className="bg-primary-dark text-white">
         <div className="container-site flex flex-col gap-6 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <AppLogo tone="inverse" className="h-6" />
@@ -30,14 +30,6 @@ export default function WaitlistLayout({ children }: { children: React.ReactNode
           <nav aria-label="Footer" className="f1-m flex flex-wrap gap-x-5 gap-y-2 text-white/80">
             <a href={`mailto:${siteConfig.support.email}`} className="hover:text-white">
               {siteConfig.support.email}
-            </a>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white"
-            >
-              WhatsApp
             </a>
             {social.map((s) => (
               <a

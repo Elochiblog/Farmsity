@@ -92,7 +92,7 @@ export const valueProps = [
 
 /** "Every item has a named farm" — a sample order showing where each line came from */
 export const sampleOrder = {
-  title: 'Wednesday order · Ewa Kitchen & Grill',
+  title: 'A sample order',
   lines: [
     { item: 'Fresh tomatoes', quantity: '20 kg', farm: "Mama Toyin's Farm, Abeokuta" },
     { item: 'Tatashe', quantity: '8 kg', farm: 'Adeyemi Farm, Odeda' },

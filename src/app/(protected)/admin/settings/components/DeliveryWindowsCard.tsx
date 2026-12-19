@@ -1,56 +1,25 @@
-'use client';
-
 import { Clock } from 'lucide-react';
 import AppCard from '@/components/AppCard';
-import AppSwitchRow from '@/components/AppSwitchRow';
-import { useToast } from '@/components/ToastProvider';
-import { DELIVERY_WINDOWS } from '@/lib/constants';
-import { useDeliverySettings, usePlatformSettings } from '@/lib/settings/usePlatformSettings';
+import AppDetailList, { type AppDetailItem } from '@/components/AppDetailList';
+import { DELIVERY_DAYS, DELIVERY_ZONES } from '@/lib/delivery/zones';
 
-/** Which time slots buyers can pick at checkout. Saves on each toggle; one must stay open. */
+/** The fixed delivery mornings, each zone's window and the order cut-offs (read-only). */
 export default function DeliveryWindowsCard() {
-  const { windows } = useDeliverySettings();
-  const setWindow = usePlatformSettings((s) => s.setWindow);
-  const { showSuccess } = useToast();
-
+  const windows: AppDetailItem[] = DELIVERY_ZONES.map((z) => [z.name, z.hours]);
+  // Orders close at 6pm two days before each delivery (lib/delivery/schedule)
+  const cutoffs: AppDetailItem[] = [
+    ['For Wednesday', 'Monday, 6pm'],
+    ['For Saturday', 'Thursday, 6pm'],
+  ];
   return (
-    <AppCard as="section" icon={Clock} title="Delivery Windows">
-      <p className="b2-r -mt-2 text-ts">
-        Buyers choose one of these for next-day delivery. Close a window when riders or farmers
-        can&apos;t cover it.
+    <AppCard as="section" icon={Clock} title="Delivery windows">
+      <p className="b2-r -mt-2 mb-4 text-ts">
+        Deliveries go out on {DELIVERY_DAYS.join(' and ')} mornings. Each zone has one fixed window,
+        and checkout shows the window for the buyer&apos;s address.
       </p>
-      <ul className="mt-2 divide-y">
-        {DELIVERY_WINDOWS.map((w, i) => {
-          const open = windows.includes(w);
-          const last = open && windows.length === 1;
-          return (
-            <li key={w}>
-              <AppSwitchRow
-                label={w}
-                hint={
-                  last
-                    ? 'The last open window · keep at least one'
-                    : i === 0
-                      ? 'Earliest · freshest (harvested at dawn)'
-                      : open
-                        ? 'Open at checkout'
-                        : 'Closed'
-                }
-                checked={open}
-                disabled={last}
-                onCheckedChange={(on) => {
-                  // TODO(Phase 4): PATCH /admin/settings { deliveryWindows }
-                  setWindow(w, on);
-                  showSuccess(
-                    `${w} ${on ? 'opened' : 'closed'}`,
-                    'Checkout updates straight away.',
-                  );
-                }}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <AppDetailList items={windows} />
+      <h3 className="b2-b mt-6 mb-2 text-text">Orders close</h3>
+      <AppDetailList items={cutoffs} />
     </AppCard>
   );
 }
