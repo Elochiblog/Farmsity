@@ -21,8 +21,7 @@ export const siteConfig = {
   /** Short brand line — hero footer and site footer */
   slogan: 'From the farm. For the city.',
   support: {
-    // TODO: switch to hello@farmsity.com once that mailbox is set up and receiving mail
-    email: 'farmsityweb@gmail.com',
+    email: 'hello@farmsity.com',
     whatsapp: '+234 800 000 0000',
   },
   /**

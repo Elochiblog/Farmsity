@@ -26,6 +26,11 @@ export interface JoinWaitlistResult {
 }
 
 export const waitlistApi = {
+  /**
+   * Wakes the API while the visitor fills in the form: on Render's free plan it sleeps when idle and
+   * can take up to a minute to start. Failures don't matter here; joining reports its own errors.
+   */
+  wake: () => api('/health').catch(() => undefined),
   join: (body: JoinWaitlistBody) =>
     api<JoinWaitlistResult>('/waitlist', { method: 'POST', json: body }),
 };

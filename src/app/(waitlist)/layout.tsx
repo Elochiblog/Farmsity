@@ -21,13 +21,16 @@ export default function WaitlistLayout({ children }: { children: React.ReactNode
         </div>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="bg-primary-dark text-white">
-        <div className="container-site flex flex-col gap-6 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-2">
+      <footer className="border-t border-white/10 bg-primary-dark text-white">
+        <div className="container-site flex flex-col items-center gap-6 py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-center sm:flex-row sm:justify-between sm:text-left">
+          <div className="flex flex-col items-center gap-2 sm:items-start">
             <AppLogo tone="inverse" className="h-6" />
             <p className="f1-r text-white/70">{siteConfig.slogan}</p>
           </div>
-          <nav aria-label="Footer" className="f1-m flex flex-wrap gap-x-5 gap-y-2 text-white/80">
+          <nav
+            aria-label="Footer"
+            className="f1-m flex flex-wrap justify-center gap-x-5 gap-y-2 text-white/80"
+          >
             <a href={`mailto:${siteConfig.support.email}`} className="hover:text-white">
               {siteConfig.support.email}
             </a>

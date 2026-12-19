@@ -37,7 +37,11 @@ const nextConfig: NextConfig = {
   // The browser calls /api/… on this site and Next forwards it to the API, so the API's httpOnly
   // session cookie is first-party (no CORS, no third-party cookies) and src/proxy.ts can read it.
   async rewrites() {
-    return [{ source: '/api/:path*', destination: `${API_ORIGIN}/v1/:path*` }];
+    return [
+      // The health check sits outside /v1 (the waitlist form calls it to wake the API)
+      { source: '/api/health', destination: `${API_ORIGIN}/health` },
+      { source: '/api/:path*', destination: `${API_ORIGIN}/v1/:path*` },
+    ];
   },
   images: {
     // Next 16 requires an allowlist. 90 is used for large photos (hero) so they stay crisp.
