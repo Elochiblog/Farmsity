@@ -1,6 +1,8 @@
 /** Global brand + site configuration. Change the brand in one place. */
 export const siteConfig = {
   name: 'Farmsity',
+  /** Registered company name, for legal pages */
+  legalName: 'FARMSITY INTEGRATED SERVICES LIMITED',
   tagline: 'Fresh food from farms you know by name',
   description:
     'We are building Farmsity to connect Lagos kitchens to farmers in Ogun, Oyo and nearby states, starting with restaurants. Join the waitlist.',
@@ -19,7 +21,8 @@ export const siteConfig = {
   /** Short brand line — hero footer and site footer */
   slogan: 'From the farm. For the city.',
   support: {
-    email: 'hello@farmsity.com',
+    // TODO: switch to hello@farmsity.com once that mailbox is set up and receiving mail
+    email: 'farmsityweb@gmail.com',
     whatsapp: '+234 800 000 0000',
   },
   /**

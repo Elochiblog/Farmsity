@@ -34,7 +34,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms"
       updated="19 December 2026"
-      summary={`${siteConfig.name} has not opened yet. These short terms cover the waitlist.`}
+      summary={`${siteConfig.name} is run by ${siteConfig.legalName}. We have not opened yet. These short terms cover the waitlist.`}
       sections={sections}
     />
   );

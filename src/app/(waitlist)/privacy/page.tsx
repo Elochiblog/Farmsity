@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { siteConfig } from '@/lib/config/site.config';
 import LegalPage, { type LegalSection } from '../components/LegalPage';
 
-const { name, support, launchCity } = siteConfig;
+const { name, legalName, support, launchCity } = siteConfig;
 
 export const metadata: Metadata = {
   title: 'Privacy policy',
@@ -13,13 +13,12 @@ export const metadata: Metadata = {
 /**
  * Covers the pre-launch waitlist only. Keep it true to what the API stores (farmsity-api
  * WaitlistEntry) and update it before orders, payments or farmer accounts open.
- * TODO: add the registered company name and address once the company is registered.
  */
 const sections: LegalSection[] = [
   {
     title: 'Who we are',
     body: [
-      `${name} is being built in ${launchCity}, Nigeria. We decide how the details you give us are used, and we handle them under the Nigeria Data Protection Act 2023.`,
+      `${name} is run by ${legalName}, a company registered in Nigeria. We are based in ${launchCity}. We decide how the details you give us are used, and we handle them under the Nigeria Data Protection Act 2023.`,
     ],
   },
   {
