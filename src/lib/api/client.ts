@@ -33,6 +33,10 @@ export async function api<T>(
   init: RequestInit & { json?: unknown } = {},
 ): Promise<T> {
   const { json, headers, ...rest } = init;
+  // Review copy: samples instead of the API. Spelled out (not REVIEW) so normal builds drop the import
+  if (process.env.NEXT_PUBLIC_REVIEW === 'true') {
+    return (await import('@/lib/review/reviewApi')).reviewApi(path, json) as Promise<T>;
+  }
   let res: Response;
   try {
     res = await fetch(`${BASE_URL}${path}`, {

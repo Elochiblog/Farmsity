@@ -223,6 +223,17 @@ The other runtime settings (`API_ORIGIN`, `AUTH_ENFORCED`, `NEXT_PUBLIC_SITE_URL
 
 On the API, `APP_ORIGINS` must include the site's URL and `APP_URL` should be it.
 
+### Branches and the review copy
+
+| Branch | Worker         | Address            | What it is                                                                 |
+| ------ | -------------- | ------------------ | -------------------------------------------------------------------------- |
+| `main` | `farmsity`     | `farmsity.com`     | Production                                                                 |
+| `dev`  | `farmsity-dev` | `dev.farmsity.com` | Review copy for the team: every page open, demo users, sample data, no API |
+
+Branch from `dev` and merge back into it. Once a change is approved on `dev.farmsity.com`, merge `dev` into `main`.
+
+`farmsity-dev` builds with `pnpm cf:build:dev` and deploys with `pnpm cf:deploy:dev`. It needs no secrets or variables. Cloudflare Access decides who can open it, so set that up before the first deploy. To run it locally: `NEXT_PUBLIC_REVIEW=true pnpm dev`, then open `/review`.
+
 **Limits to watch:** the free Workers plan allows 10 ms of CPU per request. If dashboards start failing under load, Workers Paid ($5/month) raises it. The sign-in guard (`src/proxy.ts`) runs as Node middleware, which OpenNext marks as experimental on Cloudflare. It passes `pnpm cf:preview`; re-check it after upgrading Next or OpenNext.
 
 ## What's mocked

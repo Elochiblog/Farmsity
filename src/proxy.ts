@@ -6,6 +6,7 @@ import {
   ROLE_COOKIE,
   SESSION_COOKIE,
 } from '@/lib/constants';
+import { REVIEW } from '@/lib/review/review.config';
 
 /**
  * Route protection (Next.js 16 "proxy", formerly middleware). Runs before a dashboard page renders:
@@ -15,7 +16,7 @@ import {
  * the API whether the session is still valid (expired / revoked sessions go to sign-in too).
  * Business-only buyer routes are additionally guarded in app/(protected)/buyer/(business)/layout.tsx.
  *
- * ON by default. Set AUTH_ENFORCED=false (e.g. for design reviews) to open every dashboard.
+ * ON by default. The review copy, or AUTH_ENFORCED=false, opens every dashboard.
  *
  * It also stamps /api requests (forwarded to farmsity-api by next.config.ts) with the visitor's IP.
  */
@@ -30,7 +31,7 @@ export function proxy(request: NextRequest) {
   forward.set(PATH_HEADER, pathname + search);
   const next = () => NextResponse.next({ request: { headers: forward } });
 
-  if (process.env.AUTH_ENFORCED === 'false') return next();
+  if (REVIEW || process.env.AUTH_ENFORCED === 'false') return next();
 
   const session = request.cookies.get(SESSION_COOKIE)?.value;
   const role = request.cookies.get(ROLE_COOKIE)?.value;
