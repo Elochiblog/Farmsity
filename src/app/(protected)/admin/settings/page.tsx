@@ -6,7 +6,7 @@ import AppDetailList, { type AppDetailItem } from '@/components/AppDetailList';
 import AppPageHeader from '@/components/AppPageHeader';
 import NotificationSettings from '@/app/(protected)/components/NotificationSettings';
 import { getSession } from '@/lib/auth/session';
-import { siteConfig } from '@/lib/config/site.config';
+import { hasWhatsapp, siteConfig } from '@/lib/config/site.config';
 import DeliveryWindowsCard from './components/DeliveryWindowsCard';
 
 export const metadata: Metadata = { title: 'Settings' };
@@ -38,7 +38,7 @@ export default async function SettingsPage() {
     ['Service area', siteConfig.launchCity],
     ['Order IDs', `${siteConfig.orderIdPrefix}-…`],
     ['Support email', siteConfig.support.email],
-    ['Support WhatsApp', siteConfig.support.whatsapp],
+    ['Support WhatsApp', hasWhatsapp ? siteConfig.support.whatsapp : 'Not set up yet'],
   ];
 
   return (

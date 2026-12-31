@@ -22,7 +22,7 @@ export default function ActiveUsersCard() {
       <AppStatCard
         tone="highlight"
         icon={Users}
-        label="Active Users"
+        label="Active users"
         value={ready ? total.toLocaleString('en-NG') : '—'}
         hint={
           source === 'error'

@@ -51,14 +51,14 @@ export default function ApplicationForm({
       <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="mt-5 space-y-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AppInput
-            label="Full Name"
+            label="Full name"
             placeholder="e.g. Emeka Okafor"
             autoComplete="off"
             error={errors.fullName?.message}
             {...form.register('fullName')}
           />
           <AppInput
-            label="Farm Location"
+            label="Farm location"
             placeholder="Sango-Otta, Ogun State"
             error={errors.location?.message}
             {...form.register('location')}
@@ -78,7 +78,7 @@ export default function ApplicationForm({
             {...form.register('phone')}
           />
           <AppInput
-            label="Years Farming"
+            label="Years farming"
             inputMode="numeric"
             placeholder="e.g. 12"
             error={errors.yearsFarming?.message}

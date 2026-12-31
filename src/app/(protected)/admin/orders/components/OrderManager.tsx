@@ -2,20 +2,22 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { SearchX } from 'lucide-react';
+import { Download, SearchX } from 'lucide-react';
 import AppButton from '@/components/AppButton';
 import AppEmptyState from '@/components/AppEmptyState';
 import AppList from '@/components/AppList';
 import AppOrderRow from '@/components/AppOrderRow';
 import AppPagination from '@/components/AppPagination';
+import AppPill, { type AppPillTone } from '@/components/AppPill';
 import AppSearchInput from '@/components/AppSearchInput';
 import AppSegmentedControl from '@/components/AppSegmentedControl';
 import AppStatusPill from '@/components/AppStatusPill';
 import AppTable from '@/components/AppTable';
-import { type AdminOrder, adminOrders } from '@/lib/data/mock.data';
+import { type AdminOrder, type PaymentStatus, adminOrders } from '@/lib/data/mock.data';
 import { PAGE_SIZES } from '@/lib/constants';
 import { usePagedList } from '@/lib/hooks/usePagedList';
 import { formatDate, formatNaira, pageSummary } from '@/lib/utils';
+import { type CsvColumn, downloadCsv } from '@/lib/utils/csv';
 import AccountTypePill from '../../components/AccountTypePill';
 
 export type OrderTypeFilter = 'all' | AdminOrder['accountType'];
@@ -31,6 +33,34 @@ const TYPES: { value: OrderTypeFilter; label: string }[] = [
 ];
 
 const hrefFor = (o: AdminOrder) => `/admin/orders/${o.id}`;
+
+const PAYMENT: Record<PaymentStatus, { label: string; tone: AppPillTone }> = {
+  paid: { label: 'Paid', tone: 'success' },
+  awaiting: { label: 'Awaiting payment', tone: 'gold' },
+  refunded: { label: 'Refunded', tone: 'neutral' },
+};
+
+/** "Wed 6 Jan" */
+const deliveryDay = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'Africa/Lagos',
+  });
+
+const CSV_COLUMNS: CsvColumn<AdminOrder>[] = [
+  ['Order', (o) => o.id],
+  ['Placed', (o) => o.placedAt],
+  ['Customer', (o) => o.customer],
+  ['Type', (o) => (o.accountType === 'business' ? 'Business' : 'Household')],
+  ['Delivery day', (o) => o.deliveryOn],
+  ['Zone', (o) => o.zone],
+  ['Items', (o) => o.itemsCount],
+  ['Total (NGN)', (o) => (o.totalKobo / 100).toFixed(2)],
+  ['Payment', (o) => PAYMENT[o.payment].label],
+  ['Status', (o) => o.status],
+];
 
 /**
  * Search (order ID or customer) + Household/Business filter over every order, 10 per page. State lives
@@ -84,6 +114,15 @@ export default function OrderManager({ initial }: { initial: OrderFilters }) {
           onChange={(type) => update({ type })}
           className="self-start sm:self-auto"
         />
+        <AppButton
+          variant="outline"
+          startIcon={<Download />}
+          disabled={orders.length === 0}
+          onClick={() => downloadCsv('orders', orders, CSV_COLUMNS)}
+          className="self-start sm:self-auto"
+        >
+          Export CSV
+        </AppButton>
       </div>
 
       <p className="f1-r text-ts" aria-live="polite">
@@ -115,7 +154,7 @@ export default function OrderManager({ initial }: { initial: OrderFilters }) {
                     key={o.id}
                     order={o}
                     href={hrefFor(o)}
-                    meta={`${o.customer} · ${o.accountType === 'business' ? 'Business' : 'Household'} · ${formatDate(o.placedAt)}`}
+                    meta={`${o.customer} · ${o.zone} · ${deliveryDay(o.deliveryOn)} · ${PAYMENT[o.payment].label}`}
                   />
                 ))}
               </AppList>
@@ -130,13 +169,36 @@ export default function OrderManager({ initial }: { initial: OrderFilters }) {
                   </>
                 ),
               },
-              { header: 'Customer', className: 'text-text', cell: (o) => o.customer },
-              { header: 'Type', cell: (o) => <AccountTypePill type={o.accountType} /> },
+              {
+                header: 'Customer',
+                cell: (o) => (
+                  <>
+                    <p className="b2-m text-text">{o.customer}</p>
+                    <AccountTypePill type={o.accountType} />
+                  </>
+                ),
+              },
+              {
+                header: 'Delivery',
+                className: 'whitespace-nowrap',
+                cell: (o) => (
+                  <>
+                    <p className="b2-m text-text">{deliveryDay(o.deliveryOn)}</p>
+                    <p className="f1-r text-ts">{o.zone}</p>
+                  </>
+                ),
+              },
               {
                 header: 'Total',
                 align: 'end',
                 className: 'num b2-b text-text',
                 cell: (o) => formatNaira(o.totalKobo),
+              },
+              {
+                header: 'Payment',
+                cell: (o) => (
+                  <AppPill tone={PAYMENT[o.payment].tone}>{PAYMENT[o.payment].label}</AppPill>
+                ),
               },
               { header: 'Status', cell: (o) => <AppStatusPill status={o.status} /> },
               {

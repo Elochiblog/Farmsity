@@ -1,14 +1,15 @@
 /**
  * Seed data taken from the Figma screens. Used until the API exists.
- * Produce photos live in src/assets/images/produce — replace with real Farmsity farmer/produce photos
- * (the brand brief forbids stock imagery).
+ * Produce photos live in src/assets/images/produce: Pexels stock (general captions only) until we have
+ * our own from farm visits.
  */
 import type { FieldVisitValues } from '@/lib/validations/admin.schema';
 import efoTete from '@/assets/images/produce/efo-tete.webp';
 import freshTatashe from '@/assets/images/produce/fresh-tatashe.webp';
-import rodo from '@/assets/images/produce/rodo.webp';
-import romaTomatoes from '@/assets/images/produce/roma-tomatoes.webp';
-import ugu from '@/assets/images/produce/ugu.webp';
+import rodo from '@/assets/images/produce/pexels-rodo.webp';
+import tatashe from '@/assets/images/produce/pexels-tatashe.webp';
+import romaTomatoes from '@/assets/images/produce/pexels-tomatoes.webp';
+import ugu from '@/assets/images/produce/pexels-ugu.webp';
 import whiteOnions from '@/assets/images/produce/white-onions.webp';
 import yellowPlantain from '@/assets/images/produce/yellow-plantain.webp';
 import type { FlagOutcome } from '@/lib/admin/useQualityFlags';
@@ -238,7 +239,7 @@ export const products: Product[] = [
     harvestDay: 'Tue',
     grade: 'A',
     farmerId: 'f_1',
-    image: freshTatashe,
+    image: tatashe,
   },
   {
     id: 'p_3',
@@ -913,19 +914,45 @@ export const platformUsers: PlatformUser[] = [
 ];
 
 /** Every buyer order, household and business, as Ops sees it (newest first). */
-export type AdminOrder = OrderSummary & { customer: string; accountType: AccountType };
+export type PaymentStatus = 'paid' | 'awaiting' | 'refunded';
+
+export type AdminOrder = OrderSummary & {
+  customer: string;
+  accountType: AccountType;
+  /** The Wednesday or Saturday the order is delivered on (ISO date) */
+  deliveryOn: string;
+  zone: string;
+  payment: PaymentStatus;
+};
+
+/** The first Wednesday or Saturday at least two days after the order was placed (the cut-off). */
+const deliveryAfter = (placedAt: string) => {
+  const d = new Date(placedAt);
+  d.setUTCDate(d.getUTCDate() + 2);
+  while (![3, 6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+
+const paymentFor = (status: OrderSummary['status']): PaymentStatus =>
+  status === 'pending_payment' ? 'awaiting' : status === 'cancelled' ? 'refunded' : 'paid';
+
+const asAdmin = (
+  o: OrderSummary,
+  customer: string,
+  accountType: AccountType,
+  zone: string,
+): AdminOrder => ({
+  ...o,
+  customer,
+  accountType,
+  deliveryOn: deliveryAfter(o.placedAt),
+  zone,
+  payment: paymentFor(o.status),
+});
 
 export const adminOrders: AdminOrder[] = [
-  ...buyerOrders.map((o) => ({
-    ...o,
-    customer: 'Adaeze Okonkwo',
-    accountType: 'household' as const,
-  })),
-  ...businessOrders.map((o) => ({
-    ...o,
-    customer: 'Mama Caro Catering',
-    accountType: 'business' as const,
-  })),
+  ...buyerOrders.map((o) => asAdmin(o, 'Adaeze Okonkwo', 'household', 'Lekki to Victoria Island')),
+  ...businessOrders.map((o) => asAdmin(o, 'Mama Caro Catering', 'business', 'Ikeja')),
 ].sort((a, b) => b.placedAt.localeCompare(a.placedAt));
 
 export const adminOrderById = (id: string) => adminOrders.find((o) => o.id === id);
@@ -956,8 +983,6 @@ export interface FarmerApplicant {
   /** Second line under the name: farm name or size ("Adebayo Farm", "2 ha") */
   farmNote?: string;
   location: string;
-  /** Cluster point town the farm drops off at */
-  cluster?: string;
   /** What they grow, as typed ("Ugu, efo tete") */
   produce?: string;
   specialty: string;
@@ -994,7 +1019,6 @@ export const farmerApplicants: FarmerApplicant[] = [
     name: 'Funmi Adebayo',
     farmNote: 'Adebayo Farm',
     location: 'Odeda, Ogun',
-    cluster: 'Abeokuta',
     produce: 'Tomatoes, tatashe, rodo',
     specialty: 'Tomatoes & Peppers',
     phone: '+2348061114455',
@@ -1009,7 +1033,6 @@ export const farmerApplicants: FarmerApplicant[] = [
     name: 'Tunde Bakare',
     farmNote: '2 ha',
     location: 'Ijebu-Ode, Ogun',
-    cluster: 'Ijebu-Ode',
     produce: 'Ugu, efo tete',
     specialty: 'Leafy Greens',
     phone: '+2348062225566',
@@ -1028,8 +1051,7 @@ export const farmerApplicants: FarmerApplicant[] = [
     id: 'APP-042',
     name: 'Ngozi Adamma',
     farmNote: '3 plots',
-    location: 'Osogbo, Osun',
-    cluster: 'Osogbo',
+    location: 'Eruwa, Oyo',
     produce: 'Shombo, rodo, onions',
     specialty: 'Peppers & Onions',
     phone: '+2348052223344',
@@ -1050,7 +1072,6 @@ export const farmerApplicants: FarmerApplicant[] = [
     name: 'Biodun Fashola',
     farmNote: '8 acres',
     location: 'Ibadan, Oyo',
-    cluster: 'Ibadan',
     produce: 'Yam, plantain',
     specialty: 'Tubers & Plantain',
     phone: '+2348031230003',
@@ -1070,8 +1091,7 @@ export const farmerApplicants: FarmerApplicant[] = [
     id: 'APP-045',
     name: 'Musa Danladi',
     farmNote: 'Family farm',
-    location: 'Ilorin, Kwara',
-    cluster: 'Ilorin',
+    location: 'Ikorodu, Lagos',
     produce: 'Red onions',
     specialty: 'Onions',
     phone: '+2348073334466',
@@ -1085,7 +1105,6 @@ export const farmerApplicants: FarmerApplicant[] = [
     name: 'Emeka Okafor',
     farmNote: '4 ha',
     location: 'Sango-Otta, Ogun',
-    cluster: 'Abeokuta',
     produce: 'Cassava, yam',
     specialty: 'Cassava & Yam',
     phone: '+2348031112233',
@@ -1099,7 +1118,6 @@ export const farmerApplicants: FarmerApplicant[] = [
     name: 'Chiamaka Eze',
     farmNote: 'Eze Gardens',
     location: 'Ibadan, Oyo',
-    cluster: 'Ibadan',
     produce: 'Plantain, ugu',
     specialty: 'Plantain',
     phone: '+2348054445577',
@@ -1112,37 +1130,31 @@ export const farmerApplicants: FarmerApplicant[] = [
 ];
 
 /**
- * The van runs for the next delivery day, per zone (admin Deliveries).
- * TODO(Phase 4): GET /admin/deliveries?date= from the routing service.
+ * TODO: GET /admin/deliveries?date= once routes are planned in the API.
+ * Ops Deliveries (sample): one delivery day's plan. Trucks collect along each pickup route, the
+ * harvest is sorted at the bay into van loads, and each van drops in one launch zone. The delivery
+ * partner bills per van; the reconciliation checks that against the delivery fees buyers paid.
  */
-export const deliveryRuns: {
-  zone: string;
-  clusterPoints: string;
-  vans: number;
-  kitchens: number;
-  homes: number;
-  kg: number;
-  rider: string;
-}[] = [
-  {
-    zone: 'Lekki to Victoria Island',
-    clusterPoints: 'Abeokuta, Ijebu-Ode',
-    vans: 2,
-    kitchens: 9,
-    homes: 14,
-    kg: 640,
-    rider: 'Musa K.',
-  },
-  {
-    zone: 'Ikeja',
-    clusterPoints: 'Abeokuta, Ibadan',
-    vans: 2,
-    kitchens: 11,
-    homes: 6,
-    kg: 710,
-    rider: 'Ade O.',
-  },
-];
+export const deliveryPlan = {
+  /** kg collected per route (farms on the route come from their towns) */
+  pickups: [
+    { routeId: 'abeokuta', kg: 690, crates: 46, truck: 'Truck A', leaves: '6am' },
+    { routeId: 'ijebu', kg: 340, crates: 22, truck: 'Truck B', leaves: '7am' },
+    { routeId: 'ibadan', kg: 320, crates: 21, truck: 'Truck C', leaves: '5am' },
+  ],
+  /** Van loads made up at the sorting bay */
+  vans: [
+    { id: 'Van 1', zone: 'Lekki to Victoria Island', kitchens: 6, homes: 8, kg: 330 },
+    { id: 'Van 2', zone: 'Lekki to Victoria Island', kitchens: 3, homes: 6, kg: 310 },
+    { id: 'Van 3', zone: 'Ikeja', kitchens: 7, homes: 2, kg: 380 },
+    { id: 'Van 4', zone: 'Ikeja', kitchens: 4, homes: 4, kg: 330 },
+  ],
+  /** Last week: what the partner charged against what buyers paid for delivery (kobo) */
+  reconciliation: [
+    { day: 'Wednesday', deliveries: 31, vans: 4, feesKobo: 16_350_000, partnerKobo: 14_000_000 },
+    { day: 'Saturday', deliveries: 36, vans: 4, feesKobo: 18_900_000, partnerKobo: 14_000_000 },
+  ],
+};
 
 /** Today's orders by stage. "Issues" is the open quality flags count. */
 /** Ops Payouts: this week's farmer payouts (Paystack Transfers once a delivery is confirmed). */

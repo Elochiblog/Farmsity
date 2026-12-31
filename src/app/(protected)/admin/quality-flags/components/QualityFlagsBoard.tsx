@@ -26,7 +26,14 @@ export type FlagStatusFilter = 'all' | 'open' | 'resolved';
  * filter and 10 per page. Both live in the URL (?status=resolved&page=2).
  * TODO(Phase 4): filter + page server-side (GET /admin/quality-flags?status=&page=).
  */
-export default function QualityFlagsBoard({ initialStatus }: { initialStatus: FlagStatusFilter }) {
+export default function QualityFlagsBoard({
+  initialStatus,
+  adminName,
+}: {
+  initialStatus: FlagStatusFilter;
+  /** Kept with any removal (see OffboardFarmerDialog) */
+  adminName: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [status, setStatus] = useState(initialStatus);
@@ -108,6 +115,7 @@ export default function QualityFlagsBoard({ initialStatus }: { initialStatus: Fl
         onOpenChange={reviewing.setOpen}
       />
       <OffboardFarmerDialog
+        adminName={adminName}
         farmer={offboarding.target}
         open={offboarding.open}
         onOpenChange={offboarding.setOpen}

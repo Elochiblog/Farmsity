@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import AppAvatar from '@/components/AppAvatar';
-import AppRating from '@/components/AppRating';
 import AppVerifiedPill from '@/components/AppVerifiedPill';
+import { routeFor } from '@/lib/delivery/routes';
 import { cn, initials } from '@/lib/utils';
 import type { Farmer } from '@/types/catalogue.types';
 
@@ -19,6 +19,16 @@ export interface AppFarmerCardProps {
 }
 
 /** Farmer profile card — "Our Farmers", admin dashboard list, admin Verified Farmers grid. */
+/** "Ibadan corridor · visited Nov 2026": what Ops needs instead of ratings or sales counts */
+const opsLine = (f: Farmer) =>
+  [
+    routeFor(f.location)?.name ?? 'No pickup route yet',
+    f.visitedOn &&
+      `visited ${new Date(f.visitedOn).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 export default function AppFarmerCard({
   farmer,
   href,
@@ -52,10 +62,7 @@ export default function AppFarmerCard({
             <h3 className="b2-b break-words text-text">{name}</h3>
             <p className="f1-r truncate text-ts">{farmer.location.split(',')[0]}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 @md:flex-col @md:items-end">
-            <AppRating value={farmer.rating} showStars />
-            <span className="f1-r num text-ts">{farmer.ordersCount} orders</span>
-          </div>
+          <p className="f1-r text-ts @md:text-right">{opsLine(farmer)}</p>
           {farmer.verified && <AppVerifiedPill className="col-start-2 @md:col-start-auto" />}
         </div>
       </article>
@@ -77,12 +84,7 @@ export default function AppFarmerCard({
           <div className="min-w-0">
             <h3 className="b2-b break-words text-text">{name}</h3>
             <p className="f1-r truncate text-ts">{farmer.location}</p>
-            <AppRating
-              value={farmer.rating}
-              count={farmer.ordersCount}
-              showStars
-              className="mt-1"
-            />
+            <p className="f1-r mt-1 text-ts">{opsLine(farmer)}</p>
           </div>
           {farmer.verified && <AppVerifiedPill className="col-start-2 @sm:col-start-auto" />}
         </div>
@@ -117,7 +119,6 @@ export default function AppFarmerCard({
           {farmer.location} · {farmer.yearsFarming} yrs
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <AppRating value={farmer.rating} count={farmer.ordersCount} />
           {farmer.specialties[0] && (
             <span className="f1-m rounded-full bg-cream px-2.5 py-1 tracking-wide text-text uppercase">
               {farmer.specialties.join(' & ')}

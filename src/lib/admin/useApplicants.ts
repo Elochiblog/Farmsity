@@ -55,7 +55,6 @@ export const useApplicantsStore = create<ApplicantsState>()(
           set((s) => ({
             added: [
               {
-                cluster: a.location.split(',')[0]?.trim(),
                 produce: a.specialty,
                 ...a,
                 id: `APP-${Date.now().toString(36).toUpperCase()}`,

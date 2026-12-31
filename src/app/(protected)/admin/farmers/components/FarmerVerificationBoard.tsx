@@ -17,6 +17,7 @@ import {
   useApplicantsStore,
 } from '@/lib/admin/useApplicants';
 import { siteConfig } from '@/lib/config/site.config';
+import { routeFor, stateOf } from '@/lib/delivery/routes';
 import {
   type ApplicantStage,
   farmers,
@@ -139,7 +140,8 @@ function ChecklistPanel({
       {a.stage === 'applied' ? (
         <div className="mt-5 space-y-4">
           <p className="b2-r text-text">
-            {a.produce ?? a.specialty} · {a.cluster ?? a.location} cluster ·{' '}
+            {a.produce ?? a.specialty} · {a.location} ·{' '}
+            {routeFor(a.location)?.name ?? 'No pickup route yet'} ·{' '}
             {a.yearsFarming ? `${a.yearsFarming} years farming` : a.acreage}
           </p>
           <AppButton onClick={onBook}>Book farm visit</AppButton>
@@ -299,10 +301,12 @@ export default function FarmerVerificationBoard({ startOpen = false }: { startOp
   const newlyVerified = by('approved').filter(
     (a) => !verifiedFarmers.some((f) => f.name === a.name),
   );
-  const clusters = new Set([
-    ...verifiedFarmers.map((f) => f.location.split(',')[0]),
-    ...newlyVerified.map((a) => a.cluster ?? a.location.split(',')[0]),
-  ]);
+  const verifiedLocations = [
+    ...verifiedFarmers.map((f) => f.location),
+    ...newlyVerified.map((a) => a.location),
+  ];
+  const states = new Set(verifiedLocations.map(stateOf));
+  const routes = new Set(verifiedLocations.map((l) => routeFor(l)?.id).filter(Boolean));
   const tiles: { stage: ApplicantStage; label: string; value: number; hint: string }[] = [
     {
       stage: 'applied',
@@ -332,7 +336,7 @@ export default function FarmerVerificationBoard({ startOpen = false }: { startOp
       stage: 'approved',
       label: 'Verified',
       value: verifiedFarmers.length + newlyVerified.length,
-      hint: `Across ${clusters.size} clusters`,
+      hint: `${states.size} states · ${routes.size} pickup routes`,
     },
   ];
 
@@ -464,7 +468,7 @@ export default function FarmerVerificationBoard({ startOpen = false }: { startOp
                     Farmer
                   </th>
                   <th scope="col" className="px-3 py-4 font-normal">
-                    Cluster
+                    Town and route
                   </th>
                   <th scope="col" className="px-3 py-4 font-normal">
                     Produce
@@ -506,7 +510,10 @@ export default function FarmerVerificationBoard({ startOpen = false }: { startOp
                         )}
                       </td>
                       <td className="b1-r px-3 py-4 whitespace-nowrap text-text">
-                        {a.cluster ?? a.location}
+                        {a.location}
+                        <span className="f1-r block text-ts">
+                          {routeFor(a.location)?.name ?? 'No pickup route yet'}
+                        </span>
                       </td>
                       <td className="b1-r px-3 py-4 text-text">{a.produce ?? a.specialty}</td>
                       <td className="b1-r px-3 py-4 whitespace-nowrap text-text">{visitCell(a)}</td>
@@ -541,7 +548,9 @@ export default function FarmerVerificationBoard({ startOpen = false }: { startOp
                       <span className="min-w-0">
                         <span className="b1-b block text-text">{a.name}</span>
                         <span className="f1-r block text-ts">
-                          {[a.farmNote, a.cluster ?? a.location].filter(Boolean).join(' · ')}
+                          {[a.farmNote, a.location, routeFor(a.location)?.name]
+                            .filter(Boolean)
+                            .join(' · ')}
                         </span>
                       </span>
                       <AppPill tone={STATUS[a.stage].tone}>{STATUS[a.stage].label}</AppPill>
