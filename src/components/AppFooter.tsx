@@ -25,6 +25,7 @@ const columns: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: 'Join as a farmer', href: joinHref('farmer') },
       { label: 'The farms', href: '/farmers' },
+      { label: 'Farmer terms', href: '/farmer-terms' },
     ],
   },
   {
@@ -36,6 +37,7 @@ const columns: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: 'About', href: '/about' },
       { label: 'Terms', href: '/terms' },
+      { label: 'Founding 100 terms', href: '/founding-terms' },
       { label: 'Privacy', href: '/privacy' },
     ],
   },

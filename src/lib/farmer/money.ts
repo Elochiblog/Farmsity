@@ -6,7 +6,7 @@ import {
 } from '@/lib/data/mock.data';
 import type { FarmerWeek } from '@/lib/delivery/schedule';
 
-/** Farmsity's fixed commission on each order (the first 50 Founding 100 farmers pay none until the offer ends). */
+/** Farmsity's fixed commission on each order (the first 50 farmers in the Founding 100 offer pay none until the offer ends). */
 export const COMMISSION_RATE = 0.05;
 export const COMMISSION_LABEL = `${COMMISSION_RATE * 100}%`;
 /** Farm-gate collection price per crate. TODO: set the real rate (agreed at onboarding). */

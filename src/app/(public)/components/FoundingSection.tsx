@@ -4,7 +4,7 @@ import SectionWrapper from '@/components/SectionWrapper';
 import { siteConfig } from '@/lib/config/site.config';
 import { foundingOffers } from '../data/landing.data';
 
-/** Founding 100: the launch offer for the first farmers and restaurants. One button style for both. */
+/** Founding 100: the launch offer for the first restaurants and farmers. One button style for both. */
 export default function FoundingSection() {
   return (
     <SectionWrapper background="page" spacing="md">

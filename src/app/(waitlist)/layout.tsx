@@ -5,7 +5,7 @@ import { siteConfig } from '@/lib/config/site.config';
 import JoinButton from './waitlist/components/JoinButton';
 
 /**
- * Pre-launch pages (/waitlist, /privacy, /terms): a slim header and footer, without the site's navigation, so people
+ * Pre-launch pages (/waitlist, /privacy and the terms pages): a slim header and footer, without the site's navigation, so people
  * arriving from social media stay on the one thing to do here.
  */
 export default function WaitlistLayout({ children }: { children: React.ReactNode }) {
@@ -39,6 +39,12 @@ export default function WaitlistLayout({ children }: { children: React.ReactNode
             </Link>
             <Link href="/terms" className="hover:text-white">
               Terms
+            </Link>
+            <Link href="/founding-terms" className="hover:text-white">
+              Founding 100 terms
+            </Link>
+            <Link href="/farmer-terms" className="hover:text-white">
+              Farmer terms
             </Link>
           </nav>
           <div className="flex flex-col items-center gap-3 sm:items-end">

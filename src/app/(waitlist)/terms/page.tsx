@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
   {
     title: 'Orders and selling',
     body: [
-      'We are not taking orders yet. Terms for kitchens and for farmers will be published here before we open.',
+      'We are not taking orders yet. Farms that sell with us agree to the farmer terms at farmsity.com/farmer-terms. Terms for kitchens will be published here before we open.',
     ],
   },
 ];

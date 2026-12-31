@@ -186,16 +186,16 @@ export const featuredFarms = ['mama-toyin-adeyemi', 'tunde-bakare', 'kamsi-obi']
 
 const { forPeriod } = foundingCopy;
 
-/** Founding 100 launch offer: farmers, then restaurants, worded like the waitlist's */
+/** Founding 100 launch offer: restaurants, then farmers, worded like the waitlist's */
 export const foundingOffers = [
-  {
-    title: foundingCopy.farmers,
-    body: `No commission ${forPeriod}. Our team visits your farm first, at no cost to you.`,
-    cta: { label: 'Claim a farmer spot', href: joinHref('farmer') },
-  },
   {
     title: foundingCopy.restaurants,
     body: `No service fee ${forPeriod}. Produce and delivery are charged as normal.`,
     cta: { label: 'Claim a restaurant spot', href: joinHref('business') },
+  },
+  {
+    title: foundingCopy.farmers,
+    body: `No commission ${forPeriod}. Our team visits your farm first, at no cost to you.`,
+    cta: { label: 'Claim a farmer spot', href: joinHref('farmer') },
   },
 ] as const;
