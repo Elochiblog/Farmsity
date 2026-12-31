@@ -3,6 +3,7 @@ import type { BuyerSignupBody } from '@/lib/api/auth.api';
 import { ApiError } from '@/lib/api/client';
 import { demoUser } from '@/lib/auth/demoUsers';
 import { REVIEW_ACCOUNT_COOKIE } from './review.config';
+import type { AdminPricing, RateChange, RateKey } from '@/lib/api/pricing.api';
 
 /** Made-up answers to the waitlist's questions, per sample sign-up (see lib/waitlist/options.ts). */
 const answers: Partial<WaitlistEntry>[] = [
@@ -79,13 +80,101 @@ const waitlist: WaitlistEntry[] = (
   joinedAt: new Date(Date.now() - daysAgo * 86_400_000).toISOString(),
 }));
 
+/** Fees & pricing on the review copy: changes live in memory until the page is reloaded. */
+const REVIEW_RATES: AdminPricing['rates'] = (
+  [
+    ['serviceFeeBps', 'Service fee (on produce)', 'bps', 'buyer', 800, 0, 3000],
+    ['vatBps', 'VAT (on service fee and delivery)', 'bps', 'buyer', 750, 0, 2500],
+    [
+      'zoneLekkiViFeeKobo',
+      'Delivery: Lekki to Victoria Island',
+      'kobo',
+      'buyer',
+      600_000,
+      0,
+      5_000_000,
+    ],
+    ['zoneIkejaFeeKobo', 'Delivery: Ikeja', 'kobo', 'buyer', 450_000, 0, 5_000_000],
+    ['bulkSurchargeKobo', 'Bulk delivery charge', 'kobo', 'buyer', 200_000, 0, 5_000_000],
+    ['bulkMinKg', 'Bulk charge applies from', 'kg', 'buyer', 50, 1, 1000],
+    ['homeMinBasketKobo', 'Household minimum basket', 'kobo', 'buyer', 2_000_000, 0, 50_000_000],
+    ['commissionBps', 'Farmer commission', 'bps', 'farmer', 500, 0, 3000],
+  ] as const
+).map(([key, label, unit, side, value, min, max]) => ({
+  key,
+  label,
+  unit,
+  side,
+  value,
+  defaultValue: value,
+  min,
+  max,
+}));
+const reviewChanges: RateChange[] = [];
+const REVIEW_OPS = { id: 'review', name: 'Farmsity Ops' };
+
+function reviewPricing(): AdminPricing {
+  return {
+    rates: REVIEW_RATES.map((r) => ({
+      ...r,
+      scheduled: reviewChanges.find((c) => c.key === r.key && c.status === 'scheduled'),
+    })),
+    changes: [...reviewChanges].reverse(),
+    farmerNoticeDays: 30,
+  };
+}
+
+function reviewChange(body: { key: RateKey; value: number; reason: string }): RateChange {
+  const rate = REVIEW_RATES.find((r) => r.key === body.key)!;
+  if (reviewChanges.some((c) => c.key === body.key && c.status === 'scheduled'))
+    throw new ApiError('A change to this rate is already scheduled. Cancel it first.', 409);
+  if (body.value === rate.value) throw new ApiError('That is already the current value.', 400);
+  const farmer = rate.side === 'farmer';
+  const change: RateChange = {
+    id: `review-${reviewChanges.length + 1}`,
+    key: body.key,
+    label: rate.label,
+    oldValue: rate.value,
+    newValue: body.value,
+    reason: body.reason,
+    effectiveFrom: new Date(Date.now() + (farmer ? 30 * 86_400_000 : 0)).toISOString(),
+    status: farmer ? 'scheduled' : 'applied',
+    changedBy: REVIEW_OPS,
+    createdAt: new Date().toISOString(),
+  };
+  if (!farmer) rate.value = body.value;
+  reviewChanges.push(change);
+  return change;
+}
+
 /**
  * Stands in for farmsity-api on the review copy: every `api()` call lands here and nothing leaves
  * the browser. Calls without a case (log out, change password…) simply succeed.
  */
 export async function reviewApi(path: string, json: unknown): Promise<unknown> {
   await new Promise((resolve) => setTimeout(resolve, 400)); // long enough to see loading states
+  const cancel = path.match(/^\/admin\/pricing\/changes\/(.+)\/cancel$/);
+  if (cancel) {
+    const change = reviewChanges.find((c) => c.id === cancel[1] && c.status === 'scheduled');
+    if (!change)
+      throw new ApiError('Only a change that has not taken effect yet can be cancelled.', 409);
+    Object.assign(change, {
+      status: 'cancelled',
+      cancelledAt: new Date().toISOString(),
+      cancelledBy: REVIEW_OPS,
+    });
+    return change;
+  }
   switch (path) {
+    case '/admin/pricing':
+      return reviewPricing();
+    case '/admin/pricing/changes':
+      return reviewChange(json as { key: RateKey; value: number; reason: string });
+    case '/pricing':
+      return {
+        rates: Object.fromEntries(REVIEW_RATES.map((r) => [r.key, r.value])),
+        asOf: new Date().toISOString(),
+      };
     case '/waitlist':
       return { alreadyJoined: false, referralCode: 'sample01' };
     case '/admin/waitlist':
