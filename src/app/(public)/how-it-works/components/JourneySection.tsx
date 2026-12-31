@@ -1,23 +1,18 @@
 import Image from 'next/image';
-import { Clock, MapPin, Truck } from 'lucide-react';
+import { CalendarDays, ClipboardCheck, Truck } from 'lucide-react';
 import SectionWrapper from '@/components/SectionWrapper';
 import { cn } from '@/lib/utils';
 import { journeySteps } from '../data/how-it-works.data';
 
-/** Brand rules: green dominant, gold accent, no purple — step 02 uses info blue. */
-const TONES = {
-  green: { number: 'text-primary/15', tile: 'bg-primary-light text-primary' },
-  blue: { number: 'text-info/15', tile: 'bg-info-light text-info' },
-  gold: { number: 'text-gold/20', tile: 'bg-gold-light text-gold-dark' },
-} as const;
+/** Brand palette: farm-green and leaf-green only (gold is for fills, never text). */
+const TONE = { number: 'text-primary/15', tile: 'bg-primary-light text-primary' };
 
-/** "The journey of your food" — four alternating image/text rows. */
+/** The four steps, as alternating photo and text rows. */
 export default function JourneySection() {
   return (
-    <SectionWrapper displayType="center" subheader="The journey of your food">
+    <SectionWrapper displayType="center" subheader="How Farmsity will work">
       <ol className="flex flex-col gap-14 sm:gap-16 lg:gap-24">
         {journeySteps.map((step, i) => {
-          const tone = TONES[step.tone];
           const Icon = step.icon;
           const reversed = i % 2 === 1;
           return (
@@ -48,14 +43,14 @@ export default function JourneySection() {
               <div className={cn(reversed ? 'md:order-2' : 'md:order-1')}>
                 <span
                   aria-hidden
-                  className={cn('num block text-6xl leading-none font-extrabold', tone.number)}
+                  className={cn('num block text-6xl leading-none font-extrabold', TONE.number)}
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span
                   className={cn(
                     'mt-4 inline-flex size-11 items-center justify-center rounded-xl [&_svg]:size-5',
-                    tone.tile,
+                    TONE.tile,
                   )}
                 >
                   <Icon aria-hidden />
@@ -74,25 +69,21 @@ export default function JourneySection() {
   );
 }
 
-/** Stand-in for step 04 until a real delivery photo is supplied. */
+/** Stand-in for step 4 until we have a photo of a delivery arriving. */
 function DeliveryPanel() {
   return (
-    <div className="relative flex size-full flex-col items-center justify-center gap-5 overflow-hidden bg-gradient-to-br from-gold-light via-cream to-primary-light p-6 text-center">
-      <div
-        aria-hidden
-        className="absolute inset-x-8 top-1/2 border-t-2 border-dashed border-gold/30"
-      />
-      <span className="relative inline-flex size-20 items-center justify-center rounded-full bg-white text-gold-dark shadow-md sm:size-24">
+    <div className="relative flex size-full flex-col items-center justify-center gap-5 overflow-hidden bg-gradient-to-br from-primary-light via-cream to-primary-light p-6 text-center">
+      <span className="relative inline-flex size-20 items-center justify-center rounded-full bg-white text-primary shadow-md sm:size-24">
         <Truck className="size-9 sm:size-11" aria-hidden />
       </span>
       <div className="relative flex flex-wrap justify-center gap-2">
         <span className="f1-m inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-text shadow-xs">
-          <Clock className="size-3.5 text-gold" aria-hidden />
-          2-hour delivery window
+          <CalendarDays className="size-3.5 text-primary" aria-hidden />
+          Wednesday and Saturday mornings
         </span>
         <span className="f1-m inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-text shadow-xs">
-          <MapPin className="size-3.5 text-primary" aria-hidden />
-          Live tracking
+          <ClipboardCheck className="size-3.5 text-primary" aria-hidden />
+          Checked before it leaves
         </span>
       </div>
     </div>

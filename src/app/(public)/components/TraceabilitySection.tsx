@@ -14,7 +14,7 @@ export default function TraceabilitySection() {
           <p className="b1-r mt-4 max-w-xl text-ts sm:text-lg sm:leading-8">
             Tomatoes from Abeokuta, picked {sampleOrder.harvestDay}. Every line on your order and
             invoice will show the farm, the town and the day it was picked. Our team visits each
-            farm before it can sell.
+            farm before it can sell, and that goes for poultry, egg and fish farms too.
           </p>
         </div>
 

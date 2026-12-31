@@ -45,7 +45,10 @@
   --info-light: #2563eb1a;
 
   /* Typography */
+  /* Brand: Plus Jakarta Sans for headlines, prices and labels; Inter for body text, form labels and
+     card text */
   --font-app-font: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter Variable', 'Inter', sans-serif;
 
   /* Headings */
   --heading-1-b: 700 clamp(2.25rem, 5vw, 4rem) / 1.125 var(--font-app-font); /* 36px → 64px */
@@ -73,22 +76,22 @@
   --heading-6-r: 400 clamp(1.125rem, 1.8vw, 1.25rem) / 1.4 var(--font-app-font); /* 18px → 20px */
 
   /* Body */
-  --body-1-b: 700 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-app-font); /* 16px → 16px */
-  --body-1-m: 500 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-app-font); /* 16px → 16px */
-  --body-1-r: 400 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-app-font); /* 16px → 16px */
+  --body-1-b: 700 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-body); /* 16px → 16px */
+  --body-1-m: 500 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-body); /* 16px → 16px */
+  --body-1-r: 400 clamp(1rem, 1.4vw, 1rem) / 1.5 var(--font-body); /* 16px → 16px */
 
-  --body-2-b: 700 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-app-font); /* 14px → 14px */
-  --body-2-m: 500 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-app-font); /* 14px → 14px */
-  --body-2-r: 400 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-app-font); /* 14px → 14px */
+  --body-2-b: 700 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-body); /* 14px → 14px */
+  --body-2-m: 500 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-body); /* 14px → 14px */
+  --body-2-r: 400 clamp(0.875rem, 1.2vw, 0.875rem) / 1.43 var(--font-body); /* 14px → 14px */
 
   /* Footer */
-  --footer-1-b: 700 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-app-font); /* 12px → 12px */
-  --footer-1-m: 500 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-app-font); /* 12px → 12px */
-  --footer-1-r: 400 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-app-font); /* 12px → 12px */
+  --footer-1-b: 700 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-body); /* 12px → 12px */
+  --footer-1-m: 500 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-body); /* 12px → 12px */
+  --footer-1-r: 400 clamp(0.75rem, 1vw, 0.75rem) / 1.33 var(--font-body); /* 12px → 12px */
 
-  --footer-2-b: 700 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-app-font); /* 10px → 10px */
-  --footer-2-m: 500 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-app-font); /* 10px → 10px */
-  --footer-2-r: 400 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-app-font); /* 10px → 10px */
+  --footer-2-b: 700 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-body); /* 10px → 10px */
+  --footer-2-m: 500 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-body); /* 10px → 10px */
+  --footer-2-r: 400 clamp(0.625rem, 0.9vw, 0.625rem) / 1.4 var(--font-body); /* 10px → 10px */
 
   --app-radius: 25px;
   --radius-button-radius: 12px;
@@ -141,7 +144,7 @@
 body {
   color: var(--text);
   background: var(--background);
-  font-family: var(--font-app-font);
+  font-family: var(--font-body);
   min-height: 100vh;
 }
 
@@ -270,12 +273,14 @@ body {
   /* Eyebrow labels — "FRESH TODAY", "ORDER HISTORY" */
   .eyebrow {
     font: var(--footer-1-b);
+    font-family: var(--font-app-font);
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   /* Prices, order IDs, counts — tabular figures so columns line up */
   .num {
+    font-family: var(--font-app-font);
     font-variant-numeric: tabular-nums;
   }
 

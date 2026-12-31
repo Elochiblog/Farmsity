@@ -32,11 +32,11 @@ export const reviewGroups: ReviewGroup[] = [
     title: 'Public website',
     description: 'Sends visitors to the waitlist until launch.',
     pages: [
-      { title: 'Homepage', href: '/', outdated: true },
-      { title: 'How it works', href: '/how-it-works', outdated: true },
-      { title: 'About', href: '/about', outdated: true },
-      { title: 'The farms', href: '/farmers', outdated: true },
-      { title: 'A farm profile', href: '/farmers/mama-toyin-adeyemi', outdated: true },
+      { title: 'Homepage', href: '/' },
+      { title: 'How it works', href: '/how-it-works' },
+      { title: 'About', href: '/about' },
+      { title: 'The farms', href: '/farmers' },
+      { title: 'A farm profile', href: '/farmers/mama-toyin-adeyemi' },
     ],
   },
   {

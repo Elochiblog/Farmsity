@@ -1,15 +1,14 @@
 import Link from 'next/link';
 import AppButton from '@/components/AppButton';
 import SectionWrapper from '@/components/SectionWrapper';
-import { cn } from '@/lib/utils';
 import { foundingOffers } from '../data/landing.data';
 
-/** Founding 100 — early fee-free offer for the first restaurants and farmers. */
+/** Founding 100: the launch offer for the first restaurants and farmers. One button style for both. */
 export default function FoundingSection() {
   return (
     <SectionWrapper background="page" spacing="md">
       <div className="rounded-app-radius bg-gold-light px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-        <p className="eyebrow text-text">Founding 100</p>
+        <p className="eyebrow text-primary">Founding 100</p>
         <h2 className="h3-b mt-3 text-balance text-text">Join early, pay less while we grow</h2>
 
         <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:gap-5">
@@ -18,12 +17,8 @@ export default function FoundingSection() {
               <h3 className="h6-m text-text">{o.title}</h3>
               <p className="b2-r mt-2 mb-5 flex-1 text-ts">{o.body}</p>
               <AppButton
-                variant={o.variant}
                 href={o.cta.href}
-                className={cn(
-                  'w-full whitespace-normal sm:w-auto sm:self-start',
-                  o.variant === 'outline' && 'border-primary',
-                )}
+                className="w-full whitespace-normal sm:w-auto sm:self-start"
               >
                 {o.cta.label}
               </AppButton>

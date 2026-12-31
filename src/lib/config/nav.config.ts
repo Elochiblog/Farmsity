@@ -41,11 +41,11 @@ export interface NavItem {
   tabLabel?: string;
 }
 
+/** Public website header. Shop produce and Sign in come back at launch. */
 export const publicNav = [
-  { title: 'Shop produce', href: '/buyer/browse' },
   { title: 'How it works', href: '/how-it-works' },
-  { title: 'Our farmers', href: '/farmers' },
-  { title: 'For farmers', href: '/sign-up/farmer' },
+  { title: 'The farms', href: '/farmers' },
+  { title: 'About', href: '/about' },
 ] as const;
 
 /**

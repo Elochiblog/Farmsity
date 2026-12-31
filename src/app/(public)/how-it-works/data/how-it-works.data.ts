@@ -1,71 +1,73 @@
-import { CircleCheck, Leaf, ShieldCheck, Smartphone, Star, Truck } from 'lucide-react';
-import heroFarmers from '@/assets/images/landing/hero-farmers.webp';
-import heroHouseholds from '@/assets/images/landing/hero-households.webp';
-import heroVendors from '@/assets/images/landing/hero-vendors.webp';
-import { siteConfig } from '@/lib/config/site.config';
+import { ClipboardCheck, Leaf, ReceiptText, ShieldCheck, Smartphone, Truck } from 'lucide-react';
+import type { StaticImageData } from 'next/image';
+import tomatoes from '@/assets/images/produce/pexels-tomatoes.webp';
+import farmersTomatoes from '@/assets/images/waitlist/farmers-tomatoes.webp';
+import kitchenCook from '@/assets/images/waitlist/kitchen-cook.webp';
 
-/**
- * "The journey of your food" — four alternating steps; `tone` sets the number + icon accent.
- * TODO: add a real delivery photo for step 04 (`photo` is optional; a brand panel shows until then).
+/*
+ * How it works, in plan tense as the bible asks before launch (copy from the website review). No
+ * riders, live tracking, same-day promises or delivery prices: delivery and the service fee only
+ * ever appear at checkout. Photos are licensed stock until we have our own (a farm visit, a kitchen
+ * ordering on a phone, an order being checked, a delivery arriving).
  */
-export const journeySteps = [
+
+export const hero = {
+  title: 'From a farm we have visited to your kitchen.',
+  body: 'Farmsity will connect Lagos kitchens to farmers our team has visited, starting with restaurants. You order by the cut-off, the farms harvest to order, and every line of your order names the farm.',
+};
+
+export const journeySteps: {
+  icon: typeof ShieldCheck;
+  title: string;
+  body: string;
+  photo: { src: StaticImageData; alt: string; position?: string } | null;
+}[] = [
   {
-    tone: 'green',
     icon: ShieldCheck,
-    title: 'Farmer Verification',
-    body: `Every farmer on ${siteConfig.name} has been visited by our field team. We assess soil quality, water access, crop rotation practices, and post-harvest handling. Farmers sign a quality charter and receive a ${siteConfig.verifiedLabel} badge.`,
-    photo: {
-      src: heroFarmers,
-      alt: 'A verified farmer pulling a fresh cassava harvest from the soil',
-      position: '50% 30%',
-    },
+    title: 'We visit every farm',
+    body: 'Before a farm can sell with us, our team visits it and checks its produce, how it is grown or raised, and how it is handled after harvest. That goes for poultry, egg and fish farms too. The visit costs the farmer nothing.',
+    photo: { src: farmersTomatoes, alt: 'Farmers with their tomato harvest', position: '50% 40%' },
   },
   {
-    tone: 'blue',
     icon: Smartphone,
-    title: 'You Browse & Order',
-    body: `Open ${siteConfig.name} on any device. Browse by produce type or farm, or start from a ready-made starter basket. Every item shows its farmer, farm location, and harvest window.`,
-    photo: {
-      src: heroVendors,
-      alt: 'A buyer inspecting fresh yams with the farmer who grew them',
-      position: '50% 40%',
-    },
+    title: 'You order by the cut-off',
+    body: "Pick from the week's produce, or set a weekly order for each branch. Orders will close on Monday at 6pm for Wednesday, and on Thursday at 6pm for Saturday.",
+    photo: { src: kitchenCook, alt: 'A chef at work in a restaurant kitchen', position: '60% 35%' },
   },
   {
-    tone: 'green',
     icon: Leaf,
-    title: 'Farmer Picks to Order',
-    body: 'When you order, the farmer is notified immediately. Produce is harvested the morning of your delivery — not days before. Nothing sits in a warehouse. What you ordered this morning left the farm at dawn.',
-    photo: {
-      src: heroHouseholds,
-      alt: 'A farmer hand-picking ripe tomatoes into a woven basket',
-      position: '50% 55%',
-    },
+    title: 'Farms harvest to order',
+    body: 'Farms harvest what has been ordered, so nothing sits in a market for days. Every order is checked before it leaves.',
+    photo: { src: tomatoes, alt: 'Freshly picked tomatoes' },
   },
   {
-    tone: 'gold',
     icon: Truck,
-    title: 'Doorstep Delivery',
-    body: `${siteConfig.name} logistics riders collect from the farm and deliver within your 2-hour window. You get live tracking and a photo on arrival. If anything is not right, one tap flags it for a same-day resolution.`,
+    title: 'Delivered in your window',
+    body: 'Your order will arrive in its delivery window on Wednesday or Saturday morning, before service. Every line on your order shows the farm, the town and the day it was picked.',
     photo: null,
   },
-] as const;
+];
 
-/** "Our promises to you" — quality guarantees. */
+/** "What you can count on". The refund rule is still being decided, so that card says so. */
 export const promises = [
   {
-    icon: CircleCheck,
-    title: 'Freshness Guarantee',
-    body: 'If your produce arrives in anything less than market-fresh condition, we replace it free the same day or issue a full refund.',
+    icon: ReceiptText,
+    title: 'The full price at checkout',
+    body: "Your produce, then the service fee and delivery on their own lines, before you pay. It won't change after you pay.",
   },
   {
-    icon: Star,
-    title: 'Farmer Accountability',
-    body: 'Every item is traceable to its farmer. If quality slips, we flag the farm and investigate. Farmers with repeat issues are offboarded.',
+    icon: ClipboardCheck,
+    title: 'Every farm named',
+    body: 'Every item traces to its farm, and farms with repeat quality issues are removed.',
   },
   {
     icon: ShieldCheck,
-    title: 'No Hidden Fees',
-    body: 'The price you see is what you pay. Delivery is flat ₦800 for orders under ₦10k, free above. No surge pricing, no mystery charges.',
+    title: 'If something is wrong',
+    body: "We're setting out how replacements and refunds will work, and we'll publish it before we open.",
   },
 ] as const;
+
+export const closing = {
+  title: 'Be first in line when we open.',
+  body: "We're starting with Lagos restaurants. Join the waitlist and we'll tell you as soon as we reach your area.",
+};

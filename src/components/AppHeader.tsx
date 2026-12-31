@@ -8,13 +8,17 @@ import AppButton from '@/components/AppButton';
 import AppLogo from '@/components/AppLogo';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { publicNav } from '@/lib/config/nav.config';
+import { joinHref } from '@/lib/config/site.config';
 import { cn } from '@/lib/utils';
 
-/** Public website header: logo, links, Sign in / Get started. Collapses to a slide-out menu below lg. */
+/**
+ * Public website header: logo, links and "Join the waitlist". Collapses to a slide-out menu below lg.
+ * Until launch there's no Sign in or Get started: every way in is the waitlist.
+ */
 export default function AppHeader() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  /** Exact match, or a child route (e.g. /farmers/[slug] keeps "Our Farmers" active). */
+  /** Exact match, or a child route (e.g. /farmers/[slug] keeps "The farms" active). */
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   return (
     <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
@@ -42,15 +46,8 @@ export default function AppHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 lg:flex">
-          <AppButton
-            variant="ghost"
-            href="/sign-in"
-            className="text-primary hover:bg-primary-light"
-          >
-            Sign in
-          </AppButton>
-          <AppButton href="/get-started" endIcon={<ArrowRight />} className="px-5">
-            Get started
+          <AppButton href={joinHref()} endIcon={<ArrowRight />} className="px-5">
+            Join the waitlist
           </AppButton>
         </div>
         <Sheet open={open} onOpenChange={setOpen}>
@@ -84,11 +81,13 @@ export default function AppHeader() {
               ))}
             </nav>
             <div className="mt-auto flex flex-col gap-2 p-4">
-              <AppButton variant="outline" size="lg" href="/sign-in">
-                Sign in
-              </AppButton>
-              <AppButton size="lg" href="/get-started" endIcon={<ArrowRight />}>
-                Get started
+              <AppButton
+                size="lg"
+                href={joinHref()}
+                endIcon={<ArrowRight />}
+                onClick={() => setOpen(false)}
+              >
+                Join the waitlist
               </AppButton>
             </div>
           </SheetContent>

@@ -1,25 +1,33 @@
 import Link from 'next/link';
 import { Mail, MessageCircle } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
-import { siteConfig, whatsappUrl } from '@/lib/config/site.config';
+import {
+  foundingPeriod,
+  hasWhatsapp,
+  joinHref,
+  siteConfig,
+  whatsappUrl,
+} from '@/lib/config/site.config';
 import { cn } from '@/lib/utils';
 
 const columns: { title: string; links: { label: string; href: string }[] }[] = [
   {
-    title: 'For businesses',
+    title: 'For kitchens',
     links: [
       { label: 'How it works', href: '/how-it-works' },
-      { label: 'Shop produce', href: '/buyer/browse' },
-      { label: 'Book a trial week', href: '/sign-up/buyer?type=business' },
+      { label: 'Join as a restaurant', href: joinHref('business') },
     ],
   },
   {
     title: 'For farmers',
     links: [
-      { label: 'Register your farm', href: '/sign-up/farmer' },
-      { label: 'Our farmers', href: '/farmers' },
-      { label: 'How payouts work', href: '/how-it-works' },
+      { label: 'Join as a farmer', href: joinHref('farmer') },
+      { label: 'The farms', href: '/farmers' },
     ],
+  },
+  {
+    title: 'For homes',
+    links: [{ label: 'Join the waitlist', href: joinHref('household') }],
   },
   {
     title: 'Company',
@@ -37,11 +45,13 @@ const linkClass =
   'rounded-sm text-white/80 transition-colors outline-none hover:text-white focus-visible:text-white focus-visible:ring-2 focus-visible:ring-white/50';
 
 /**
- * Public website footer: brand and contact, three link columns (2-up on phones, 3-up from `sm`),
- * the Founding 100 note, then a bottom bar with © and the social links.
+ * Public website footer: brand and contact, four link columns (2-up on phones, 4-up from `sm`),
+ * the Founding 100 note, then a bottom bar with © and the social links. The WhatsApp number and
+ * social links appear once they're real (see site.config).
  */
 export default function AppFooter() {
-  const { support, founding } = siteConfig;
+  const { support } = siteConfig;
+  const social = siteConfig.social.filter((s) => s.href);
   return (
     <footer className="bg-primary-dark text-white">
       <div className="container-site pt-12 pb-[max(2rem,env(safe-area-inset-bottom))] lg:pt-16">
@@ -59,20 +69,22 @@ export default function AppFooter() {
                   {support.email}
                 </a>
               </li>
-              <li>
-                <a
-                  href={whatsappUrl}
-                  {...external}
-                  className={cn(linkClass, 'inline-flex items-center gap-2.5')}
-                >
-                  <MessageCircle className="size-4 shrink-0 text-white/60" aria-hidden />
-                  WhatsApp {support.whatsapp}
-                </a>
-              </li>
+              {hasWhatsapp && (
+                <li>
+                  <a
+                    href={whatsappUrl}
+                    {...external}
+                    className={cn(linkClass, 'inline-flex items-center gap-2.5')}
+                  >
+                    <MessageCircle className="size-4 shrink-0 text-white/60" aria-hidden />
+                    WhatsApp {support.whatsapp}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
             {columns.map((c) => (
               <nav key={c.title} aria-label={c.title} className="space-y-4">
                 <h2 className="f1-m tracking-wider text-white/55 uppercase">{c.title}</h2>
@@ -91,27 +103,25 @@ export default function AppFooter() {
         </div>
 
         <p className="b2-r mt-12 rounded-card bg-white/[0.07] px-5 py-4 text-white/85">
-          <span className="b2-b text-white">Founding 100.</span> The first 100 restaurants and
-          farmers join fee-free for {founding.period}. Terms and conditions apply.
+          <span className="b2-b text-white">Founding 100.</span>{' '}
+          {`The first 100 restaurants and farmers join ${foundingPeriod ? `fee-free for ${foundingPeriod}` : 'on introductory terms'}. Terms and conditions apply.`}
         </p>
 
         <div className="mt-8 flex flex-col-reverse gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="f1-r text-white/65">
             © {new Date().getFullYear()} {siteConfig.name}. {siteConfig.launchCity}, Nigeria.
           </p>
-          <ul aria-label="Social media" className="flex flex-wrap gap-x-5 gap-y-2">
-            {siteConfig.social.map((s) => (
-              <li key={s.label} className="f1-m">
-                {s.href ? (
-                  <a href={s.href} {...external} className={linkClass}>
+          {social.length > 0 && (
+            <ul aria-label="Social media" className="flex flex-wrap gap-x-5 gap-y-2">
+              {social.map((s) => (
+                <li key={s.label} className="f1-m">
+                  <a href={s.href!} {...external} className={linkClass}>
                     {s.label}
                   </a>
-                ) : (
-                  <span className="text-white/65">{s.label}</span>
-                )}
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </footer>
