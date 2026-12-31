@@ -16,6 +16,8 @@ export interface AppCheckboxChipsProps<T extends string> {
   legendClassName?: string;
   /** Visible chip text, e.g. "Monday" → "Mon" (the full option is read to screen readers) */
   formatLabel?: (option: T) => string;
+  /** The chip's text when the options are keys, e.g. "leafy_greens" → "Leafy greens" */
+  optionLabel?: (option: T) => string;
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export default function AppCheckboxChips<T extends string>({
   size = 'md',
   legendClassName,
   formatLabel,
+  optionLabel,
   className,
 }: AppCheckboxChipsProps<T>) {
   const toggle = (o: T) =>
@@ -59,7 +62,7 @@ export default function AppCheckboxChips<T extends string>({
                 type="checkbox"
                 checked={checked}
                 onChange={() => toggle(o)}
-                aria-label={formatLabel ? o : undefined}
+                aria-label={formatLabel ? (optionLabel?.(o) ?? o) : undefined}
                 className="sr-only"
               />
               {checked && (
@@ -69,7 +72,7 @@ export default function AppCheckboxChips<T extends string>({
                   aria-hidden
                 />
               )}
-              {formatLabel ? <span aria-hidden>{formatLabel(o)}</span> : o}
+              {formatLabel ? <span aria-hidden>{formatLabel(o)}</span> : (optionLabel?.(o) ?? o)}
             </label>
           );
         })}

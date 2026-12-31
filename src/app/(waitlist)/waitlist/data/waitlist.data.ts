@@ -62,29 +62,12 @@ export const roleOptions: { value: WaitlistRole; label: string; icon: LucideIcon
   { value: 'household', label: 'My home', icon: House },
 ];
 
-/** Area field label + example, per role */
+/** Area field label per role (buyers pick from a dropdown, farms type their town) */
 export const areaField: Record<WaitlistRole, { label: string; placeholder: string }> = {
-  household: { label: `Your area in ${launchCity}`, placeholder: 'e.g. Lekki, Yaba, Ikeja' },
-  business: { label: 'Where is your kitchen?', placeholder: 'e.g. Victoria Island' },
-  farmer: { label: 'Where is your farm?', placeholder: 'e.g. Abeokuta, Ogun State' },
+  household: { label: `Your area in ${launchCity}`, placeholder: 'Choose your area' },
+  business: { label: 'Where is your main kitchen?', placeholder: 'Choose your area' },
+  farmer: { label: 'Town or local government area', placeholder: 'e.g. Abeokuta' },
 };
-
-/** Suggestions for the buyer area field (free text is still allowed) */
-export const lagosAreas = [
-  'Lekki',
-  'Victoria Island',
-  'Ikoyi',
-  'Ajah',
-  'Ikeja',
-  'Maryland',
-  'Ogba',
-  'Yaba',
-  'Surulere',
-  'Gbagada',
-  'Festac',
-  'Ikorodu',
-  'Magodo',
-];
 
 /** What success says, per role */
 export const joinedCopy: Record<WaitlistRole, (area: string) => string> = {

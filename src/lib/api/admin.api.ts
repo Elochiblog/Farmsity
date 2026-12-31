@@ -36,6 +36,26 @@ export interface WaitlistEntry {
   businessName?: string;
   phone?: string;
   whatsappOptIn: boolean;
+  /*
+   * The qualifying questions: option keys from lib/waitlist/options.ts. Only the answers given are
+   * present (entries from before the questions have none).
+   */
+  heardFrom?: string;
+  businessType?: string;
+  contactRole?: string;
+  branches?: number;
+  buyFrequency?: string;
+  spendPeriod?: string;
+  spendBand?: string;
+  /** Empty or missing when not asked */
+  buysMost?: string[];
+  householdSize?: string;
+  farmName?: string;
+  farmState?: string;
+  /** Empty or missing when not asked */
+  grows?: string[];
+  weeklyHarvest?: string;
+  truckAccess?: string;
   referralCode: string;
   /** First name of the person whose link they joined through */
   referredBy?: string;
