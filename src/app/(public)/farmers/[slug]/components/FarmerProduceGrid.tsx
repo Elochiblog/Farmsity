@@ -1,12 +1,12 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
-import AppProduceCard from '@/components/AppProduceCard';
+import type { StaticImageData } from 'next/image';
 import type { Farmer, Product } from '@/types/catalogue.types';
+import WeeklyProduceCard from '../../../components/WeeklyProduceCard';
+
+const DAY = { Tue: 'Tuesday', Fri: 'Friday' } as const;
 
 /**
- * The farmer's live listings. Cards open the product in the shop; route protection sends visitors
- * who aren't signed in to sign-in first, then straight back to the product.
+ * The farm's produce, in the same plain tile as the homepage: photo, name, price and harvest day.
+ * No basket button or badges before launch.
  */
 export default function FarmerProduceGrid({
   products,
@@ -15,19 +15,26 @@ export default function FarmerProduceGrid({
   products: Product[];
   farmer: Farmer;
 }) {
-  const router = useRouter();
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {products.map((p) => (
-        <AppProduceCard
-          key={p.id}
-          variant="browse"
-          product={p}
-          farmer={farmer}
-          href={`/buyer/browse/${p.id}`}
-          onAdd={() => router.push(`/buyer/browse/${p.id}`)}
-        />
+        <li key={p.id} className="flex">
+          <WeeklyProduceCard
+            item={{
+              id: p.id,
+              name: p.name,
+              farm: farmer.location,
+              priceKobo: p.priceKobo,
+              unit: p.unit,
+              harvestDay: p.harvestDay && DAY[p.harvestDay],
+              photo: {
+                src: typeof p.image === 'object' ? (p.image as StaticImageData) : undefined,
+                label: p.name,
+              },
+            }}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

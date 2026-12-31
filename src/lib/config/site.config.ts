@@ -41,3 +41,19 @@ export const siteConfig = {
 
 /** wa.me link for the support WhatsApp number */
 export const whatsappUrl = `https://wa.me/${siteConfig.support.whatsapp.replace(/\D/g, '')}`;
+
+/** False while support.whatsapp is still the placeholder: public pages then leave it out. */
+export const hasWhatsapp = !siteConfig.support.whatsapp.includes('000 0000');
+
+/** The Founding 100 period, or null while it's still the "[period]" placeholder. */
+export const foundingPeriod = siteConfig.founding.period.startsWith('[')
+  ? null
+  : siteConfig.founding.period;
+
+export type JoinAudience = 'business' | 'farmer' | 'household';
+
+/**
+ * Where every "Join…" button on the public pages goes. Until launch that's the waitlist, with the
+ * audience already chosen; at launch, point these at sign-up in this one place.
+ */
+export const joinHref = (as?: JoinAudience) => (as ? `/waitlist?as=${as}#join` : '/waitlist#join');

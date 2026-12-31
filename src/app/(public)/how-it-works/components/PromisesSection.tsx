@@ -2,14 +2,14 @@ import AppIconTile from '@/components/AppIconTile';
 import SectionWrapper from '@/components/SectionWrapper';
 import { promises } from '../data/how-it-works.data';
 
-/** "Our promises to you" — quality guarantees. */
+/** "What you can count on": the full price, every farm named, and what happens if something is wrong. */
 export default function PromisesSection() {
   return (
     <SectionWrapper
       background="cream"
       displayType="center"
-      header="Quality guarantees"
-      subheader="Our promises to you"
+      header="Once we're live"
+      subheader="What you can count on"
     >
       <ul className="mx-auto grid max-w-xl gap-5 md:max-w-none md:grid-cols-3">
         {promises.map((p) => (

@@ -1,21 +1,22 @@
 import type { Metadata } from 'next';
-import FarmerDirectory from './components/FarmerDirectory';
+import FarmerDirectory, { FARM_FILTERS, type FarmFilter } from './components/FarmerDirectory';
 import FarmersHero from './components/FarmersHero';
 import JoinFarmersBand from './components/JoinFarmersBand';
 
 export const metadata: Metadata = {
-  title: 'Meet Our Farmers',
+  title: 'Meet the farms',
   description:
-    'Meet the verified Nigerian smallholder farmers behind every tomato, pepper and plantain delivered by Farmsity.',
+    'The crop, poultry, egg and fish farms our team visits before they can sell on Farmsity.',
 };
 
-/** Our Farmers — composed from section components in ./components. */
+/** The farms: composed from section components in ./components. */
 export default async function Page({ searchParams }: PageProps<'/farmers'>) {
-  const { page } = await searchParams;
+  const { page, type } = await searchParams;
+  const filter = (FARM_FILTERS.find((f) => f.value === type)?.value ?? 'all') as FarmFilter;
   return (
     <>
       <FarmersHero />
-      <FarmerDirectory page={Number(page) || 1} />
+      <FarmerDirectory page={Number(page) || 1} filter={filter} />
       <JoinFarmersBand />
     </>
   );

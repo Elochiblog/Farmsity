@@ -26,9 +26,7 @@ import type { WaitlistRole } from '@/lib/validations/waitlist.schema';
 const { launchCity } = siteConfig;
 
 /** The Founding 100 period, or null while site.config still holds its "[period]" placeholder. */
-export const foundingPeriod = siteConfig.founding.period.startsWith('[')
-  ? null
-  : siteConfig.founding.period;
+export { foundingPeriod } from '@/lib/config/site.config';
 
 export const hero = {
   eyebrow: `Launching soon in ${launchCity}`,

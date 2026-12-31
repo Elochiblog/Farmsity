@@ -1,6 +1,6 @@
 import { ArrowRight, Sprout } from 'lucide-react';
 import AppButton from '@/components/AppButton';
-import { siteConfig } from '@/lib/config/site.config';
+import { joinHref } from '@/lib/config/site.config';
 
 /** Closing band for farmers who want to join. */
 export default function JoinFarmersBand() {
@@ -13,20 +13,20 @@ export default function JoinFarmersBand() {
           </span>
           <div>
             <h2 className="h5-b text-white">Are you a farmer?</h2>
-            <p className="b2-r mt-1 max-w-md text-white/75">
-              Get verified, sell directly to buyers across {siteConfig.launchCity} and get paid
-              fairly — no middleman cut.
+            <p className="b2-r mt-1 max-w-md text-white/85">
+              Sell to Lagos restaurants every week. Our team visits your farm first, at no cost to
+              you.
             </p>
           </div>
         </div>
         <AppButton
           variant="gold"
-          href="/sign-up/farmer"
+          href={joinHref('farmer')}
           size="lg"
           endIcon={<ArrowRight />}
           className="shrink-0"
         >
-          Join as a Farmer
+          Join as a farmer
         </AppButton>
       </div>
     </section>

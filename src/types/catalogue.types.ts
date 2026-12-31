@@ -19,6 +19,10 @@ export interface Farmer {
   bio?: string;
   /** Named crops shown as tags on the farmers page, e.g. "Roma Tomatoes" */
   produce?: string[];
+  /** Livestock the farm raises, for The farms page filters */
+  raises?: ('poultry' | 'eggs' | 'fish' | 'goats')[];
+  /** When our team visited (ISO date). Shown on the public farm card */
+  visitedOn?: string;
 }
 
 export interface Product {
