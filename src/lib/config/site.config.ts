@@ -25,7 +25,7 @@ export const siteConfig = {
     whatsapp: '+234 800 000 0000',
   },
   /**
-   * Founding 100 launch offer: the first 100 restaurants and the first 50 farmers.
+   * Founding 100 launch offer: the first 100 restaurants, then the first 50 farmers.
    * TODO before launch: set the real fee-free period, e.g. "3 months".
    */
   founding: { name: 'Founding 100', restaurants: 100, farmers: 50, period: '[period]' },
@@ -56,10 +56,10 @@ const { farmers: FOUNDING_FARMERS, restaurants: FOUNDING_RESTAURANTS } = siteCon
 
 /** The Founding 100 offer in words, shared by the waitlist, homepage, footer and terms. */
 export const foundingCopy = {
-  farmers: `The first ${FOUNDING_FARMERS} farmers`,
   restaurants: `The first ${FOUNDING_RESTAURANTS} restaurants`,
-  /** "the first 50 farmers and the first 100 restaurants" */
-  who: `the first ${FOUNDING_FARMERS} farmers and the first ${FOUNDING_RESTAURANTS} restaurants`,
+  farmers: `The first ${FOUNDING_FARMERS} farmers`,
+  /** "the first 100 restaurants and the first 50 farmers" (restaurants always first) */
+  who: `the first ${FOUNDING_RESTAURANTS} restaurants and the first ${FOUNDING_FARMERS} farmers`,
   /** "for your first 3 months", or "for an introductory period" while it's undecided */
   forPeriod: foundingPeriod ? `for your first ${foundingPeriod}` : 'for an introductory period',
 };

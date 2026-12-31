@@ -18,15 +18,15 @@ const sections: LegalSection[] = [
   {
     title: 'The offer',
     items: [
-      `${foundingCopy.farmers} accepted to sell on ${siteConfig.name} pay no commission for ${period}.`,
       `${foundingCopy.restaurants} accepted to order on ${siteConfig.name} pay no service fee for ${period}.`,
+      `${foundingCopy.farmers} accepted to sell on ${siteConfig.name} pay no commission for ${period}.`,
       'Produce, delivery and any VAT are charged as normal. The offer changes our fee only.',
     ],
   },
   {
     title: 'Who it is for',
     body: [
-      `Places are for farms and for restaurants and other food businesses: ${farmers} farms and ${restaurants} businesses in all. Every farm is visited by our team before it can sell, at no cost to the farmer. Restaurants need a delivery address in an area we serve.`,
+      `Places are for restaurants and other food businesses, and for farms: ${restaurants} businesses and ${farmers} farms in all. Every farm is visited by our team before it can sell, at no cost to the farmer. Restaurants need a delivery address in an area we serve.`,
       'One place per business. A restaurant with several branches has one place, covering all of them.',
     ],
   },

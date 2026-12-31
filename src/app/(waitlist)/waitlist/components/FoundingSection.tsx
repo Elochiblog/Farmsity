@@ -5,7 +5,7 @@ import JoinButton from './JoinButton';
 
 const { forPeriod } = foundingCopy;
 
-/** Founding 100: the first 50 farmers and the first 100 restaurants. Points at the form. */
+/** Founding 100: the first 100 restaurants and the first 50 farmers. Points at the form. */
 export default function FoundingSection() {
   return (
     <SectionWrapper background="page" spacing="md">
@@ -14,21 +14,21 @@ export default function FoundingSection() {
         <h2 className="h3-b mt-3 text-balance text-text">Join early, pay less while we grow</h2>
         <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:gap-5">
           <li className="flex flex-col rounded-card bg-surface p-5 sm:p-6">
-            <h3 className="h6-m text-text">{foundingCopy.farmers}</h3>
-            <p className="b2-r mt-2 mb-5 flex-1 text-ts">
-              No commission {forPeriod}. Our team visits your farm first, at no cost to you.
-            </p>
-            <JoinButton role="farmer" className="sm:self-start">
-              Claim a farmer spot
-            </JoinButton>
-          </li>
-          <li className="flex flex-col rounded-card bg-surface p-5 sm:p-6">
             <h3 className="h6-m text-text">{foundingCopy.restaurants}</h3>
             <p className="b2-r mt-2 mb-5 flex-1 text-ts">
               No service fee {forPeriod}. Produce and delivery are charged as normal.
             </p>
             <JoinButton role="business" className="sm:self-start">
               Claim a restaurant spot
+            </JoinButton>
+          </li>
+          <li className="flex flex-col rounded-card bg-surface p-5 sm:p-6">
+            <h3 className="h6-m text-text">{foundingCopy.farmers}</h3>
+            <p className="b2-r mt-2 mb-5 flex-1 text-ts">
+              No commission {forPeriod}. Our team visits your farm first, at no cost to you.
+            </p>
+            <JoinButton role="farmer" className="sm:self-start">
+              Claim a farmer spot
             </JoinButton>
           </li>
         </ul>
