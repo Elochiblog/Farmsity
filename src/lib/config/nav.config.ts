@@ -109,11 +109,12 @@ export const adminNav: NavItem[] = [
     mobileTab: true,
     tabLabel: 'Flags',
   },
-  { title: 'Waitlist', href: '/admin/waitlist', icon: ListChecks },
+  // In the bottom bar while it is our only live data (Settings is in the avatar menu)
+  { title: 'Waitlist', href: '/admin/waitlist', icon: ListChecks, mobileTab: true },
   { title: 'Deliveries', href: '/admin/deliveries', icon: Truck },
   { title: 'Payouts', href: '/admin/payouts', icon: WalletCards },
   { title: 'Fees & pricing', href: '/admin/pricing', icon: ReceiptText },
-  { title: 'Settings', href: '/admin/settings', icon: Settings, mobileTab: true },
+  { title: 'Settings', href: '/admin/settings', icon: Settings },
 ];
 
 /** Links in the top-bar avatar menu (Log out is appended by AppUserMenu). */

@@ -33,7 +33,7 @@ export default function QualityFlagsPanel({ limit = 3 }: { limit?: number }) {
       <header className="flex items-center justify-between gap-3 border-b border-error/20 bg-error-light px-4 py-3.5 sm:px-6">
         <h2 id="quality-flags" className="b1-b flex items-center gap-2 text-error">
           <TriangleAlert aria-hidden className="size-5 shrink-0" />
-          Active Quality Flags
+          Open quality flags
         </h2>
         <AppPill tone="error" caps>
           {open.length} pending

@@ -19,6 +19,7 @@ import { errorMessage } from '@/lib/api/client';
 import { PAGE_SIZES } from '@/lib/constants';
 import { usePagedList } from '@/lib/hooks/usePagedList';
 import { formatDate, formatPhone, pageSummary } from '@/lib/utils';
+import { downloadCsv, type CsvColumn } from '@/lib/utils/csv';
 import { answers, summary } from '@/lib/waitlist/answers';
 
 type RoleFilter = 'all' | WaitlistEntry['role'];
@@ -50,51 +51,34 @@ const matches = (e: WaitlistEntry, q: string) =>
   ].some((v) => v?.toLowerCase().includes(q));
 
 /** Every entry as a CSV file (for email or WhatsApp campaigns, and picking the pilot). */
-function downloadCsv(entries: WaitlistEntry[]) {
-  const cols: [string, (e: WaitlistEntry) => string | number | boolean | undefined][] = [
-    ['Joined', (e) => e.joinedAt],
-    ['First name', (e) => e.firstName],
-    ['Email', (e) => e.email],
-    ['Type', (e) => ROLE_LABEL[e.role]],
-    ['Business', (e) => e.businessName],
-    ['Farm', (e) => e.farmName],
-    ['Area', (e) => e.area],
-    ['State', (e) => e.farmState],
-    ['Phone', (e) => e.phone],
-    ['WhatsApp updates', (e) => (e.whatsappOptIn ? 'yes' : 'no')],
-    ['Heard about us', (e) => answers(e).heardFrom],
-    ['Business type', (e) => answers(e).businessType],
-    ['Their role', (e) => answers(e).contactRole],
-    ['Branches', (e) => e.branches],
-    ['Buys produce', (e) => answers(e).buyFrequency],
-    ['Household size', (e) => answers(e).householdSize],
-    ['Produce spend', (e) => answers(e).spend],
-    ['Buys most', (e) => answers(e).buysMost],
-    ['Grows or raises', (e) => answers(e).grows],
-    ['Weekly harvest', (e) => e.weeklyHarvest],
-    ['Truck to the gate', (e) => answers(e).truckAccess],
-    ['Referred by', (e) => e.referredBy],
-    ['Referrals', (e) => e.referrals],
-    ['utm_source', (e) => e.utmSource],
-    ['utm_medium', (e) => e.utmMedium],
-    ['utm_campaign', (e) => e.utmCampaign],
-  ];
-  // Quote every cell; a leading = + - @ is neutralised so spreadsheets never run it as a formula
-  const cell = (v: unknown) => {
-    const s = v === undefined ? '' : String(v);
-    return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
-  };
-  const csv = [cols.map(([h]) => cell(h)), ...entries.map((e) => cols.map(([, f]) => cell(f(e))))]
-    .map((row) => row.join(','))
-    .join('\r\n');
-  const url = URL.createObjectURL(new Blob([`﻿${csv}`], { type: 'text/csv;charset=utf-8' }));
-  const a = Object.assign(document.createElement('a'), {
-    href: url,
-    download: `farmsity-waitlist-${new Date().toISOString().slice(0, 10)}.csv`,
-  });
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const CSV_COLUMNS: CsvColumn<WaitlistEntry>[] = [
+  ['Joined', (e) => e.joinedAt],
+  ['First name', (e) => e.firstName],
+  ['Email', (e) => e.email],
+  ['Type', (e) => ROLE_LABEL[e.role]],
+  ['Business', (e) => e.businessName],
+  ['Farm', (e) => e.farmName],
+  ['Area', (e) => e.area],
+  ['State', (e) => e.farmState],
+  ['Phone', (e) => e.phone],
+  ['WhatsApp updates', (e) => (e.whatsappOptIn ? 'yes' : 'no')],
+  ['Heard about us', (e) => answers(e).heardFrom],
+  ['Business type', (e) => answers(e).businessType],
+  ['Their role', (e) => answers(e).contactRole],
+  ['Branches', (e) => e.branches],
+  ['Buys produce', (e) => answers(e).buyFrequency],
+  ['Household size', (e) => answers(e).householdSize],
+  ['Produce spend', (e) => answers(e).spend],
+  ['Buys most', (e) => answers(e).buysMost],
+  ['Grows or raises', (e) => answers(e).grows],
+  ['Weekly harvest', (e) => e.weeklyHarvest],
+  ['Truck to the gate', (e) => answers(e).truckAccess],
+  ['Referred by', (e) => e.referredBy],
+  ['Referrals', (e) => e.referrals],
+  ['utm_source', (e) => e.utmSource],
+  ['utm_medium', (e) => e.utmMedium],
+  ['utm_campaign', (e) => e.utmCampaign],
+];
 
 function Person({ e }: { e: WaitlistEntry }) {
   const org = e.businessName ?? e.farmName;
@@ -298,7 +282,7 @@ export default function WaitlistBoard() {
             variant="outline"
             startIcon={<Download />}
             disabled={shown.length === 0}
-            onClick={() => downloadCsv(shown)}
+            onClick={() => downloadCsv('waitlist', shown, CSV_COLUMNS)}
           >
             Export CSV
           </AppButton>

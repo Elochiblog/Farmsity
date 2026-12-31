@@ -10,12 +10,18 @@ import { siteConfig } from '@/lib/config/site.config';
 import { useQualityFlags } from '@/lib/admin/useQualityFlags';
 import type { Farmer } from '@/types/catalogue.types';
 
-/** Destructive confirm: removes the farmer's badge and listings. Needs a reason for the audit trail. */
+/**
+ * Destructive confirm: hides the farm and its produce. Needs a reason, and records who removed it
+ * and when, shown on the flag afterwards.
+ */
 export default function OffboardFarmerDialog({
   farmer,
   open,
   onOpenChange,
+  adminName,
 }: {
+  /** The signed-in Ops user, kept with the record */
+  adminName: string;
   /** Kept while the dialog animates closed */
   farmer: Farmer | null;
   open: boolean;
@@ -42,9 +48,9 @@ export default function OffboardFarmerDialog({
     setSaving(true);
     // TODO(Phase 4): POST /admin/farmers/:id/offboard { reason }
     await mockLatency();
-    offboard(farmer.id);
+    offboard(farmer.id, adminName, reason.trim());
     setSaving(false);
-    showSuccess(`${farmer.name} offboarded`, 'Their listings are hidden and payouts are paused.');
+    showSuccess(`${farmer.name} removed`, 'Their listings are hidden and payouts are paused.');
     close();
   };
 
@@ -52,15 +58,15 @@ export default function OffboardFarmerDialog({
     <AppModal
       open={open && !!farmer}
       onOpenChange={(o) => (o ? onOpenChange(true) : !saving && close())}
-      title={farmer ? `Offboard ${farmer.name}?` : 'Offboard farmer?'}
-      description={`This removes their ${siteConfig.verifiedLabel} badge, hides their produce from buyers and pauses payouts. Open flags stay open until you resolve them.`}
+      title={farmer ? `Remove ${farmer.name}?` : 'Remove this farmer?'}
+      description={`This takes the farm off ${siteConfig.name}, hides its produce from buyers and pauses payouts. Your name, the time and the reason are recorded. Open flags stay open until you resolve them.`}
       footer={
         <>
           <AppButton variant="outline" onClick={close} disabled={saving}>
             Cancel
           </AppButton>
           <AppButton variant="danger" onClick={submit} loading={saving}>
-            Offboard farmer
+            Remove farmer
           </AppButton>
         </>
       }

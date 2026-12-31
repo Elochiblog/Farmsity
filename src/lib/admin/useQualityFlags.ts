@@ -34,10 +34,10 @@ export interface FlagOutcome {
 interface QualityFlagsState {
   /** How Ops resolved each flag (missing = still open, unless the flag came resolved) */
   resolved: Record<string, FlagOutcome>;
-  /** Farmers removed from the platform, by farmer id → ISO date */
-  offboarded: Record<string, string>;
+  /** Farmers removed from the platform, by farmer id: when, who did it and why */
+  offboarded: Record<string, Offboarding>;
   resolve: (id: string, outcome: FlagOutcome) => void;
-  offboard: (farmerId: string) => void;
+  offboard: (farmerId: string, by: string, reason: string) => void;
 }
 
 /**
@@ -50,14 +50,26 @@ export const useQualityFlags = create<QualityFlagsState>()(
       resolved: {},
       offboarded: {},
       resolve: (id, outcome) => set((s) => ({ resolved: { ...s.resolved, [id]: outcome } })),
-      offboard: (farmerId) =>
-        set((s) => ({ offboarded: { ...s.offboarded, [farmerId]: new Date().toISOString() } })),
+      offboard: (farmerId, by, reason) =>
+        set((s) => ({
+          offboarded: {
+            ...s.offboarded,
+            [farmerId]: { at: new Date().toISOString(), by, reason },
+          },
+        })),
     }),
-    { name: 'farmsity-quality-flags-v2' },
+    { name: 'farmsity-quality-flags-v3' },
   ),
 );
 
-export type ReviewedFlag = QualityFlag & { farmerOffboarded: boolean };
+/** The record kept when a farmer is removed: removing a farm is never anonymous. */
+export interface Offboarding {
+  at: string;
+  by: string;
+  reason: string;
+}
+
+export type ReviewedFlag = QualityFlag & { offboarding?: Offboarding };
 
 /** Every flag with Ops' decisions applied — the seed data until loaded (SSR-safe). */
 export function useFlags(): ReviewedFlag[] {
@@ -67,7 +79,7 @@ export function useFlags(): ReviewedFlag[] {
   return qualityFlags.map((f) => ({
     ...f,
     outcome: (hydrated && resolved[f.id]) || f.outcome,
-    farmerOffboarded: hydrated && !!offboarded[f.farmerId],
+    offboarding: hydrated ? offboarded[f.farmerId] : undefined,
   }));
 }
 

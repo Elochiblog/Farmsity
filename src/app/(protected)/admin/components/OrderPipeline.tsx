@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils';
 import { OpenFlagsCount } from './QualityFlagsPanel';
 
 const STAGES = [
-  { label: 'Pending Harvest', value: orderPipeline.pendingHarvest, className: 'text-gold' },
-  { label: 'In Transit', value: orderPipeline.inTransit, className: 'text-primary' },
-  { label: 'Delivered Today', value: orderPipeline.deliveredToday, className: 'text-secondary' },
+  { label: 'Waiting for harvest', value: orderPipeline.pendingHarvest, className: 'text-text' },
+  { label: 'On the way', value: orderPipeline.inTransit, className: 'text-primary' },
+  { label: 'Delivered today', value: orderPipeline.deliveredToday, className: 'text-secondary' },
   { label: 'Issues', value: <OpenFlagsCount />, className: 'text-error' },
 ];
 

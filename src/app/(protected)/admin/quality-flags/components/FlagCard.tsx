@@ -5,7 +5,7 @@ import AppPill from '@/components/AppPill';
 import { type ReviewedFlag, resolutionLabel } from '@/lib/admin/useQualityFlags';
 import { siteConfig } from '@/lib/config/site.config';
 import { farmerById, flagTitle } from '@/lib/data/mock.data';
-import { cn, formatNaira } from '@/lib/utils';
+import { cn, formatDate, formatNaira } from '@/lib/utils';
 import FlagSeverityPill from '../../components/FlagSeverityPill';
 
 /** Card frame + header tint: open flags by severity, resolved flags in green. */
@@ -75,9 +75,9 @@ export default function FlagCard({
                 shape="rounded"
               />
               <span className="b2-b text-text">{farmer?.name ?? 'Unknown farmer'}</span>
-              {f.farmerOffboarded && (
+              {f.offboarding && (
                 <AppPill tone="error" caps>
-                  Offboarded
+                  Removed
                 </AppPill>
               )}
             </dd>
@@ -96,6 +96,13 @@ export default function FlagCard({
           {f.note}
         </p>
 
+        {f.offboarding && (
+          <p className="f1-r text-ts">
+            Removed by <span className="b2-b text-text">{f.offboarding.by}</span> on{' '}
+            {formatDate(f.offboarding.at)}: {f.offboarding.reason}
+          </p>
+        )}
+
         {f.outcome ? (
           <p className="f1-r text-ts">
             Outcome: <span className="b2-b text-text">{resolutionLabel(f.outcome)}</span>
@@ -106,7 +113,7 @@ export default function FlagCard({
         ) : (
           <div className="flex flex-wrap items-center gap-2">
             <AppButton size="sm" startIcon={<CircleCheck />} onClick={onResolve}>
-              Mark Resolved
+              Mark resolved
             </AppButton>
             {farmer?.phone && (
               <AppButton
@@ -117,13 +124,13 @@ export default function FlagCard({
                 target="_blank"
                 aria-label={`Contact ${farmer.name} on WhatsApp`}
               >
-                Contact Farmer
+                Contact farmer
               </AppButton>
             )}
             <AppButton variant="secondary" size="sm" startIcon={<Banknote />} onClick={onRefund}>
-              Issue Refund
+              Issue refund
             </AppButton>
-            {!f.farmerOffboarded && (
+            {!f.offboarding && (
               <AppButton
                 variant="outline"
                 size="sm"
@@ -131,7 +138,7 @@ export default function FlagCard({
                 onClick={onOffboard}
                 className="border-error/30 bg-error-light text-error hover:bg-error/15 hover:text-error sm:ml-auto"
               >
-                Offboard Farmer
+                Remove farmer
               </AppButton>
             )}
           </div>

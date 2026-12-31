@@ -123,7 +123,7 @@ export default function UsersDirectory({ initial }: { initial: UserFilters }) {
         <AppStatCard
           tone="highlight"
           icon={Users}
-          label="Active Users"
+          label="Active users"
           value={active.length.toLocaleString('en-NG')}
           hint="Buyers + verified farmers (sign-ups count before email is confirmed)"
         />
@@ -141,7 +141,7 @@ export default function UsersDirectory({ initial }: { initial: UserFilters }) {
         />
         <AppStatCard
           icon={Clock}
-          label="Awaiting Verification"
+          label="Awaiting verification"
           value={pending.toLocaleString('en-NG')}
           hint="New farmers before the field visit"
         />

@@ -10,6 +10,8 @@ export interface AppStatCardProps {
   hint?: React.ReactNode;
   /** Small uppercase label, no shadow (farmer portal) */
   caps?: boolean;
+  /** Marks a made-up figure so nobody reports it (Ops console until real orders exist) */
+  sample?: boolean;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export default function AppStatCard({
   tone = 'default',
   hint,
   caps,
+  sample,
   className,
 }: AppStatCardProps) {
   const hl = tone === 'highlight';
@@ -42,6 +45,11 @@ export default function AppStatCard({
         )}
       >
         {label}
+        {sample && (
+          <span className="f1-b ml-2 rounded-full bg-gold px-2 py-0.5 align-middle text-[10px] tracking-wide text-white uppercase">
+            Sample
+          </span>
+        )}
       </p>
       {/* Narrow tiles (2-up on small phones) get a smaller value instead of cutting it off */}
       <p className="num h3-b break-words @max-[9rem]:text-xl">{value}</p>

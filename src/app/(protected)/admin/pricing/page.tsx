@@ -56,8 +56,10 @@ export default function PricingPage() {
             <AppDetailList items={farmerFees} />
           </AppCard>
           <AppNote tone="cream" icon={Info}>
-            Service fee, VAT, zone and farmer rates change with an engineering release until pricing
-            moves to the API. Farm prices themselves are set weekly in the catalogue.
+            Rates are fixed in the code for now, and checkout reads these same values. Before launch
+            each rate becomes an Ops setting with a change log (who changed what, and when), and a
+            change to a farmer rate waits 30 days&apos; notice before it takes effect. Farm prices
+            are set weekly in the catalogue.
           </AppNote>
         </div>
       </div>
