@@ -5,12 +5,12 @@ import PromisesSection from './components/PromisesSection';
 import ReadyCtaSection from './components/ReadyCtaSection';
 
 export const metadata: Metadata = {
-  title: 'How It Works',
+  title: 'How it works',
   description:
-    'From verified farm to your door in four steps — farmer verification, ordering, pick-to-order harvest and 2-hour doorstep delivery.',
+    'How Farmsity will work: we visit every farm, you order by the cut-off, farms harvest to order, and your order arrives on Wednesday or Saturday morning.',
 };
 
-/** How It Works — composed from section components in ./components. */
+/** How it works: composed from section components in ./components. */
 export default function Page() {
   return (
     <>
