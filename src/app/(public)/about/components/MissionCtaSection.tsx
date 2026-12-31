@@ -1,5 +1,6 @@
 import { ArrowRight, Leaf } from 'lucide-react';
 import AppButton from '@/components/AppButton';
+import AppSocialLinks from '@/components/AppSocialLinks';
 import { joinHref, siteConfig } from '@/lib/config/site.config';
 
 /** Closing banner, in farm-green */
@@ -25,6 +26,8 @@ export default function MissionCtaSection() {
             Join as a farmer
           </AppButton>
         </div>
+        <p className="b2-r mt-10 text-white/80">Follow the build</p>
+        <AppSocialLinks className="mt-3 justify-center" />
       </div>
     </section>
   );

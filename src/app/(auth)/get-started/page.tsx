@@ -35,7 +35,7 @@ export default function GetStartedPage() {
           href="/sign-up/farmer"
           icon={Sprout}
           title="Join as a farmer"
-          description={`Sell your harvest to ${siteConfig.launchCity} kitchens. Bring it to a nearby cluster point; you are paid within 24 hours of delivery.`}
+          description={`Sell to ${siteConfig.launchCity} restaurants every week. Our team visits your farm first, at no cost to you.`}
         />
       </div>
     </AuthWrapper>

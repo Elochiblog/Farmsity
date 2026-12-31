@@ -25,19 +25,21 @@ export const siteConfig = {
     whatsapp: '+234 800 000 0000',
   },
   /**
-   * Founding 100 launch offer (homepage + footer banner).
+   * Founding 100 launch offer: the first 100 restaurants, then the first 50 farmers.
    * TODO before launch: set the real fee-free period, e.g. "3 months".
    */
-  founding: { period: '[period]' },
-  /** Footer social pills. TODO: add each profile URL — a null href renders as plain text. */
+  founding: { name: 'Founding 100', restaurants: 100, farmers: 50, period: '[period]' },
+  /** Our social profiles (footers, the waitlist, About) */
   social: [
-    { label: 'Instagram', href: null },
-    { label: 'X', href: null },
-    { label: 'Facebook', href: null },
-    { label: 'TikTok', href: null },
-    { label: 'LinkedIn', href: null },
-  ] as { label: string; href: string | null }[],
+    { label: 'Instagram', href: 'https://instagram.com/farmsity' },
+    { label: 'TikTok', href: 'https://tiktok.com/@farmsity' },
+    { label: 'X', href: 'https://x.com/farmsity' },
+    { label: 'Facebook', href: 'https://web.facebook.com/farmsity' },
+    { label: 'LinkedIn', href: 'https://linkedin.com/company/farmsity' },
+  ],
 } as const;
+
+export type SocialNetwork = (typeof siteConfig.social)[number]['label'];
 
 /** wa.me link for the support WhatsApp number */
 export const whatsappUrl = `https://wa.me/${siteConfig.support.whatsapp.replace(/\D/g, '')}`;
@@ -49,6 +51,18 @@ export const hasWhatsapp = !siteConfig.support.whatsapp.includes('000 0000');
 export const foundingPeriod = siteConfig.founding.period.startsWith('[')
   ? null
   : siteConfig.founding.period;
+
+const { farmers: FOUNDING_FARMERS, restaurants: FOUNDING_RESTAURANTS } = siteConfig.founding;
+
+/** The Founding 100 offer in words, shared by the waitlist, homepage, footer and terms. */
+export const foundingCopy = {
+  restaurants: `The first ${FOUNDING_RESTAURANTS} restaurants`,
+  farmers: `The first ${FOUNDING_FARMERS} farmers`,
+  /** "the first 100 restaurants and the first 50 farmers" (restaurants always first) */
+  who: `the first ${FOUNDING_RESTAURANTS} restaurants and the first ${FOUNDING_FARMERS} farmers`,
+  /** "for your first 3 months", or "for an introductory period" while it's undecided */
+  forPeriod: foundingPeriod ? `for your first ${foundingPeriod}` : 'for an introductory period',
+};
 
 export type JoinAudience = 'business' | 'farmer' | 'household';
 

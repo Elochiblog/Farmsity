@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteConfig } from '@/lib/config/site.config';
+import { foundingCopy, siteConfig } from '@/lib/config/site.config';
 import LegalPage, { type LegalSection } from '../components/LegalPage';
 
 export const metadata: Metadata = {
@@ -16,15 +16,15 @@ const sections: LegalSection[] = [
     ],
   },
   {
-    title: 'Founding 100',
+    title: siteConfig.founding.name,
     body: [
-      'We plan to offer the first 100 restaurants and the first 100 farmers an introductory period without our fee. We are still finishing the length of that period and who qualifies. We will publish the full terms before the offer opens, and you can decide then.',
+      `We plan to offer ${foundingCopy.who} an introductory period without our fee. The offer has its own terms at farmsity.com/founding-terms.`,
     ],
   },
   {
     title: 'Orders and selling',
     body: [
-      'We are not taking orders yet. Terms for kitchens and for farmers will be published here before we open.',
+      'We are not taking orders yet. Farms that sell with us agree to the farmer terms at farmsity.com/farmer-terms. Terms for kitchens will be published here before we open.',
     ],
   },
 ];

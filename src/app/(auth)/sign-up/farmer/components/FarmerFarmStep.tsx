@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight, LockKeyhole, ReceiptText } from 'lucide-react';
 import type { z } from 'zod';
 import AppCheckbox from '@/components/AppCheckbox';
 import AppCheckboxChips from '@/components/AppCheckboxChips';
@@ -13,6 +13,8 @@ import AppRadioChips from '@/components/AppRadioChips';
 import AuthChoiceLabel from '@/app/(auth)/components/AuthChoiceLabel';
 import AppNote from '@/components/AppNote';
 import StepActions from '@/app/(auth)/components/StepActions';
+import { foundingCopy } from '@/lib/config/site.config';
+import { COMMISSION_LABEL } from '@/lib/farmer/money';
 import {
   FARMER_CROPS,
   FARMER_LANGUAGES,
@@ -140,14 +142,30 @@ export default function FarmerFarmStep({
         No bank details yet. You add your payout account after our farm visit.
       </AppNote>
 
+      {/* The one place before a farmer's account where the commission is shown (the review) */}
+      <AppNote icon={ReceiptText} tone="green" title="The farmer terms in short">
+        <ul className="list-disc space-y-1 pl-5">
+          <li>Our team visits your farm first, at no cost to you.</li>
+          <li>
+            We keep {COMMISSION_LABEL} of the produce value of each order, shown on every payout.{' '}
+            {foundingCopy.farmers} pay no commission {foundingCopy.forPeriod}.
+          </li>
+          <li>You are paid by bank transfer after each delivery is confirmed.</li>
+        </ul>
+      </AppNote>
+
       <AppCheckbox
         label={
           <>
             I agree to the{' '}
-            <Link href="/terms" className="font-medium text-primary hover:underline">
+            <Link
+              href="/farmer-terms"
+              target="_blank"
+              className="font-medium text-primary hover:underline"
+            >
               Farmer terms
             </Link>
-            , including how payouts and the Farmsity commission work.
+            , including the {COMMISSION_LABEL} commission and how payouts work.
           </>
         }
         error={errors.agreeTerms?.message}

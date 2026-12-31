@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import AppButton from '@/components/AppButton';
 import SectionWrapper from '@/components/SectionWrapper';
+import { siteConfig } from '@/lib/config/site.config';
 import { foundingOffers } from '../data/landing.data';
 
 /** Founding 100: the launch offer for the first restaurants and farmers. One button style for both. */
@@ -8,7 +9,7 @@ export default function FoundingSection() {
   return (
     <SectionWrapper background="page" spacing="md">
       <div className="rounded-app-radius bg-gold-light px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-        <p className="eyebrow text-primary">Founding 100</p>
+        <p className="eyebrow text-primary">{siteConfig.founding.name}</p>
         <h2 className="h3-b mt-3 text-balance text-text">Join early, pay less while we grow</h2>
 
         <ul className="mt-6 grid gap-4 md:grid-cols-2 lg:mt-8 lg:gap-5">
@@ -27,7 +28,7 @@ export default function FoundingSection() {
         </ul>
 
         <p className="f1-r mt-6 text-text">
-          <Link href="/terms" className="underline-offset-2 hover:underline">
+          <Link href="/founding-terms" className="underline-offset-2 hover:underline">
             Terms and conditions apply.
           </Link>
         </p>

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteConfig } from '@/lib/config/site.config';
+import { foundingCopy, siteConfig } from '@/lib/config/site.config';
 import { COMMISSION_LABEL, FARM_GATE_RATE_LABEL, FOUNDING_FARMERS_UNTIL } from '@/lib/farmer/money';
 import FarmerPageHeader from '../components/FarmerPageHeader';
 import MoneyBreakdown from '../components/MoneyBreakdown';
@@ -19,7 +19,7 @@ const SECTIONS = [
     text: `A fixed ${COMMISSION_LABEL} of each order. It is shown as an amount before you accept, and taken from your payout. It pays for buyers, collection and on-time payment.`,
   },
   {
-    title: 'Founding 100 farmers',
+    title: `${siteConfig.founding.name}: ${foundingCopy.farmers.toLowerCase()}`,
     text: `You pay no commission until ${FOUNDING_FARMERS_UNTIL}. After that, ${COMMISSION_LABEL} applies.`,
   },
   {

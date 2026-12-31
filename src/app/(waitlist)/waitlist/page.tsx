@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: '/waitlist' },
   openGraph: { title, description, url: '/waitlist', type: 'website' },
-  twitter: { card: 'summary_large_image', title, description },
+  twitter: { card: 'summary_large_image', site: '@farmsity', title, description },
 };
 
 /**
