@@ -10,14 +10,16 @@ import AppPagination from '@/components/AppPagination';
 import AppPill from '@/components/AppPill';
 import AppSearchInput from '@/components/AppSearchInput';
 import AppSegmentedControl from '@/components/AppSegmentedControl';
+import AppSelect from '@/components/AppSelect';
 import AppSkeleton from '@/components/AppSkeleton';
 import AppStatCard from '@/components/AppStatCard';
-import AppTable from '@/components/AppTable';
+import AppTable, { type AppTableColumn } from '@/components/AppTable';
 import { type WaitlistEntry, adminApi } from '@/lib/api/admin.api';
 import { errorMessage } from '@/lib/api/client';
 import { PAGE_SIZES } from '@/lib/constants';
 import { usePagedList } from '@/lib/hooks/usePagedList';
 import { formatDate, formatPhone, pageSummary } from '@/lib/utils';
+import { answers, summary } from '@/lib/waitlist/answers';
 
 type RoleFilter = 'all' | WaitlistEntry['role'];
 const ROLE_LABEL: Record<WaitlistEntry['role'], string> = {
@@ -25,17 +27,29 @@ const ROLE_LABEL: Record<WaitlistEntry['role'], string> = {
   business: 'Business',
   farmer: 'Farmer',
 };
+const ALL_AREAS = '';
 
 /** Where a sign-up came from: a friend's link, a campaign (utm_source) or straight to the page. */
 const sourceOf = (e: WaitlistEntry) =>
   e.referredBy ? `Referred by ${e.referredBy}` : (e.utmSource ?? 'Direct');
 
-const matches = (e: WaitlistEntry, q: string) =>
-  [e.firstName, e.email, e.businessName, e.area, e.utmSource, e.utmCampaign, e.phone].some((v) =>
-    v?.toLowerCase().includes(q),
-  );
+/** Farms are filtered by state as well as town, so "Ogun" finds every Ogun farm */
+const areasOf = (e: WaitlistEntry) => [e.area, e.farmState].filter((a): a is string => !!a);
 
-/** Every entry as a CSV file (for email or WhatsApp campaigns). */
+const matches = (e: WaitlistEntry, q: string) =>
+  [
+    e.firstName,
+    e.email,
+    e.businessName,
+    e.farmName,
+    e.area,
+    e.farmState,
+    e.utmSource,
+    e.utmCampaign,
+    e.phone,
+  ].some((v) => v?.toLowerCase().includes(q));
+
+/** Every entry as a CSV file (for email or WhatsApp campaigns, and picking the pilot). */
 function downloadCsv(entries: WaitlistEntry[]) {
   const cols: [string, (e: WaitlistEntry) => string | number | boolean | undefined][] = [
     ['Joined', (e) => e.joinedAt],
@@ -43,9 +57,22 @@ function downloadCsv(entries: WaitlistEntry[]) {
     ['Email', (e) => e.email],
     ['Type', (e) => ROLE_LABEL[e.role]],
     ['Business', (e) => e.businessName],
+    ['Farm', (e) => e.farmName],
     ['Area', (e) => e.area],
+    ['State', (e) => e.farmState],
     ['Phone', (e) => e.phone],
     ['WhatsApp updates', (e) => (e.whatsappOptIn ? 'yes' : 'no')],
+    ['Heard about us', (e) => answers(e).heardFrom],
+    ['Business type', (e) => answers(e).businessType],
+    ['Their role', (e) => answers(e).contactRole],
+    ['Branches', (e) => e.branches],
+    ['Buys produce', (e) => answers(e).buyFrequency],
+    ['Household size', (e) => answers(e).householdSize],
+    ['Produce spend', (e) => answers(e).spend],
+    ['Buys most', (e) => answers(e).buysMost],
+    ['Grows or raises', (e) => answers(e).grows],
+    ['Weekly harvest', (e) => e.weeklyHarvest],
+    ['Truck to the gate', (e) => answers(e).truckAccess],
     ['Referred by', (e) => e.referredBy],
     ['Referrals', (e) => e.referrals],
     ['utm_source', (e) => e.utmSource],
@@ -70,10 +97,11 @@ function downloadCsv(entries: WaitlistEntry[]) {
 }
 
 function Person({ e }: { e: WaitlistEntry }) {
+  const org = e.businessName ?? e.farmName;
   return (
     <>
       <p className="b2-b flex flex-wrap items-center gap-x-2 gap-y-1 text-text">
-        {e.businessName ?? e.firstName}
+        {org ?? e.firstName}
         {e.whatsappOptIn && (
           <AppPill tone="success" caps>
             WhatsApp
@@ -81,7 +109,7 @@ function Person({ e }: { e: WaitlistEntry }) {
         )}
       </p>
       <p className="f1-r break-all text-ts">
-        {e.businessName && `${e.firstName} · `}
+        {org && `${e.firstName} · `}
         {e.email}
         {e.phone && (
           <>
@@ -94,7 +122,48 @@ function Person({ e }: { e: WaitlistEntry }) {
   );
 }
 
-/** Tiles by type, top campaign sources, search + type filter, the paged list and a CSV export. */
+const dash = (v: React.ReactNode) => v || <span className="text-ts">—</span>;
+
+/** The columns between Area and Source: each audience's answers, or a one-line summary for All. */
+function answerColumns(role: RoleFilter): AppTableColumn<WaitlistEntry>[] {
+  const a = answers;
+  switch (role) {
+    case 'business':
+      return [
+        { header: 'Business type', cell: (e) => dash(a(e).businessType) },
+        { header: 'Branches', className: 'num', cell: (e) => dash(e.branches) },
+        { header: 'Produce spend', cell: (e) => dash(a(e).spend) },
+        { header: 'Buys most', cell: (e) => dash(a(e).buysMost) },
+      ];
+    case 'household':
+      return [
+        { header: 'Household', cell: (e) => dash(a(e).householdSize) },
+        { header: 'Spend', cell: (e) => dash(a(e).spend) },
+        { header: 'Buys most', cell: (e) => dash(a(e).buysMost) },
+      ];
+    case 'farmer':
+      return [
+        { header: 'State', cell: (e) => dash(e.farmState) },
+        { header: 'Grows or raises', cell: (e) => dash(a(e).grows) },
+        { header: 'Weekly harvest', cell: (e) => dash(e.weeklyHarvest) },
+        { header: 'Truck to the gate', cell: (e) => dash(a(e).truckAccess) },
+      ];
+    default:
+      return [
+        {
+          header: 'Type',
+          cell: (e) => (
+            <AppPill tone="neutral" caps>
+              {ROLE_LABEL[e.role]}
+            </AppPill>
+          ),
+        },
+        { header: 'Answers', className: 'text-ts', cell: (e) => dash(summary(e)) },
+      ];
+  }
+}
+
+/** Tiles by type, top campaign sources, search + type and area filters, the paged list and a CSV export. */
 export default function WaitlistBoard() {
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ['admin', 'waitlist'],
@@ -102,14 +171,22 @@ export default function WaitlistBoard() {
   });
   const [q, setQ] = useState('');
   const [role, setRole] = useState<RoleFilter>('all');
+  const [area, setArea] = useState(ALL_AREAS);
 
   const entries = data?.entries ?? [];
+  const ofRole = entries.filter((e) => role === 'all' || e.role === role);
+  // The area choices follow the type filter: Lagos areas for buyers, towns and states for farms
+  const areas = [...new Set(ofRole.flatMap(areasOf))].sort((x, y) => x.localeCompare(y));
   const query = q.trim().toLowerCase();
-  const shown = entries.filter(
-    (e) => (role === 'all' || e.role === role) && (!query || matches(e, query)),
+  const shown = ofRole.filter(
+    (e) => (area === ALL_AREAS || areasOf(e).includes(area)) && (!query || matches(e, query)),
   );
   const paged = usePagedList(shown, PAGE_SIZES.users);
   const count = (r: WaitlistEntry['role']) => entries.filter((e) => e.role === r).length;
+  const pickRole = (r: RoleFilter) => {
+    setRole(r);
+    setArea(ALL_AREAS);
+  };
 
   const sources = Object.entries(
     entries.reduce<Record<string, number>>((acc, e) => {
@@ -157,11 +234,6 @@ export default function WaitlistBoard() {
           hint={`${entries.filter((e) => e.whatsappOptIn).length} want WhatsApp updates`}
         />
         <AppStatCard
-          icon={House}
-          label="Homes"
-          value={count('household').toLocaleString('en-NG')}
-        />
-        <AppStatCard
           icon={ChefHat}
           label="Food businesses"
           value={count('business').toLocaleString('en-NG')}
@@ -170,6 +242,12 @@ export default function WaitlistBoard() {
           icon={Tractor}
           label="Farmers"
           value={count('farmer').toLocaleString('en-NG')}
+          hint={`${entries.filter((e) => e.truckAccess === 'yes').length} say a truck can reach the gate`}
+        />
+        <AppStatCard
+          icon={House}
+          label="Homes"
+          value={count('household').toLocaleString('en-NG')}
         />
       </div>
 
@@ -186,11 +264,11 @@ export default function WaitlistBoard() {
         </div>
       )}
 
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
         <AppSearchInput
           value={q}
           onChange={setQ}
-          placeholder="Search name, email, business, area or campaign…"
+          placeholder="Search name, email, business, farm, area or campaign…"
           ariaLabel="Search the waitlist"
           className="flex-1"
         />
@@ -199,12 +277,22 @@ export default function WaitlistBoard() {
             ariaLabel="Type"
             options={[
               { value: 'all', label: 'All' },
-              { value: 'household', label: 'Homes' },
               { value: 'business', label: 'Business' },
               { value: 'farmer', label: 'Farmers' },
+              { value: 'household', label: 'Homes' },
             ]}
             value={role}
-            onChange={setRole}
+            onChange={pickRole}
+          />
+          <AppSelect
+            aria-label="Area"
+            options={[
+              { value: ALL_AREAS, label: 'All areas' },
+              ...areas.map((a) => ({ value: a, label: a })),
+            ]}
+            value={area}
+            onChange={(ev) => setArea(ev.target.value)}
+            containerClassName="w-44"
           />
           <AppButton
             variant="outline"
@@ -236,7 +324,7 @@ export default function WaitlistBoard() {
                 variant="outline"
                 onClick={() => {
                   setQ('');
-                  setRole('all');
+                  pickRole('all');
                 }}
               >
                 Clear filters
@@ -263,6 +351,10 @@ export default function WaitlistBoard() {
                         {ROLE_LABEL[e.role]}
                       </AppPill>
                     </div>
+                    {summary(e) && <p className="f1-m text-text">{summary(e)}</p>}
+                    {e.role !== 'farmer' && answers(e).buysMost && (
+                      <p className="f1-r text-ts">Buys most: {answers(e).buysMost}</p>
+                    )}
                     <p className="f1-r text-ts">
                       {e.area} · {sourceOf(e)} · Joined {formatDate(e.joinedAt)}
                       {e.referrals > 0 && ` · ${e.referrals} referred`}
@@ -273,15 +365,8 @@ export default function WaitlistBoard() {
             }
             columns={[
               { header: 'Person', cell: (e) => <Person e={e} /> },
-              {
-                header: 'Type',
-                cell: (e) => (
-                  <AppPill tone="neutral" caps>
-                    {ROLE_LABEL[e.role]}
-                  </AppPill>
-                ),
-              },
               { header: 'Area', className: 'text-text', cell: (e) => e.area },
+              ...answerColumns(role),
               {
                 header: 'Source',
                 className: 'text-ts',
@@ -289,13 +374,9 @@ export default function WaitlistBoard() {
                   <>
                     {sourceOf(e)}
                     {e.utmCampaign && <span className="f1-r block">{e.utmCampaign}</span>}
+                    {e.referrals > 0 && <span className="f1-r block">{e.referrals} referred</span>}
                   </>
                 ),
-              },
-              {
-                header: 'Referred',
-                className: 'num text-text',
-                cell: (e) => e.referrals || '—',
               },
               {
                 header: 'Joined',
