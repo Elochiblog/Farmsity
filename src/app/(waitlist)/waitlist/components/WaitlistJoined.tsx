@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, CircleCheck, Copy, Share2 } from 'lucide-react';
 import AppButton from '@/components/AppButton';
+import AppSocialLinks from '@/components/AppSocialLinks';
 import type { JoinWaitlistResult } from '@/lib/api/waitlist.api';
 import type { WaitlistRole } from '@/lib/validations/waitlist.schema';
 import { joinedCopy } from '../data/waitlist.data';
@@ -112,6 +113,11 @@ export default function WaitlistJoined({
             </AppButton>
           ))}
         </div>
+      </div>
+
+      <div className="space-y-3">
+        <p className="b2-r text-ts">Follow along while we get ready</p>
+        <AppSocialLinks tone="default" className="justify-center" />
       </div>
     </div>
   );

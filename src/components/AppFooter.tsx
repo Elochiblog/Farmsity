@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { Mail, MessageCircle } from 'lucide-react';
 import AppLogo from '@/components/AppLogo';
+import AppSocialLinks from '@/components/AppSocialLinks';
 import {
+  foundingCopy,
   foundingPeriod,
   hasWhatsapp,
   joinHref,
@@ -46,12 +48,11 @@ const linkClass =
 
 /**
  * Public website footer: brand and contact, four link columns (2-up on phones, 4-up from `sm`),
- * the Founding 100 note, then a bottom bar with © and the social links. The WhatsApp number and
- * social links appear once they're real (see site.config).
+ * the Founding 100 note, then a bottom bar with © and the social icons. The WhatsApp number appears
+ * once it's real (see site.config).
  */
 export default function AppFooter() {
   const { support } = siteConfig;
-  const social = siteConfig.social.filter((s) => s.href);
   return (
     <footer className="bg-primary-dark text-white">
       <div className="container-site pt-12 pb-[max(2rem,env(safe-area-inset-bottom))] lg:pt-16">
@@ -103,25 +104,18 @@ export default function AppFooter() {
         </div>
 
         <p className="b2-r mt-12 rounded-card bg-white/[0.07] px-5 py-4 text-white/85">
-          <span className="b2-b text-white">Founding 100.</span>{' '}
-          {`The first 100 restaurants and farmers join ${foundingPeriod ? `fee-free for ${foundingPeriod}` : 'on introductory terms'}. Terms and conditions apply.`}
+          <span className="b2-b text-white">{siteConfig.founding.name}.</span>{' '}
+          {`${foundingCopy.who.replace(/^t/, 'T')} join ${foundingPeriod ? `fee-free for ${foundingPeriod}` : 'on introductory terms'}. `}
+          <Link href="/founding-terms" className="underline underline-offset-2 hover:text-white">
+            Terms and conditions apply.
+          </Link>
         </p>
 
         <div className="mt-8 flex flex-col-reverse gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="f1-r text-white/65">
             © {new Date().getFullYear()} {siteConfig.name}. {siteConfig.launchCity}, Nigeria.
           </p>
-          {social.length > 0 && (
-            <ul aria-label="Social media" className="flex flex-wrap gap-x-5 gap-y-2">
-              {social.map((s) => (
-                <li key={s.label} className="f1-m">
-                  <a href={s.href!} {...external} className={linkClass}>
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
+          <AppSocialLinks />
         </div>
       </div>
     </footer>
