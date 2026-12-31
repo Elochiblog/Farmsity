@@ -18,13 +18,16 @@ export function parseFarmerStep(sp: Record<string, string | string[] | undefined
 export const farmerStepUrl = (step: FarmerStep) =>
   PARAM[step] ? `/sign-up/farmer?step=${PARAM[step]}` : '/sign-up/farmer';
 
+/**
+ * Only what is decided (the review): collection, payout day and the price rule are added once
+ * decisions M12 and M47 are made.
+ */
 const PANEL_START: AuthPanel = {
-  title: 'Sell straight to Lagos kitchens. Get paid on time.',
-  description:
-    'Bring your harvest to a nearby cluster point. You are paid within 24 hours of delivery.',
+  title: 'Sell to Lagos restaurants, every week.',
+  description: 'Our team visits your farm first, at no cost to you.',
   points: [
     'Restaurants and caterers order every week',
-    'Prices agreed before you harvest',
+    'Crop, poultry, egg and fish farms welcome',
     'No bank details needed to apply',
   ],
 };
@@ -33,7 +36,7 @@ const PANEL_START: AuthPanel = {
 const PANEL_APPLICATION: AuthPanel = {
   title: 'Sell your harvest to Lagos kitchens',
   description:
-    'Steady weekly orders from restaurants and food businesses. Bring your harvest to your cluster point and get paid after every delivery.',
+    'Steady weekly orders from restaurants and food businesses. Our team visits your farm first, at no cost to you.',
 };
 
 export function farmerStepMeta(step: FarmerStep): {

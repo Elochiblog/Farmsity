@@ -25,6 +25,8 @@ export const reviewGroups: ReviewGroup[] = [
       { title: 'Waitlist', href: '/waitlist' },
       { title: 'Privacy policy', href: '/privacy' },
       { title: 'Terms', href: '/terms' },
+      { title: 'Founding 100 terms', href: '/founding-terms' },
+      { title: 'Farmer terms', href: '/farmer-terms' },
       { title: 'Sign in', href: '/sign-in' },
     ],
   },

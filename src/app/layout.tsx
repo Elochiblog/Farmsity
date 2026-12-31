@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   openGraph: { siteName: siteConfig.name, locale: 'en_NG', type: 'website' },
+  twitter: { site: '@farmsity' },
   // Logo Pack 04_Favicon (files in public/); favicon.ico holds the 16/32/48px sizes
   icons: {
     icon: [
@@ -27,6 +28,18 @@ export const metadata: Metadata = {
     ],
     apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
   },
+};
+
+/** Who we are, for search engines: links the site to our social profiles. */
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: siteConfig.name,
+  legalName: siteConfig.legalName,
+  url: siteConfig.url,
+  logo: `${siteConfig.url}/apple-touch-icon.png`,
+  email: siteConfig.support.email,
+  sameAs: siteConfig.social.map((s) => s.href),
 };
 
 export const viewport: Viewport = {
@@ -39,6 +52,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en-NG">
       <body>
+        <script
+          type="application/ld+json"
+          // Our own constant data, serialised: nothing from users goes in here
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organization).replace(/</g, '\\u003c'),
+          }}
+        />
         <Provider>{children}</Provider>
         {ReviewPill && <ReviewPill />}
       </body>

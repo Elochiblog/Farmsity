@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import AppLogo from '@/components/AppLogo';
+import AppSocialLinks from '@/components/AppSocialLinks';
 import { siteConfig } from '@/lib/config/site.config';
 import JoinButton from './waitlist/components/JoinButton';
 
@@ -9,7 +10,6 @@ import JoinButton from './waitlist/components/JoinButton';
  */
 export default function WaitlistLayout({ children }: { children: React.ReactNode }) {
   const year = new Date().getFullYear();
-  const social = siteConfig.social.filter((s) => s.href);
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
@@ -34,17 +34,6 @@ export default function WaitlistLayout({ children }: { children: React.ReactNode
             <a href={`mailto:${siteConfig.support.email}`} className="hover:text-white">
               {siteConfig.support.email}
             </a>
-            {social.map((s) => (
-              <a
-                key={s.label}
-                href={s.href!}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-white"
-              >
-                {s.label}
-              </a>
-            ))}
             <Link href="/privacy" className="hover:text-white">
               Privacy
             </Link>
@@ -52,9 +41,12 @@ export default function WaitlistLayout({ children }: { children: React.ReactNode
               Terms
             </Link>
           </nav>
-          <p className="f1-r text-white/60">
-            © {year} {siteConfig.name}
-          </p>
+          <div className="flex flex-col items-center gap-3 sm:items-end">
+            <AppSocialLinks />
+            <p className="f1-r text-white/60">
+              © {year} {siteConfig.name}
+            </p>
+          </div>
         </div>
       </footer>
     </div>

@@ -11,7 +11,7 @@ import yam from '@/assets/images/produce/pexels-yam.webp';
 import farmersTomatoes from '@/assets/images/waitlist/farmers-tomatoes.webp';
 import homeCook from '@/assets/images/waitlist/home-cook.webp';
 import kitchenCook from '@/assets/images/waitlist/kitchen-cook.webp';
-import { foundingPeriod, joinHref, type JoinAudience } from '@/lib/config/site.config';
+import { foundingCopy, joinHref, type JoinAudience } from '@/lib/config/site.config';
 import { farmers } from '@/lib/data/mock.data';
 
 /**
@@ -184,20 +184,18 @@ export const featuredFarms = ['mama-toyin-adeyemi', 'tunde-bakare', 'kamsi-obi']
   farmers.find((f) => f.slug === slug)!,
 );
 
-const forPeriod = foundingPeriod
-  ? `for your first ${foundingPeriod}`
-  : 'for an introductory period';
+const { forPeriod } = foundingCopy;
 
-/** Founding 100 launch offer: one card per side, worded like the waitlist's */
+/** Founding 100 launch offer: farmers, then restaurants, worded like the waitlist's */
 export const foundingOffers = [
   {
-    title: 'The first 100 restaurants',
-    body: `No service fee ${forPeriod}. Produce and delivery are charged as normal.`,
-    cta: { label: 'Claim a restaurant spot', href: joinHref('business') },
-  },
-  {
-    title: 'The first 100 farmers',
+    title: foundingCopy.farmers,
     body: `No commission ${forPeriod}. Our team visits your farm first, at no cost to you.`,
     cta: { label: 'Claim a farmer spot', href: joinHref('farmer') },
+  },
+  {
+    title: foundingCopy.restaurants,
+    body: `No service fee ${forPeriod}. Produce and delivery are charged as normal.`,
+    cta: { label: 'Claim a restaurant spot', href: joinHref('business') },
   },
 ] as const;
