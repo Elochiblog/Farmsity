@@ -68,6 +68,10 @@ export default function WaitlistForm() {
   } = form;
   const role = useWatch({ control, name: 'role' });
 
+  useEffect(() => {
+    void waitlistApi.wake();
+  }, []);
+
   // A shared link can choose the role (?as=farmer), and so can the page's "Join for…" buttons
   useEffect(() => {
     const as = new URLSearchParams(window.location.search).get('as');

@@ -34,4 +34,18 @@
   "observability": {
     "enabled": true,
   },
+  "env": {
+    // The team's review copy: dev.farmsity.com, deployed from the dev branch with sample data only
+    // (see src/lib/review/review.config.ts). Bindings and vars aren't inherited from above.
+    "dev": {
+      "name": "farmsity-dev",
+      "routes": [{ "pattern": "dev.farmsity.com", "custom_domain": true }],
+      // Cloudflare Access guards dev.farmsity.com, so the site must not answer anywhere else
+      "workers_dev": false,
+      "preview_urls": false,
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "farmsity-dev" }],
+      "images": { "binding": "IMAGES" },
+      "vars": { "NEXT_PUBLIC_SITE_URL": "https://dev.farmsity.com" },
+    },
+  },
 }

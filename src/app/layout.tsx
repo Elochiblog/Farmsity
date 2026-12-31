@@ -4,6 +4,12 @@ import './globals.css';
 import Provider from './provider';
 import { siteConfig } from '@/lib/config/site.config';
 
+// Spelled out (not REVIEW) so normal builds drop the import
+const ReviewPill =
+  process.env.NEXT_PUBLIC_REVIEW === 'true'
+    ? (await import('@/components/ReviewPill')).default
+    : null;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
@@ -33,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
     <html lang="en-NG">
       <body>
         <Provider>{children}</Provider>
+        {ReviewPill && <ReviewPill />}
       </body>
     </html>
   );
