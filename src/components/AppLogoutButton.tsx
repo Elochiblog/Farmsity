@@ -14,7 +14,7 @@ export default function AppLogoutButton({ className }: { className?: string }) {
         type="button"
         onClick={() => setConfirming(true)}
         className={cn(
-          'b2-m flex w-full cursor-pointer items-center gap-3 rounded-btn-radius px-3 py-2.5 text-white/70 transition-colors outline-none hover:bg-error/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40',
+          'b2-m flex w-full cursor-pointer items-center gap-3 rounded-btn-radius px-3 py-2.5 text-cream/80 transition-colors outline-none hover:bg-white/10 hover:text-cream focus-visible:ring-2 focus-visible:ring-white/40',
           className,
         )}
       >

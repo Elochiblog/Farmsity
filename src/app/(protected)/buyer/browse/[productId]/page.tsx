@@ -14,9 +14,9 @@ import ProductGallery from './components/ProductGallery';
 import ProductPurchase from './components/ProductPurchase';
 
 const DETAILS = [
-  { label: 'Harvest Window', value: 'Same morning as delivery' },
-  { label: 'Delivery', value: `${siteConfig.launchCity}-wide · 2-hour windows` },
-  { label: 'Quality', value: 'Replace or refund guaranteed' },
+  { label: 'Harvest', value: 'Picked the day before delivery' },
+  { label: 'Delivery', value: 'Wednesday and Saturday mornings, by zone' },
+  { label: 'Quality', value: 'Checked before it leaves' },
 ];
 
 export function generateStaticParams() {
